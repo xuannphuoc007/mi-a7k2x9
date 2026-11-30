@@ -1,6 +1,7 @@
 import clsx from 'clsx'
 import { Link, useLocation } from 'react-router-dom'
 import FxLadder from '../components/FxLadder'
+import MarketCards from '../components/MarketCards'
 import MarketView from '../components/MarketView'
 import RegimeBanner from '../components/RegimeBanner'
 import { Card, Change } from '../components/ui'
@@ -177,6 +178,8 @@ export default function Overview() {
           )}
         </aside>
       </div>
+
+      <MarketCards data={snap.tables.cross_market} />
 
       <MarketView data={snap.tables.market_view} />
 

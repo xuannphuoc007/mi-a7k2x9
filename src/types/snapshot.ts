@@ -235,6 +235,27 @@ export interface MarketView {
   note: string
 }
 
+export interface CmChange { abs: number; pct: number; since: string | null }
+export interface CmRow {
+  key: string; label: string; value: number; unit: string; source: string | null; as_of: string | null
+  ch: Partial<Record<'1d' | '7d' | '30d', CmChange | null>>; hint: string | null; formula: string | null
+  pct?: number; avg7?: number | null; avg30?: number | null; dev?: number | null; z?: number | null
+}
+export interface CmExchange {
+  id: string; name: string; ask: number | null; bid: number | null; mid: number | null; spread: number | null; spread_pct: number | null
+  depth_ask_usdt: number | null; depth_bid_usdt: number | null; as_of: string | null; dev_pct: number | null
+  ch: Partial<Record<'1d' | '7d' | '30d', CmChange | null>>
+}
+export interface CrossMarket {
+  usdvnd: CmRow[]
+  usdt: { size_vnd: number | null; exchanges: CmExchange[]; median_mid: number | null
+    best_buy: { exchange: string; price: number } | null; best_sell: { exchange: string; price: number } | null; summary: CmRow[] }
+  cross: CmRow[]
+  premium_history: { date: string; ref: number | null; buy: number | null; sell: number | null; spread_pct: number | null }[]
+  formulas: Record<string, string>
+  note: string
+}
+
 export interface Snapshot {
   schema_version: number
   date: string
@@ -299,6 +320,7 @@ export interface Snapshot {
     }
     digest?: Digest
     market_view?: MarketView
+    cross_market?: CrossMarket
     vira?: { url: string; published: string; fx_session: string | null; rates_session: string | null }
   }
   regime?: Regime

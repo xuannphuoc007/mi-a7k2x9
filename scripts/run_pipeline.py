@@ -18,7 +18,7 @@ import time
 from pathlib import Path
 
 from .analyzers import analytics as an
-from .analyzers import digest, fx_forward, market_view, news_signal, tone, usdvnd_ticks
+from .analyzers import cross_market, digest, fx_forward, market_view, news_signal, tone, usdvnd_ticks
 from .collectors import crypto, derivatives, investing_csv, macro, news, p2p, p2p_ticks, sentiment, stablecoins, vira, vn_fx, vn_rates
 from .common import VN_TZ, date_to_iso, env, iso_vn, metric, now_vn
 from .validators.quality import apply_quality, check_snapshot, clean_series
@@ -246,6 +246,7 @@ def run(out: Path, force: bool = False) -> int:
     snap["tables"]["fomc"] = macro.fomc_schedule(ROOT / "config", today)
     snap["tables"]["thresholds"] = settings["risk_thresholds"]
     snap["tables"]["digest"] = digest.build(snap, today)
+    snap["tables"]["cross_market"] = cross_market.build(snap, hist, today)
     snap["tables"]["market_view"] = market_view.build(
         snap, hist, today, now_vn(), (settings.get("intraday") or {}).get("band_pct", 0.3))
 
