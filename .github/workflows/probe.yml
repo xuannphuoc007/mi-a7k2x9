@@ -1,0 +1,18 @@
+name: probe
+on: workflow_dispatch
+jobs:
+  p:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -q -r requirements.txt
+      - run: |
+          python - <<'PY'
+          from scripts.collectors import global_mkts
+          r = global_mkts.collect({})
+          for k, m in r["metrics"].items():
+              print(k, m["value"], m.get("change_24h"), m.get("change_7d"), m["source"], m["timestamp"], len(r["series"].get(k, {}).get("points", [])))
+          print("WARN", r["warnings"])
+          PY
