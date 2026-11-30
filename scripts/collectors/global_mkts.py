@@ -38,11 +38,18 @@ def collect(ctx) -> dict:
             warnings.append(f"{label}: giá ngoài khoảng hợp lệ")
             continue
         src = f"{SRC_TV} {tv}" if from_tv else f"Yahoo Finance {ysym}"
-        ch7 = None
-        if len(pts) >= 6:
-            prev = pts[-6][1]
-            ch7 = (price / prev - 1) * 100 if prev else None
-        metrics[key] = metric(label, price, unit, src, ts, kind="mid", change_24h=_change(price, pts), change_7d=ch7,
+        futures = ysym.endswith("=F")
+        if futures:
+            # Vàng/dầu: giá hiện tại có thể là giao ngay (TradingView) còn lịch sử là hợp đồng tương lai (Yahoo),
+            # nên % thay đổi tính trên cùng chuỗi Yahoo để không so giao ngay với tương lai
+            ch1 = (pts[-1][1] / pts[-2][1] - 1) * 100 if len(pts) >= 2 and pts[-2][1] else None
+            ch7 = (pts[-1][1] / pts[-6][1] - 1) * 100 if len(pts) >= 6 and pts[-6][1] else None
+            note = (note + ". " if note else "") + ("% thay đổi tính trên chuỗi hợp đồng tương lai gần nhất (Yahoo), "
+                                                     "có thể nhảy vào ngày chuyển hợp đồng")
+        else:
+            ch1 = _change(price, pts)
+            ch7 = (price / pts[-6][1] - 1) * 100 if len(pts) >= 6 and pts[-6][1] else None
+        metrics[key] = metric(label, price, unit, src, ts, kind="mid", change_24h=ch1, change_7d=ch7,
                               note=note or "Giá tham chiếu, không phải giá giao dịch")
         if pts:
             series[key] = {"label": label, "unit": unit, "source": f"Yahoo Finance {ysym}", "points": pts}

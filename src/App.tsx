@@ -12,6 +12,7 @@ const Macro = lazy(() => import('./pages/Macro'))
 const Structure = lazy(() => import('./pages/Structure'))
 const FxRates = lazy(() => import('./pages/FxRates'))
 const Intraday = lazy(() => import('./pages/Intraday'))
+const Alerts = lazy(() => import('./pages/Alerts'))
 
 function Loading() {
   return (
@@ -49,6 +50,7 @@ function Pages() {
         <Route path="/ty-gia" element={<FxRates />} />
         <Route path="/trong-ngay" element={<Intraday />} />
         <Route path="/lien-thi-truong" element={<Structure />} />
+        <Route path="/canh-bao" element={<Alerts />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </Suspense>

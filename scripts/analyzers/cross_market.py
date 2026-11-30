@@ -185,6 +185,18 @@ def _avg(rows: list[dict], key: str, n: int) -> float | None:
     return sum(xs) / len(xs) if xs else None
 
 
+def _liquidity_change(hist: dict, kept: list[dict], now_total: float) -> float | None:
+    """% thay đổi độ sâu so với ngày lưu trước, chỉ cộng đúng các sàn đang được tính hôm nay."""
+    names = {e["id"] for e in kept}
+    for d in range(1, 5):
+        plats = ((((hist.get(d) or {}).get("tables") or {}).get("p2p") or {}).get("platforms") or {})
+        vals = [(p.get("depth_ask_usdt"), p.get("depth_bid_usdt")) for pid, p in plats.items() if pid in names]
+        if vals and len(vals) == len(names) and all(a is not None and b is not None for a, b in vals):
+            prev = sum(a + b for a, b in vals)
+            return (now_total / prev - 1) * 100 if prev else None
+    return None
+
+
 def cross_rows(snap: dict, hist: dict, usdt: dict, prem: list[dict]) -> list[dict]:
     g = lambda k: _m(snap, k).get("value")  # noqa: E731
     ts = _m(snap, "usdtvnd_p2p_mid").get("timestamp")
@@ -230,7 +242,8 @@ def cross_rows(snap: dict, hist: dict, usdt: dict, prem: list[dict]) -> list[dic
         excl = f" Không tính {', '.join(sorted(set(outliers)))} (độ sâu bất thường, nghi quảng cáo khai khối lượng ảo)." if outliers else ""
         rows.append(_row("liquidity", f"Thanh khoản P2P (độ sâu ±0,5%, {len(kept)} sàn)", tot_a + tot_b, "USDT", src, ts,
                          hint=f"Phía bán USDT {tot_a:,.0f} · phía mua USDT {tot_b:,.0f}.".replace(",", ".") + excl,
-                         formula=FORMULAS["liquidity"]) | {"ask": tot_a, "bid": tot_b, "excluded": sorted(set(outliers))})
+                         formula=FORMULAS["liquidity"]) | {"ask": tot_a, "bid": tot_b, "excluded": sorted(set(outliers)),
+                                                           "ch_1d_pct": _liquidity_change(hist, kept, tot_a + tot_b)})
         if tot_a + tot_b > 0:
             imb = (tot_b - tot_a) / (tot_a + tot_b) * 100
             rows.append(_row("imbalance", "Mất cân bằng mua/bán", imb, "%", src, ts,

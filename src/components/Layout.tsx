@@ -4,6 +4,7 @@ import type { ReactNode } from 'react'
 import { NavLink, useLocation } from 'react-router-dom'
 import { useData } from '../hooks/useData'
 import { useTheme } from '../hooks/useTheme'
+import AlertBar from './AlertBar'
 import SnapshotButton from './SnapshotButton'
 import { fmtDateLong, fmtTime, toCsv } from '../utils/format'
 
@@ -15,6 +16,7 @@ const NAV = [
   { to: '/stablecoin', label: 'Stablecoin' },
   { to: '/macro', label: 'Vĩ mô' },
   { to: '/lien-thi-truong', label: 'Liên thị trường' },
+  { to: '/canh-bao', label: 'Cảnh báo' },
 ]
 
 function exportCsv(snap: ReturnType<typeof useData>['snap']) {
@@ -113,11 +115,12 @@ export default function Layout({ children }: { children: ReactNode }) {
               <button className="underline" onClick={() => setDate(null)}>Về ngày mới nhất</button>
             </div>
           )}
+          <AlertBar />
           {children}
         </main>
 
         <footer className="border-t border-line py-5 text-[13px] text-muted no-print">
-          Dữ liệu chụp mỗi sáng khoảng 7:30, không phải giá thời gian thực. Chỉ để tham khảo, không phải khuyến nghị giao dịch.
+          Dữ liệu cập nhật khoảng 30 phút một lần trong giờ làm việc (7:10–17:00), không phải giá thời gian thực. Chỉ để tham khảo, không phải khuyến nghị giao dịch.
         </footer>
       </div>
     </div>

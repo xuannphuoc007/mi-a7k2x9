@@ -239,7 +239,7 @@ export interface CmChange { abs: number; pct: number; since: string | null }
 export interface CmRow {
   key: string; label: string; value: number; unit: string; source: string | null; as_of: string | null
   ch: Partial<Record<'1d' | '7d' | '30d', CmChange | null>>; hint: string | null; formula: string | null
-  pct?: number; avg7?: number | null; avg30?: number | null; dev?: number | null; z?: number | null
+  pct?: number; ch_1d_pct?: number | null; avg7?: number | null; avg30?: number | null; dev?: number | null; z?: number | null
 }
 export interface CmExchange {
   id: string; name: string; ask: number | null; bid: number | null; mid: number | null; spread: number | null; spread_pct: number | null

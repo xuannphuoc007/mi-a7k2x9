@@ -1,6 +1,7 @@
 import clsx from 'clsx'
 import { LazySeries } from '../charts/lazy'
 import type { MarketView as Data, ViewLevel } from '../types/snapshot'
+import { isStale } from '../utils/alerts'
 import { fmtNum } from '../utils/format'
 import { Card } from './ui'
 
@@ -76,7 +77,7 @@ export default function MarketView({ data }: { data?: Data }) {
         <div className="flex flex-wrap gap-2">
           {data.fresh.map((f) => {
             const h = f.as_of ? ageNow(f.as_of) : null
-            const stale = h == null ? true : f.max_h != null ? h > f.max_h : f.stale
+            const stale = !f.as_of ? true : f.max_h != null ? isStale(f.as_of, f.max_h).stale : f.stale
             return (
             <span key={f.key} title={stale ? 'Số này cũ hơn bình thường, đọc với lưu ý' : undefined}
               className={clsx('rounded border px-2 py-1 text-[12.5px]', stale ? 'border-warn text-warn' : 'border-line text-muted')}>
