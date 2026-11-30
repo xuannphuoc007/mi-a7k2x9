@@ -224,6 +224,17 @@ export interface Digest {
   regime_why: string
 }
 
+export type ViewLevel = 'ok' | 'watch' | 'alert'
+export interface MarketView {
+  headline: string
+  level: ViewLevel
+  rows: { key: string; tag: string; level: ViewLevel; text: string; as_of: string | null }[]
+  premium: { series: [string, number][]; n: number; now?: number; p10?: number; p50?: number; p90?: number; min?: number; max?: number }
+  fresh: { key: string; label: string; as_of: string | null; age_h: number | null; max_h?: number; stale: boolean }[]
+  band_pct: number
+  note: string
+}
+
 export interface Snapshot {
   schema_version: number
   date: string
@@ -287,6 +298,7 @@ export interface Snapshot {
       }[]
     }
     digest?: Digest
+    market_view?: MarketView
     vira?: { url: string; published: string; fx_session: string | null; rates_session: string | null }
   }
   regime?: Regime

@@ -1,6 +1,7 @@
 import clsx from 'clsx'
 import { Link, useLocation } from 'react-router-dom'
 import FxLadder from '../components/FxLadder'
+import MarketView from '../components/MarketView'
 import RegimeBanner from '../components/RegimeBanner'
 import { Card, Change } from '../components/ui'
 import { useData } from '../hooks/useData'
@@ -176,6 +177,8 @@ export default function Overview() {
           )}
         </aside>
       </div>
+
+      <MarketView data={snap.tables.market_view} />
 
       <Card title={isLatest ? 'Giá đô hôm nay' : 'Giá đô ngày này'}
         right={<Link to={{ pathname: '/ty-gia', search: loc.search }} className="text-[14px] underline no-print">Từng ngân hàng, từng sàn</Link>}>

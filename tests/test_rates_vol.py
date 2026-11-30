@@ -85,6 +85,8 @@ def test_pipeline_end_to_end(tmp_path, fake_http):
     assert m["usdvnd_market"]["value"] == 25705.0 and "Investing" in m["usdvnd_market"]["source"] and m["sofr"]["value"]
     assert "usdvnd_market" not in s["candles"] and "usdvnd_market" not in s["series"]  # không có file CSV: không còn nến Yahoo/TradingView
     assert s["tables"]["usdvnd_ticks"]["ticks"][-1]["v"] == 25705.0
+    mv = s["tables"]["market_view"]
+    assert mv["rows"] and {r["key"] for r in mv["rows"]} >= {"usdvnd", "p2p", "premium", "usdt"} and mv["fresh"]
     assert m["interbank_overnight_rate"]["value"] == 4.51 and m["interbank_vnd_1m_rate"]["value"] == 5.27
     assert m["sbv_sell_rate"]["value"] == 26845
     assert m["usdvnd_interbank"]["value"] == 25720 and m["usdvnd_interbank"]["period"] == "2026-11-05"
