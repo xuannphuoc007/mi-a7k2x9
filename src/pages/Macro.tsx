@@ -1,9 +1,17 @@
 import { LazySeries } from '../charts/lazy'
+import GlobalTable from '../components/GlobalTable'
 import { MetricCard, MetricGrid } from '../components/MetricCard'
 import { Card, PageHeader } from '../components/ui'
 import { useData } from '../hooks/useData'
 import { fmtNum } from '../utils/format'
 import { lastDays } from '../utils/series'
+
+// Vĩ mô Việt Nam nhập tay (config/manual_inputs.json); chỉ hiện khi đã có số
+const VN_EXTRA: [string, string][] = [
+  ['sbv_refinance_rate', 'Lãi suất tái cấp vốn'], ['sbv_rediscount_rate', 'Lãi suất tái chiết khấu'],
+  ['vn_cpi_yoy', 'CPI so với cùng kỳ'], ['vn_credit_growth_ytd', 'Tăng trưởng tín dụng từ đầu năm'],
+  ['vn_trade_balance', 'Cán cân thương mại'], ['vn_fx_reserves', 'Dự trữ ngoại hối'],
+]
 
 function daysUntil(d: string) {
   const ms = new Date(`${d}T00:00:00+07:00`).getTime() - Date.now()
@@ -25,13 +33,15 @@ export default function Macro() {
 
   return (
     <div className="space-y-9">
-      <PageHeader title="Vĩ mô" desc="Số liệu kinh tế Mỹ từ FRED. Số liệu tháng hiển thị theo kỳ tham chiếu." />
+      <PageHeader title="Vĩ mô" desc="Thị trường thế giới, kinh tế Mỹ (FRED) và Việt Nam. Số liệu tháng hiển thị theo kỳ tham chiếu." />
 
       {signals.length > 0 && (
         <ul className="space-y-1.5 text-[15.5px] max-w-3xl">
           {signals.map((x, i) => <li key={i}><span className="text-muted">{x.topic}:</span> {x.text}</li>)}
         </ul>
       )}
+
+      <GlobalTable snap={snap} series={s} />
 
       <Card title="Lãi suất & đồng USD">
         <MetricGrid>
@@ -81,12 +91,13 @@ export default function Macro() {
         {core.length > 0 && <Card title="Lạm phát lõi so với cùng kỳ"><LazySeries lines={core} unit="%" /></Card>}
       </div>
 
-      {(m.sbv_central_rate?.value != null || m.interbank_overnight_rate?.value != null || notes.length > 0) && (
+      {(m.sbv_central_rate?.value != null || m.interbank_overnight_rate?.value != null || notes.length > 0 || VN_EXTRA.some(([k]) => m[k]?.value != null)) && (
         <Card title="Việt Nam">
           <MetricGrid>
             <MetricCard m={m.sbv_central_rate} label="Tỷ giá trung tâm NHNN" />
             <MetricCard m={m.interbank_overnight_rate} label="Lãi suất liên ngân hàng qua đêm VND" />
             <MetricCard m={m.interbank_usd_overnight_rate} label="Lãi suất liên ngân hàng qua đêm USD" />
+            {VN_EXTRA.filter(([k]) => m[k]?.value != null).map(([k, label]) => <MetricCard key={k} m={m[k]} label={label} />)}
           </MetricGrid>
           {notes.length > 0 && (
             <ul className="mt-4 text-[15px]">

@@ -194,6 +194,13 @@ def collect_manual(ctx) -> dict:
     man("interbank_vnd_1m_rate", "Lãi suất LNH VND kỳ hạn 1 tháng", "%/năm")
     man("interbank_usd_overnight_rate", "Lãi suất LNH qua đêm USD (trong nước)", "%/năm")
     man("internal_usdt_inventory", "Tồn kho USDT nội bộ", "USDT")
+    # Vĩ mô Việt Nam: không có API ổn định, nhập tay kèm nguồn và ngày công bố
+    man("sbv_refinance_rate", "Lãi suất tái cấp vốn NHNN", "%/năm")
+    man("sbv_rediscount_rate", "Lãi suất tái chiết khấu NHNN", "%/năm")
+    man("vn_cpi_yoy", "CPI Việt Nam so với cùng kỳ", "%")
+    man("vn_credit_growth_ytd", "Tăng trưởng tín dụng từ đầu năm", "%")
+    man("vn_trade_balance", "Cán cân thương mại hàng hoá (tháng)", "tỷ USD")
+    man("vn_fx_reserves", "Dự trữ ngoại hối", "tỷ USD")
     inv = cfg.get("internal_usdt_inventory") or {}
     notes = [n for n in cfg.get("sbv_policy_notes", []) if n.get("text")]
     return {"metrics": metrics,

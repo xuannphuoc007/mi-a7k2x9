@@ -63,3 +63,20 @@ def test_outlier_depth_excluded():
 def test_no_data_no_numbers():
     r = cm.build({"metrics": {}, "tables": {}, "candles": {}}, {}, T)
     assert r["usdvnd"] == [] and r["cross"] == [] and r["usdt"]["exchanges"] == []
+
+
+def test_global_markets(monkeypatch):
+    from scripts.collectors import global_mkts as gm
+    pts = [[1_700_000_000 + i * 86400, 1.10 + i * 0.001] for i in range(10)]
+
+    def fake(url, tv, lo, hi):
+        if "EURUSD" in url:
+            return 1.12, "2026-11-30T15:00:00+07:00", pts, "TradingView"
+        if "JPY" in url:
+            return 25705.0, "2026-11-30T15:00:00+07:00", [], None      # Yahoo trả sai mã: ngoài khoảng
+        raise RuntimeError("không có giá")
+    monkeypatch.setattr(gm, "_quote_with_history", fake)
+    r = gm.collect({})
+    m = r["metrics"]
+    assert m["eurusd"]["value"] == 1.12 and m["eurusd"]["change_7d"] is not None and "eurusd" in r["series"]
+    assert m["usdjpy"]["value"] is None and m["brent"]["value"] is None and r["warnings"]
