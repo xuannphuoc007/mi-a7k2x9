@@ -251,7 +251,7 @@ export interface CrossMarket {
   usdt: { size_vnd: number | null; exchanges: CmExchange[]; median_mid: number | null
     best_buy: { exchange: string; price: number } | null; best_sell: { exchange: string; price: number } | null; summary: CmRow[] }
   cross: CmRow[]
-  premium_history: { date: string; ref: number | null; buy: number | null; sell: number | null; spread_pct: number | null }[]
+  premium_history: { date: string; mid?: number | null; intl?: number | null; ref: number | null; buy: number | null; sell: number | null; spread_pct: number | null }[]
   formulas: Record<string, string>
   note: string
 }

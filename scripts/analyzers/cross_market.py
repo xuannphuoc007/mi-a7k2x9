@@ -170,7 +170,7 @@ def premium_history(snap: dict, hist: dict, today: str) -> list[dict]:
         mid, ask, bid = g("usdtvnd_p2p_mid"), g("usdtvnd_p2p_ask"), g("usdtvnd_p2p_bid")
         vs, vb = g("usdvnd_vcb_sell"), g("usdvnd_vcb_buy_transfer")
         intl = g("usdvnd_market") if h is snap else closes.get(d)
-        row = {"date": d,
+        row = {"date": d, "mid": mid, "intl": intl,
                "ref": (mid / intl - 1) * 100 if mid and intl else None,
                "buy": (ask / vs - 1) * 100 if ask and vs else None,
                "sell": (bid / vb - 1) * 100 if bid and vb else None,

@@ -36,10 +36,11 @@ const TH = 'text-left font-normal text-muted text-[12.5px] pb-1.5'
 const THR = 'text-right font-normal text-muted text-[12.5px] pb-1.5'
 
 function PriceTable({ rows }: { rows: CmRow[] }) {
+  const has30 = rows.filter((r) => r.ch['30d']).length * 2 >= rows.length  // chỉ hiện khi đa số dòng đã có đủ 30 ngày lịch sử
   return (
     <table className="w-full text-[14px]">
       <thead>
-        <tr><th className={TH}>Giá</th><th className={THR}>VND</th><th className={THR}>1N</th><th className={THR}>7N</th><th className={THR}>30N</th></tr>
+        <tr><th className={TH}>Giá</th><th className={THR}>VND</th><th className={THR}>1N</th><th className={THR}>7N</th>{has30 && <th className={THR}>30N</th>}</tr>
       </thead>
       <tbody>
         {rows.map((r) => (
@@ -51,7 +52,7 @@ function PriceTable({ rows }: { rows: CmRow[] }) {
             <td className="num text-right font-semibold whitespace-nowrap">{fmtNum(r.value, 0)}</td>
             <td className="text-right pl-2"><Ch c={r.ch['1d']} /></td>
             <td className="text-right pl-2"><Ch c={r.ch['7d']} /></td>
-            <td className="text-right pl-2"><Ch c={r.ch['30d']} /></td>
+            {has30 && <td className="text-right pl-2"><Ch c={r.ch['30d']} /></td>}
           </tr>
         ))}
       </tbody>
@@ -65,17 +66,22 @@ function crossValue(r: CmRow): string {
   return `${sgn(r.value, 0)} đ`.replace(/^\+/, '')
 }
 
+// Trang Hôm nay chỉ hiện các dòng chính; đủ chi tiết ở trang Tỷ giá và Liên thị trường
+const USD_KEYS = ['usdvnd_market', 'sbv_central_rate', 'usdvnd_interbank', 'usdvnd_vcb_buy_transfer', 'usdvnd_vcb_sell', 'usdvnd_free_sell']
+const CROSS_KEYS = ['premium_buy', 'premium_sell', 'premium_ref', 'spread', 'liquidity']
+
 export default function MarketCards({ data }: { data?: CrossMarket }) {
   if (!data) return null
+  const usdRows = USD_KEYS.map((k) => data.usdvnd.find((r) => r.key === k)).filter((r): r is CmRow => !!r)
+  const crossRows = CROSS_KEYS.map((k) => data.cross.find((r) => r.key === k)).filter((r): r is CmRow => !!r)
   const u = data.usdt
   const size = u.size_vnd ? `${fmtNum(u.size_vnd / 1e6, 0)} triệu đồng` : ''
   return (
-    <Card title="Thị trường hôm nay" subtitle="Giá hiện tại và thay đổi so với 1, 7, 30 ngày trước (theo các ngày web đã lưu). Rê chuột vào ⓘ để xem nguồn, công thức; vào % để xem chênh bằng đồng.">
+    <Card title="Thị trường hôm nay" subtitle="Thay đổi so với 1 và 7 ngày trước. Rê chuột vào ⓘ để xem nguồn và công thức.">
       <div className="grid gap-x-10 gap-y-8 xl:grid-cols-3">
         <section>
           <h3 className="text-[15px] font-semibold mb-2">USD/VND</h3>
-          <PriceTable rows={data.usdvnd} />
-          <p className="text-[11.5px] text-muted mt-2">{data.note}</p>
+          <PriceTable rows={usdRows} />
         </section>
 
         <section>
@@ -122,13 +128,12 @@ export default function MarketCards({ data }: { data?: CrossMarket }) {
               ))}
             </tbody>
           </table>
-          <div className="mt-3"><PriceTable rows={u.summary} /></div>
         </section>
 
         <section>
           <h3 className="text-[15px] font-semibold mb-2">Liên thị trường</h3>
           <dl>
-            {data.cross.map((r) => (
+            {crossRows.map((r) => (
               <div key={r.key} className="border-t border-line py-1.5">
                 <div className="flex items-baseline justify-between gap-3">
                   <dt className="text-[14px] leading-tight">{r.label}<Tip text={r.formula ? `Công thức: ${r.formula}` : null} /></dt>

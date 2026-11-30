@@ -1,6 +1,7 @@
 import clsx from 'clsx'
 import { useState } from 'react'
 import { LazyCorr } from '../charts/lazy'
+import CrossCharts from '../components/CrossCharts'
 import RegimeBanner from '../components/RegimeBanner'
 import { Card, Note, PageHeader, Segmented } from '../components/ui'
 import { useData } from '../hooks/useData'
@@ -48,6 +49,8 @@ export default function Structure() {
     <div className="space-y-9">
       <PageHeader title="Liên thị trường" desc="Các thị trường đang đi cùng chiều hay ngược chiều nhau. Tương quan chỉ mô tả mức độ cùng chiều, không chứng minh nguyên nhân."
         right={<Segmented value={w} onChange={setW} options={[{ value: '7', label: '7 ngày' }, { value: '30', label: '30 ngày' }, { value: '90', label: '90 ngày' }]} />} />
+
+      <CrossCharts data={snap.tables.cross_market} />
 
       <RegimeBanner regime={reg} why={snap.tables.digest?.regime_why} />
 
