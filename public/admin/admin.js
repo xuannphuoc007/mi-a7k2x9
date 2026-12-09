@@ -151,9 +151,10 @@
 
   function signIn() {
     if (!state.token) { state.user = null; state.canWrite = false; return Promise.resolve() }
-    return Promise.all([gh('/user'), gh('/repos/' + OWNER + '/' + REPO)]).then(function (r) {
-      state.user = r[0]
-      state.canWrite = !!(r[1].permissions && r[1].permissions.push)
+    // the repo's permissions decide; the user's login is only shown (some tokens can't read /user)
+    return gh('/repos/' + OWNER + '/' + REPO).then(function (repo) {
+      state.canWrite = !!(repo.permissions && repo.permissions.push)
+      return gh('/user').then(function (u) { state.user = u }).catch(function () { state.user = { login: 'token' } })
     }).catch(function (e) {
       state.user = null
       state.canWrite = false

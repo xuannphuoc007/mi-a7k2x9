@@ -95,3 +95,11 @@ npm run typecheck && npm test && npm run build
 ```
 
 Mở rộng sau này: thay `services/data.ts` để đọc từ Supabase/PostgreSQL, hoặc thêm collector mới trong `scripts/collectors/` và đăng ký trong `SOURCES` của `run_pipeline.py`.
+
+## Trang quản trị thư viện crypto (`/admin/`)
+
+`https://xuannphuoc007.github.io/mi-a7k2x9/admin/` — bật/ẩn/đóng từng bài, thứ tự, phiên bản hiện cho mỗi coin, nhãn "Mới", bài nổi bật, sửa tên ẩn dụ và lời giới thiệu trong menu, thông báo chung, kiểm tra trang, lịch sử và khôi phục cài đặt, thống kê lượt xem.
+
+- Cài đặt nằm ở `public/catalog/config.json`; `public/catalog/catalog.js` đọc file này trên mọi trang. Trang quản trị lưu bằng GitHub API với token cá nhân (fine-grained, chỉ repo này, Contents: Read and write, Actions: Read-only), token chỉ lưu trong trình duyệt.
+- Lượt xem: GoatCounter. Điền mã site trong tab Cài đặt. Số liệu cho trang quản trị do workflow `stats-sync.yml` lấy 3 tiếng một lần vào `visits.json` trên nhánh `stats` (cần secret `GOATCOUNTER_TOKEN` và variable `GOATCOUNTER_CODE`).
+- "Đóng hẳn" chỉ che bài bằng một màn hình phía trình duyệt; tệp của bài vẫn nằm trên GitHub Pages.
