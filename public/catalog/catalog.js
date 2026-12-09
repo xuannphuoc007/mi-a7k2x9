@@ -7,8 +7,7 @@
  *
  * Admin settings come from config.json (edited from /admin/): per-coin state (show | hidden = left out of the menu
  * but the page still opens | closed = the page shows a "temporarily hidden" screen), which version to show, order,
- * a "New" badge, text overrides, the featured issue on the hub, a site-wide notice, and the GoatCounter code that
- * turns on visit counting (page views + "read to the end" + "opened from this menu" events).
+ * a "New" badge, text overrides, the featured issue on the hub and a site-wide notice. No visits are counted.
  * On the admin page (an element with id="catalog-admin") nothing is mounted; the data is exposed as window.CATALOG.
  */
 (function () {
@@ -178,40 +177,6 @@
       '</span></a>'
   }
 
-  /* ---------- visit counting (GoatCounter) ---------- */
-  var gcReady = false
-  function gcEndpoint() {
-    var code = CFG && CFG.goatcounter ? String(CFG.goatcounter).trim() : ''
-    if (!code) return ''
-    if (/^https?:\/\//.test(code)) return code.replace(/\/+$/, '') + (/\/count$/.test(code) ? '' : '/count')
-    return 'https://' + code.replace(/[^a-z0-9-]/gi, '') + '.goatcounter.com/count'
-  }
-  function startCounting() {
-    var ep = gcEndpoint()
-    if (!ep || document.getElementById('catalog-gc')) return
-    var s = document.createElement('script')
-    s.id = 'catalog-gc'
-    s.async = true
-    s.src = 'https://gc.zgo.at/count.js'
-    s.setAttribute('data-goatcounter', ep)
-    s.onload = function () { gcReady = true }
-    document.head.appendChild(s)
-    if (!curCoin) return
-    // "read to the end": the reader reached the last screen or the footer
-    var sent = false
-    window.addEventListener('scroll', function () {
-      if (sent) return
-      var d = document.documentElement
-      if (window.scrollY + window.innerHeight >= d.scrollHeight - Math.max(400, window.innerHeight * 0.6)) {
-        sent = true
-        countEvent('read-end/' + curCoin, 'Read to the end: ' + curCoin)
-      }
-    }, { passive: true })
-  }
-  function countEvent(path, title) {
-    try { if (gcReady && window.goatcounter && window.goatcounter.count) window.goatcounter.count({ path: path, title: title, event: true }) } catch (e) {}
-  }
-
   var CARD_CSS = [
     '.cv{display:flex;flex-direction:column;gap:10px;text-decoration:none;color:#16181d;border-radius:4px;outline-offset:4px}',
     '.shot{position:relative;display:block;aspect-ratio:16/10;overflow:hidden;background:#e9e3d6;border:1px solid rgba(22,24,29,.14);box-shadow:0 1px 0 rgba(22,24,29,.06),0 14px 28px -16px rgba(40,30,10,.45);transition:transform .2s ease,box-shadow .2s ease}',
@@ -305,7 +270,6 @@
           '<div class="foot"><a class="all" href="' + HERE.href + '">' + esc(tr(T.all)) + '</a></div>' +
         '</aside>'
       wrap.querySelector('.fab').onclick = function () { set(true) }
-      wrap.querySelectorAll('.list .cv').forEach(function (a) { a.addEventListener('click', function () { countEvent('menu-click/' + a.getAttribute('data-id'), 'Opened from the Other coins menu') }) })
       wrap.querySelector('.shade').onclick = function () { set(false) }
       wrap.querySelector('.x').onclick = function () { set(false) }
       wrap.querySelectorAll('.lang button').forEach(function (b) {
@@ -389,7 +353,6 @@
       var hub = document.getElementById('catalog-hub')
       if (hub) mountHub(hub)
       else mountWidget()
-      startCounting()
     })
   }
   window.CATALOG = { coins: COINS, root: ROOT.href, here: HERE.href, applyConfig: applyConfig, loadFonts: loadFonts }
