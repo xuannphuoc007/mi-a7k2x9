@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Thư viện crypto — các bài giải thích</title>
+<meta name="description" content="Tổng hợp các bài giải thích crypto dạng cuộn: Bitcoin, Ethereum, BNB, Solana, XRP, USDT, USDC, Chainlink.">
+<link rel="icon" href="img/btc.svg">
+<style>
+  body { margin: 0; background: #f7f8fb; color: #1d2433; font-family: "Be Vietnam Pro", system-ui, -apple-system, "Segoe UI", sans-serif; }
+  header { max-width: 1120px; margin: 0 auto; padding: 40px 20px 10px; display: flex; gap: 16px; align-items: flex-start; flex-wrap: wrap; }
+  header h1 { margin: 0; font-size: clamp(28px, 4vw, 42px); font-weight: 800; }
+  header p { margin: 8px 0 0; color: #5b6578; font-size: 17px; max-width: 640px; line-height: 1.5; }
+  .langs { margin-left: auto; display: flex; border: 1px solid #e3e6ec; border-radius: 8px; overflow: hidden; }
+  .langs button { border: 0; background: #fff; padding: 6px 12px; font-weight: 800; cursor: pointer; color: #5b6578; font-size: 13px; }
+  .langs button.on { background: #1d2433; color: #fff; }
+  main { max-width: 1120px; margin: 0 auto; padding: 10px 20px 60px; }
+  .list.hub { grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); padding: 14px 0; gap: 16px; }
+  .list.hub .card { padding: 16px 18px; }
+  footer { max-width: 1120px; margin: 0 auto; padding: 0 20px 40px; color: #8a93a6; font-size: 13px; }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1 data-t="title" data-vi="Thư viện crypto" data-en="Crypto library">Thư viện crypto</h1>
+    <p data-vi="Các bài giải thích dạng cuộn cho người mới. Coin nào có nhiều bản thì chọn bản bạn muốn xem." data-en="Scroll-driven explainers for beginners. Where a coin has several versions, pick the one you want." data-t="x">Các bài giải thích dạng cuộn cho người mới. Coin nào có nhiều bản thì chọn bản bạn muốn xem.</p>
+  </div>
+  <div class="langs" role="group" aria-label="Language"><button data-hub-lang="vi">VI</button><button data-hub-lang="en">EN</button></div>
+</header>
+<main><div id="catalog-hub"></div></main>
+<footer data-t="x" data-vi="Nội dung giáo dục, không phải lời khuyên đầu tư." data-en="Educational content, not investment advice.">Nội dung giáo dục, không phải lời khuyên đầu tư.</footer>
+<script src="catalog.js"></script>
+</body>
+</html>

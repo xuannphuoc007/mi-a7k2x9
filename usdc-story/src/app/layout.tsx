@@ -16,7 +16,10 @@ export const viewport: Viewport = { width: "device-width", initialScale: 1, them
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en">
-      <body>{children}</body>
+      <body>{children}
+        {/* shared menu linking every explainer site */}
+        <script src="/mi-a7k2x9/catalog/catalog.js" defer />
+      </body>
     </html>
   );
 }
