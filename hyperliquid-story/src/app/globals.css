@@ -1,0 +1,35 @@
+@import "tailwindcss";
+
+@theme {
+  --color-paper: #fbf8f1;
+  --color-sand: #f3ebdd;
+  --color-mint: #97fce4;
+  --color-mint-soft: #d4fdf2;
+  --color-moss: #0b3d35;
+  --color-moss-deep: #072723;
+  --color-risk: #e5482a;
+  --color-risk-soft: #fdebe4;
+  --color-amber: #f2b33d;
+  --color-safe: #1f9d6b;
+  --font-sans: "Be Vietnam Pro", ui-sans-serif, system-ui, sans-serif;
+}
+
+html { background: var(--color-paper); color: var(--color-moss); -webkit-font-smoothing: antialiased; }
+body { font-family: var(--font-sans); background: var(--color-paper); overflow-x: hidden; }
+::selection { background: var(--color-mint); color: var(--color-moss-deep); }
+.tnum { font-variant-numeric: tabular-nums; }
+
+/* faint contour lines, like a topographic map */
+.topo {
+  background-image:
+    radial-gradient(ellipse at 20% 30%, transparent 0 38px, rgba(11,61,53,.06) 39px 40px, transparent 41px 78px, rgba(11,61,53,.05) 79px 80px, transparent 81px 118px, rgba(11,61,53,.045) 119px 120px, transparent 121px),
+    radial-gradient(ellipse at 80% 75%, transparent 0 48px, rgba(11,61,53,.05) 49px 50px, transparent 51px 98px, rgba(11,61,53,.045) 99px 100px, transparent 101px 148px, rgba(11,61,53,.04) 149px 150px, transparent 151px);
+  background-size: 520px 420px, 640px 520px;
+}
+
+.cue { animation: cue 1.6s ease-in-out infinite; }
+@keyframes cue { 0%,100% { transform: translateY(0); } 50% { transform: translateY(6px); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .cue { animation: none; }
+}

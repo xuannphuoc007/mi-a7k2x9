@@ -53,6 +53,10 @@
       tag: { vi: 'Con đường của đô la số', en: 'The Dollar Road' },
       intro: { vi: 'Vì sao phần lớn USDT chạy trên TRON: gửi tiền, băng thông và năng lượng, khoá TRX, 27 người tạo khối, Justin Sun và rủi ro.', en: 'Why so much USDT runs on TRON: sending money, bandwidth and energy, staking TRX, the 27 block producers, Justin Sun and the risks.' },
       versions: [{ path: 'tron/', label: { vi: 'Câu chuyện TRON', en: 'The TRON story' } }] },
+    { id: 'hype', name: 'Hyperliquid', sym: 'HYPE', logo: img('hype.svg'), color: '#0b3d35',
+      tag: { vi: 'Sợi dây & vách đá', en: 'The Rope & the Cliff' },
+      intro: { vi: 'Sàn cược giá bằng tiền vay lớn nhất không ai giữ tiền hộ: đòn bẩy, thanh lý, quỹ HLP, đêm 10/10, đồng HYPE và rủi ro.', en: 'The biggest borrowed-money betting exchange where nobody holds your money: leverage, liquidation, the HLP fund, 10 Oct, the HYPE coin and the risks.' },
+      versions: [{ path: 'hyperliquid/', label: { vi: 'Câu chuyện Hyperliquid', en: 'The Hyperliquid story' } }] },
   ]
 
   var T = {
