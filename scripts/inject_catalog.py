@@ -7,7 +7,7 @@ Idempotent: pages that already load catalog.js are left alone.
 from pathlib import Path
 
 TAG = '<script src="/mi-a7k2x9/catalog/catalog.js" defer></script>'
-SITES = ["btc", "eth", "bnb", "sol", "sol-v2", "sol-v3", "xrp", "usdt", "usdc", "usdc-v2", "link", "link-v2", "link-v3", "tron", "hyperliquid"]
+SITES = ["btc", "eth", "bnb", "sol", "sol-v2", "sol-v3", "xrp", "usdt", "usdc", "usdc-v2", "link", "link-v2", "link-v3", "tron", "hyperliquid", "sui"]
 
 def main() -> None:
     root = Path(__file__).resolve().parents[1] / "public"

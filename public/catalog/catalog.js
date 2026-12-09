@@ -57,6 +57,10 @@
       tag: { vi: 'Sợi dây & vách đá', en: 'The Rope & the Cliff' },
       intro: { vi: 'Mạng riêng sinh ra để làm sàn: cược bằng tiền vay, so với Binance, đội 11 người, quỹ HLP, đêm 10/10, đồng HYPE và rủi ro.', en: 'A network built to be an exchange: borrowed-money bets, versus Binance, the 11-person team, the HLP fund, 10 Oct, the HYPE coin and the risks.' },
       versions: [{ path: 'hyperliquid/', label: { vi: 'Câu chuyện Hyperliquid', en: 'The Hyperliquid story' } }] },
+    { id: 'sui', name: 'Sui', sym: 'SUI', logo: img('sui.svg'), color: '#4da2ff',
+      tag: { vi: 'Giọt nước', en: 'The Water Network' },
+      intro: { vi: 'Mạng tiền của những người rời dự án Libra: mỗi khoản tiền chảy dòng riêng, đăng nhập bằng email, vụ đóng băng Cetus, hai lần ngừng mạng, đồng SUI và rủi ro.', en: 'The money network from ex-Libra engineers: every amount flows in its own stream, email sign-in, the Cetus freeze, two outages, the SUI coin and the risks.' },
+      versions: [{ path: 'sui/', label: { vi: 'Câu chuyện Sui', en: 'The Sui story' } }] },
   ]
 
   var T = {

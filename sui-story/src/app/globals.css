@@ -1,0 +1,43 @@
+@import "tailwindcss";
+
+@theme {
+  --color-mist: #f4f9ff;
+  --color-sky: #e4f1ff;
+  --color-sea: #4da2ff;
+  --color-sea-deep: #1f6fd1;
+  --color-ocean: #011829;
+  --color-ice: #eaf7fc;
+  --color-risk: #e5482a;
+  --color-risk-soft: #fdeee8;
+  --color-amber: #f2b33d;
+  --color-safe: #1f9d6b;
+  --font-sans: "Inter Tight", ui-sans-serif, system-ui, sans-serif;
+}
+
+html { background: var(--color-mist); color: var(--color-ocean); -webkit-font-smoothing: antialiased; }
+body { font-family: var(--font-sans); background: var(--color-mist); overflow-x: hidden; }
+::selection { background: var(--color-sea); color: #fff; }
+.tnum { font-variant-numeric: tabular-nums; }
+
+/* faint rings, like ripples spreading on still water */
+.ripples {
+  background-image:
+    repeating-radial-gradient(circle at 12% 88%, transparent 0 46px, rgba(1,24,41,.045) 47px 48px),
+    repeating-radial-gradient(circle at 92% 12%, transparent 0 62px, rgba(1,24,41,.035) 63px 64px);
+  background-size: 100% 100%;
+}
+
+/* giant text that fills with water from the bottom (--lvl: 0 → 100%) */
+.fill-text {
+  background-image: linear-gradient(to top, var(--fill) 0 var(--lvl), var(--ink) var(--lvl) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.cue { animation: cue 1.6s ease-in-out infinite; }
+@keyframes cue { 0%,100% { transform: translateY(0); } 50% { transform: translateY(6px); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .cue { animation: none; }
+}
