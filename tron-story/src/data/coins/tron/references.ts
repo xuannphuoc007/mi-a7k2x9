@@ -1,0 +1,39 @@
+/** Dated sources. `kind`: protocol = official / company; market = press & market data; data = datasets; public = public record. */
+export type Reference = {
+  id: string;
+  title: string;
+  publisher: string;
+  url: string;
+  kind: "protocol" | "market" | "data" | "public";
+  date?: string;
+  accessed: string;
+  supports: string;
+};
+
+const ACCESSED = "2026-12-09";
+
+export const references: Reference[] = [
+  { id: "q3", title: "TRON Network — Q3 2026", publisher: "CoinDesk Research", url: "https://www.coindesk.com/research/tron-network-q3-2026", kind: "market", date: "2026-11", accessed: ACCESSED, supports: "TRON settled ~73% of stablecoin volume in Q3 2026; USDT on TRON ATH ~$92.7B; 55% of USDT transfers under $1,000 among native-USDT chains" },
+  { id: "tt", title: "TRON overtakes Ethereum in USDT as stablecoin supply hits $92.25B", publisher: "crypto.news (Token Terminal Q3 report)", url: "https://crypto.news/tron-q3-2026-usdt-ethereum-stablecoin-supply/", kind: "market", date: "2026-11-02", accessed: ACCESSED, supports: "Average USDT supply Q3 2026: TRON $90.75B vs Ethereum $87.73B" },
+  { id: "dom", title: "TRON adds $16.1 billion to native stablecoin market cap in a year", publisher: "Crypto Briefing", url: "https://cryptobriefing.com/tron-stablecoin-market-cap-16-billion-growth/", kind: "market", date: "2026-11", accessed: ACCESSED, supports: "USDT is ~97.9–98% of stablecoins on TRON" },
+  { id: "q2", title: "TRON Network — Q2 2026", publisher: "CoinDesk Research", url: "https://www.coindesk.com/research/tron-network-q2-2026", kind: "market", date: "2026-08", accessed: ACCESSED, supports: "USDT on TRON ~47% of all USDT in Q2 2026" },
+  { id: "fee104", title: "Tron votes to slash network fees 60% to defend stablecoin dominance", publisher: "Cryptonews", url: "https://cryptonews.com/news/tron-votes-to-slash-network-fees-60-to-defend-stablecoin-dominance/", kind: "market", date: "2025-08", accessed: ACCESSED, supports: "Super Representatives cut the energy unit price from 210 to 100 sun; exchanges promote TRC-20 as default" },
+  { id: "cq", title: "TRON: Gas price reduction to drive lower fees", publisher: "CryptoQuant", url: "https://cryptoquant.com/quicktake/68c439526e8c203d2e215ce4-TRON-Gas-Price-Reduction-to-Drive-Lower-Fees-and-Higher-Network-Activity", kind: "data", date: "2025-09", accessed: ACCESSED, supports: "Fee cut took effect on 29 Aug 2025 (proposal #104)" },
+  { id: "feeguide", title: "TRC20 fees explained: energy, bandwidth & USDT costs", publisher: "CoinsDo", url: "https://web.coinsdo.com/en/blog/trc20-fees-explained-energy-bandwidth-usdt-costs", kind: "market", date: "2026", accessed: ACCESSED, supports: "600 free bandwidth a day; a USDT transfer uses ~345 bandwidth and ~65,000 energy (more to a new holder)" },
+  { id: "getblock", title: "How to cut USDT transfer fees on TRON by renting energy", publisher: "GetBlock", url: "https://getblock.io/cn/blog/how-to-cut-usdt-transfer-fees-on-tron-by-renting-e/", kind: "market", date: "2026", accessed: ACCESSED, supports: "About 6.5 TRX burned per USDT transfer, about 13 TRX to new holders; 14-day unbonding" },
+  { id: "model", title: "TRON resource model", publisher: "TronZap docs", url: "https://tron-energy.gitbook.io/tronzap/learning-hub/tron-resource-model", kind: "market", accessed: ACCESSED, supports: "No free daily energy; bandwidth and energy regenerate over 24 hours" },
+  { id: "burnlow", title: "TRON's average burned transaction fee falls to a record low", publisher: "crypto.news", url: "https://crypto.news/trons-average-burned-transaction-fee-falls-to-a-record-low-of-0-038/", kind: "market", date: "2026-10", accessed: ACCESSED, supports: "Staking provided 91.1% of energy consumption in September 2026" },
+  { id: "gasfree", title: "USDT TRC20 fees and the GasFree option", publisher: "MEXC News", url: "https://www.mexc.com/news/1136526", kind: "market", date: "2026", accessed: ACCESSED, supports: "GasFree (launched March 2025) lets supported wallets pay the fee in USDT" },
+  { id: "tip62", title: "TIP-62: block production and confirmation", publisher: "TRON TIPs (GitHub)", url: "https://github.com/zhang0125/tips/blob/master/tip-62.md", kind: "protocol", accessed: ACCESSED, supports: "27 SRs elected by frozen-TRX votes; 3-second slots; a block becomes solid after 2/3n+1 = 19 confirmations" },
+  { id: "binres", title: "TRON research report", publisher: "Binance Research", url: "https://www.binance.com/research/projects/tron", kind: "market", accessed: ACCESSED, supports: "DPoS with 27 Super Representatives; votes counted every 6 hours; a block every 3 seconds" },
+  { id: "wiki", title: "Tron (blockchain)", publisher: "Wikipedia", url: "https://en.wikipedia.org/wiki/Tron_(blockchain)", kind: "public", accessed: ACCESSED, supports: "$70M ICO in 2017; own network in 2018; BitTorrent acquisition in 2018" },
+  { id: "plag", title: "TRON (TRX)", publisher: "MarketsWiki", url: "https://www.marketswiki.com/wiki/TRON", kind: "public", accessed: ACCESSED, supports: "Jan 2018 accusation that the whitepaper copied Filecoin/IPFS; Sun cited translation mistakes" },
+  { id: "sec", title: "Litigation Release No. 26496: Justin Sun, Tron Foundation et al.", publisher: "U.S. SEC", url: "https://www.sec.gov/enforcement-litigation/litigation-releases/lr-26496", kind: "public", date: "2026-03-05", accessed: ACCESSED, supports: "Final judgment as to Rainberry, Justin Sun, Tron Foundation and BitTorrent Foundation" },
+  { id: "secblock", title: "SEC dismisses claims against Justin Sun; Rainberry agrees to pay $10M", publisher: "The Block", url: "https://www.theblock.co/post/392509/sec-dismisses-claims-against-justin-sun-and-tron-foundation-bittorrent-developer-rainberry-agrees-to-pay-10m-fine", kind: "market", date: "2026-03", accessed: ACCESSED, supports: "Claims dismissed; $10M penalty paid by Rainberry without admitting or denying" },
+  { id: "fm", title: "Justin Sun's $10M settlement closes SEC case", publisher: "Finance Magnates", url: "https://www.financemagnates.com/trending/justin-suns-10m-settlement-closes-sec-case-amid-trump-linked-investment-scrutiny", kind: "market", date: "2026-03-06", accessed: ACCESSED, supports: "SEC had alleged unregistered TRX/BTT sales and wash trading (case filed 2023)" },
+  { id: "inc", title: "TRON slips back to $0.30 … (Tron Inc. holdings, Canary staked TRX ETF)", publisher: "Blockchain.News", url: "https://blockchain.news/news/20261126-price-prediction-trx-tron-slips-back-to-030-as", kind: "market", date: "2026-11-26", accessed: ACCESSED, supports: "Tron Inc. above 724.3M TRX (19 Nov 2026); Canary Staked TRX ETF began trading on Cboe on 24 Nov 2026; TRX near $0.31" },
+  { id: "t3", title: "T3 Financial Crime Unit tops $450 million in frozen illicit crypto assets", publisher: "The Block", url: "https://www.theblock.co/news/regulation/2026-05-14-tether-tron-trm-labs-freeze-over-450-million-in-illicit-crypto-assets-401252", kind: "market", date: "2026-05-14", accessed: ACCESSED, supports: "T3 FCU (Tether, TRON, TRM Labs; launched Sept 2024) froze over $450M" },
+  { id: "supply", title: "TRON's stablecoin growth has not made TRX deflationary", publisher: "CryptoSlate", url: "https://cryptoslate.com/trons-stablecoin-growth-has-not-made-trx-deflationary/", kind: "market", date: "2026-10", accessed: ACCESSED, supports: "Q3 2026 net supply addition ≈ 0.133% of ~94.85B TRX" },
+  { id: "tronscan", title: "TRX generated & burned", publisher: "TRONSCAN", url: "https://tronscan.org/data/charts/trx/generated-burned", kind: "data", date: "2026-07-26", accessed: ACCESSED, supports: "Total supply ~94.88B TRX; daily block and voting rewards vs burned fees" },
+  { id: "ath", title: "TRON price history", publisher: "CoinGlass", url: "https://www.coinglass.com/currencies/TRX/historical-data", kind: "data", accessed: ACCESSED, supports: "All-time high ≈ $0.44 on 3 Dec 2024" },
+];

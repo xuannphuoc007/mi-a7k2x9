@@ -1,0 +1,193 @@
+@import "tailwindcss";
+
+@theme {
+  --color-paper: #fbf6f2;
+  --color-paper-2: #ffffff;
+  --color-ink: #1d1b22;
+  --color-mute: #6d6873;
+  --color-accent: #c8001f;
+  --color-accent-soft: #ffe3e8;
+  --color-line: #ece4df;
+  --color-warn: #d6403a;
+  --color-warn-soft: #fbe6e3;
+  --color-amber: #f39a24;
+  --color-navy: #24305e;
+  --font-sans: "Be Vietnam Pro", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Fraunces Variable", Georgia, serif;
+}
+
+:root {
+  --header-h: 64px;
+  color-scheme: light;
+}
+
+html {
+  background: var(--color-paper);
+  color: var(--color-ink);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+body {
+  font-family: var(--font-sans);
+  background: var(--color-paper);
+  overflow-x: hidden;
+}
+
+::selection {
+  background: var(--color-accent-soft);
+  color: var(--color-ink);
+}
+
+.serif {
+  font-family: var(--font-display);
+  font-weight: 650;
+  letter-spacing: -0.015em;
+  font-variation-settings: "SOFT" 50, "opsz" 72;
+}
+.mono {
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
+}
+.tag {
+  font-family: var(--font-sans);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* daylight sky behind the transparent WebGL canvas */
+.sky {
+  background:
+    radial-gradient(120% 70% at 70% 0%, #f9fbfc 0%, rgba(249, 251, 252, 0) 60%),
+    linear-gradient(180deg, #b9d7ee 0%, #cfe3f1 34%, #e2ecf2 62%, #e7eee9 100%);
+}
+
+/* poster helpers */
+.pv {
+  transition: opacity 0.55s ease, transform 0.55s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.pv-off {
+  opacity: 0.12;
+}
+.pv-hide {
+  opacity: 0;
+  transform: translateY(6px);
+}
+.draw {
+  transition: stroke-dashoffset 1.1s cubic-bezier(0.3, 0.6, 0.2, 1);
+}
+@keyframes flowdash {
+  to {
+    stroke-dashoffset: -24;
+  }
+}
+.flow {
+  stroke-dasharray: 3 9;
+  animation: flowdash 1s linear infinite;
+}
+@keyframes blink {
+  50% {
+    opacity: 0.25;
+  }
+}
+.blink {
+  animation: blink 1.4s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .flow,
+  .blink {
+    animation: none;
+  }
+  .pv,
+  .draw {
+    transition: none;
+  }
+}
+@keyframes fadein {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+@keyframes wob {
+  0%,
+  100% {
+    transform: rotate(-8deg);
+  }
+  50% {
+    transform: rotate(8deg);
+  }
+}
+.wobble {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: wob 1.6s ease-in-out infinite;
+}
+.pv {
+  transform-box: fill-box;
+}
+@keyframes scenein {
+  from {
+    opacity: 0;
+  }
+}
+.scene-in {
+  animation: scenein 0.6s ease;
+}
+/* faint hexagon lattice behind the stage */
+.lattice {
+  background-color: #f5f8fc;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='97' viewBox='0 0 56 97'%3E%3Cpath d='M28 0 56 16v32L28 64 0 48V16zM28 64v33' fill='none' stroke='%23dfe7f2' stroke-width='1.2'/%3E%3C/svg%3E");
+}
+
+/* slow spin */
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.spin-slow {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: spin 9s linear infinite;
+}
+/* warm paper behind the stage, with a faint triangle pattern (TRON's mark) */
+.space {
+  background-color: #fbf6f2;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='56' viewBox='0 0 64 56'%3E%3Cpath d='M32 6 52 46H12z' fill='none' stroke='%23f1e1dc' stroke-width='1.2'/%3E%3C/svg%3E");
+}
+@keyframes flick {
+  0%, 100% { transform: scale(1, 1); }
+  30% { transform: scale(0.94, 1.08); }
+  60% { transform: scale(1.05, 0.95); }
+}
+.flicker {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: flick 0.9s ease-in-out infinite;
+}
+@keyframes growx {
+  from { transform: scaleX(0); }
+}
+.grow-x {
+  transform-box: fill-box;
+  transform-origin: 0 50%;
+  animation: growx 0.9s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+@keyframes drawline {
+  from { stroke-dashoffset: 1400; }
+}
+.draw-line {
+  stroke-dasharray: 1400;
+  animation: drawline 1.8s ease-out;
+}
+@media (prefers-reduced-motion: reduce) {
+  .flicker, .grow-x, .draw-line { animation: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .spin-slow {
+    animation: none;
+  }
+}
