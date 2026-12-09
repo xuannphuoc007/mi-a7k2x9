@@ -1,8 +1,8 @@
 {
   "schema": 1,
-  "updated": "2026-12-09T14:31:37.409Z",
+  "updated": "2026-12-09T16:10:49.133Z",
   "updatedBy": "xuannphuoc007",
-  "featured": "near",
+  "featured": "usdt",
   "order": [
     "btc",
     "eth",
@@ -57,56 +57,56 @@
     "usdt": {
       "state": "show",
       "version": "usdt/",
-      "badge": "",
+      "badge": "new",
       "tag": null,
       "intro": null
     },
     "usdc": {
       "state": "show",
       "version": "usdc-v2/",
-      "badge": "",
+      "badge": "new",
       "tag": null,
       "intro": null
     },
     "link": {
-      "state": "show",
+      "state": "hidden",
       "version": "link-v3/",
       "badge": "",
       "tag": null,
       "intro": null
     },
     "tron": {
-      "state": "show",
+      "state": "hidden",
       "version": "tron/",
       "badge": "",
       "tag": null,
       "intro": null
     },
     "hype": {
-      "state": "show",
+      "state": "hidden",
       "version": "hyperliquid/",
       "badge": "",
       "tag": null,
       "intro": null
     },
     "sui": {
-      "state": "show",
+      "state": "hidden",
       "version": "sui/",
       "badge": "",
       "tag": null,
       "intro": null
     },
     "near": {
-      "state": "show",
+      "state": "hidden",
       "version": "near/",
-      "badge": "new",
+      "badge": "",
       "tag": null,
       "intro": null
     },
     "ton": {
-      "state": "show",
+      "state": "hidden",
       "version": "ton/",
-      "badge": "new",
+      "badge": "",
       "tag": null,
       "intro": null
     }
