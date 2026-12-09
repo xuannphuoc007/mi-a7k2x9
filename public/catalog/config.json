@@ -1,8 +1,8 @@
 {
   "schema": 1,
-  "updated": "2026-12-09T14:30:00Z",
-  "updatedBy": "setup",
-  "goatcounter": "",
+  "updated": "2026-12-09T14:27:05.535Z",
+  "updatedBy": "xuannphuoc007",
+  "goatcounter": "xuanphuoc2509",
   "featured": "near",
   "order": [
     "btc",
@@ -69,35 +69,35 @@
       "intro": null
     },
     "link": {
-      "state": "show",
+      "state": "hidden",
       "version": "link-v3/",
       "badge": "",
       "tag": null,
       "intro": null
     },
     "tron": {
-      "state": "show",
+      "state": "hidden",
       "version": "tron/",
       "badge": "",
       "tag": null,
       "intro": null
     },
     "hype": {
-      "state": "show",
+      "state": "hidden",
       "version": "hyperliquid/",
       "badge": "",
       "tag": null,
       "intro": null
     },
     "sui": {
-      "state": "show",
+      "state": "hidden",
       "version": "sui/",
       "badge": "",
       "tag": null,
       "intro": null
     },
     "near": {
-      "state": "show",
+      "state": "hidden",
       "version": "near/",
       "badge": "new",
       "tag": null,
