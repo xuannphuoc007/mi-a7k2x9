@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updated": "2026-12-09T14:27:21.565Z",
+  "updated": "2026-12-09T14:31:37.409Z",
   "updatedBy": "xuannphuoc007",
   "featured": "near",
   "order": [
@@ -68,35 +68,35 @@
       "intro": null
     },
     "link": {
-      "state": "hidden",
+      "state": "show",
       "version": "link-v3/",
       "badge": "",
       "tag": null,
       "intro": null
     },
     "tron": {
-      "state": "hidden",
+      "state": "show",
       "version": "tron/",
       "badge": "",
       "tag": null,
       "intro": null
     },
     "hype": {
-      "state": "hidden",
+      "state": "show",
       "version": "hyperliquid/",
       "badge": "",
       "tag": null,
       "intro": null
     },
     "sui": {
-      "state": "hidden",
+      "state": "show",
       "version": "sui/",
       "badge": "",
       "tag": null,
       "intro": null
     },
     "near": {
-      "state": "hidden",
+      "state": "show",
       "version": "near/",
       "badge": "new",
       "tag": null,
