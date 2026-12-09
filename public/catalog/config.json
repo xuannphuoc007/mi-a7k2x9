@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updated": "2026-12-09T14:27:05.535Z",
+  "updated": "2026-12-09T14:27:21.565Z",
   "updatedBy": "xuannphuoc007",
   "goatcounter": "xuanphuoc2509",
   "featured": "near",
@@ -43,14 +43,14 @@
     "sol": {
       "state": "show",
       "version": "sol/",
-      "badge": "",
+      "badge": "new",
       "tag": null,
       "intro": null
     },
     "xrp": {
       "state": "show",
       "version": "xrp/",
-      "badge": "",
+      "badge": "new",
       "tag": null,
       "intro": null
     },
