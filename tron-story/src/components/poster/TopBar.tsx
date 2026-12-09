@@ -5,6 +5,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { bookEn, bookVi } from "@/data/coins/tron/posters";
 import { useI18n, type Lang } from "@/lib/i18n";
 import { asset } from "@/lib/asset";
+import { posterTop } from "./Posters";
 
 export default function TopBar() {
   const { lang, setLang } = useI18n();
@@ -18,11 +19,10 @@ export default function TopBar() {
       const h = document.documentElement.scrollHeight - window.innerHeight;
       setProg(h > 0 ? window.scrollY / h : 0);
       // the current poster is the last one whose top has reached the top of the screen
-      const secs = Array.from(document.querySelectorAll<HTMLElement>("section[data-ch]"));
+      const secs = Array.from(document.querySelectorAll<HTMLElement>("section[data-idx]"));
       let cur = -1;
       for (const s of secs) {
-        const top = s.offsetTop;
-        if (top <= window.scrollY + window.innerHeight * 0.5) cur = Number(s.dataset.ch);
+        if (posterTop(Number(s.dataset.idx)) <= window.scrollY + window.innerHeight * 0.5) cur = Number(s.dataset.ch);
       }
       setCh(cur);
     };
@@ -38,7 +38,7 @@ export default function TopBar() {
   const go = (i: number) => {
     setOpen(false);
     const el = document.getElementById(i < 0 ? "top" : `chapter-${i + 1}`);
-    if (el) window.scrollTo({ top: el.offsetTop, behavior: "smooth" });
+    if (el) window.scrollTo({ top: posterTop(Number(el.dataset.idx)), behavior: "smooth" });
   };
 
   return (

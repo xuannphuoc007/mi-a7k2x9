@@ -196,7 +196,7 @@ body {
 body { background: #141217; }
 .big { font-size: var(--bm); font-family: "Be Vietnam Pro", sans-serif; }
 @media (min-width: 768px) { .big { font-size: var(--bd); } }
-.poster { box-shadow: 0 -24px 60px -10px rgba(0, 0, 0, 0.35); }
+.poster { box-shadow: 0 -24px 60px -10px rgba(0, 0, 0, 0.45); will-change: transform; }
 @keyframes cue { 50% { transform: translateY(6px); } }
 .cue { animation: cue 1.2s ease-in-out infinite; }
 @keyframes dspin { to { transform: rotate(360deg); } }
@@ -228,3 +228,7 @@ body { background: #141217; }
   .cue, .deco-spin, .deco-spin-slow, .deco-sweep, .deco-page, .deco-rise, .deco-pop, .deco-draw, .deco-flicker,
   .deco-shackle, .deco-turn, .deco-drop, .deco-gavel, .deco-grow-y { animation: none; }
 }
+
+@keyframes tick { to { transform: translateX(-50%); } }
+.ticker { animation: tick 28s linear infinite; }
+@media (prefers-reduced-motion: reduce) { .ticker { animation: none; } }
