@@ -55,7 +55,7 @@
       versions: [{ path: 'tron/', label: { vi: 'Câu chuyện TRON', en: 'The TRON story' } }] },
     { id: 'hype', name: 'Hyperliquid', sym: 'HYPE', logo: img('hype.svg'), color: '#0b3d35',
       tag: { vi: 'Sợi dây & vách đá', en: 'The Rope & the Cliff' },
-      intro: { vi: 'Sàn cược giá bằng tiền vay lớn nhất không ai giữ tiền hộ: đòn bẩy, thanh lý, quỹ HLP, đêm 10/10, đồng HYPE và rủi ro.', en: 'The biggest borrowed-money betting exchange where nobody holds your money: leverage, liquidation, the HLP fund, 10 Oct, the HYPE coin and the risks.' },
+      intro: { vi: 'Mạng riêng sinh ra để làm sàn: cược bằng tiền vay, so với Binance, đội 11 người, quỹ HLP, đêm 10/10, đồng HYPE và rủi ro.', en: 'A network built to be an exchange: borrowed-money bets, versus Binance, the 11-person team, the HLP fund, 10 Oct, the HYPE coin and the risks.' },
       versions: [{ path: 'hyperliquid/', label: { vi: 'Câu chuyện Hyperliquid', en: 'The Hyperliquid story' } }] },
   ]
 

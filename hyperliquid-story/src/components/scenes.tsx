@@ -154,34 +154,221 @@ const wig = (x0: number, x1: number, y0: number, y1: number, n: number, amp: num
 
 /* ---------------- scenes ---------------- */
 
-function UpDown({ p, e, lang }: P) {
-  const hist = wig(30, 270, 300, 230, 12, 12, 2);
-  const up: [number, number][] = [[270, 230], [340, 200], [380, 214], [450, 150], [500, 160], [560, 92]];
-  const dn: [number, number][] = [[270, 230], [330, 262], [380, 250], [440, 310], [500, 300], [560, 368]];
-  const ku = seg(p, 0.05, 0.45) || (e > 0.99 ? 0.12 : 0);
-  const kd = seg(p, 0.45, 0.9) || (e > 0.99 ? 0.12 : 0);
+function TwoFloors({ p, e, lang, reduced, active }: P) {
+  const t = useClock(active, reduced, 20);
+  const apps = seg(p + (e >= 1 ? 0.15 : 0), 0.1, 0.8);
   return (
     <g>
-      <Mountains y={300} />
-      <path d={path(partial(hist, e))} fill="none" stroke={INK} strokeWidth={5} strokeLinecap="round" strokeLinejoin="round" />
-      <path d={path(up)} fill="none" stroke={SAFE} strokeWidth={5} strokeDasharray="10 9" opacity={0.35} />
-      <path d={path(dn)} fill="none" stroke={RISK} strokeWidth={5} strokeDasharray="10 9" opacity={0.35} />
-      <path d={path(partial(up, ku))} fill="none" stroke={SAFE} strokeWidth={6} strokeLinecap="round" strokeLinejoin="round" />
-      <path d={path(partial(dn, kd))} fill="none" stroke={RISK} strokeWidth={6} strokeLinecap="round" strokeLinejoin="round" />
-      {(() => {
-        const [x, y] = along(up, ku);
-        return <circle cx={x} cy={y} r={9} fill={SAFE} stroke={PAPER} strokeWidth={3} />;
-      })()}
-      {(() => {
-        const [x, y] = along(dn, kd);
-        return <circle cx={x} cy={y} r={9} fill={RISK} stroke={PAPER} strokeWidth={3} />;
-      })()}
-      <Person x={250} y={236} s={1.05} />
-      <Person x={290} y={236} s={1.05} flip scarf={AMBER} pack={MINT} />
-      <Pill x={455} y={60} text={L(lang, "LONG ↑ cược lên", "LONG ↑ bet up")} bg={SAFE} fg="#fff" s={24} />
-      <Pill x={455} y={406} text={L(lang, "SHORT ↓ cược xuống", "SHORT ↓ bet down")} bg={RISK_D} fg="#fff" s={24} />
-      <T x={30} y={50} s={24} w={700} op={0.75}>
-        {L(lang, "Giá hôm nay", "Today's price")}
+      <Mountains y={350} op={0.6} />
+      {/* roof */}
+      <path d="M80 96 L300 26 L520 96Z" fill={INK} />
+      <path d={LOGO_PATH} transform="translate(276 54) scale(0.48)" fill={MINT} />
+      {/* upper floor: apps */}
+      <rect x={96} y={96} width={408} height={120} fill={PAPER} stroke={INK} strokeWidth={4} />
+      <T x={112} y={128} s={24} w={900}>
+        {L(lang, "Tầng ứng dụng", "Apps floor")}
+      </T>
+      {[0, 1, 2, 3].map((i) => {
+        const on = apps * 4 > i;
+        return (
+          <g key={i} transform={`translate(${128 + i * 94} 144)`} opacity={on ? 1 : 0.2}>
+            <rect width={70} height={56} rx={12} fill={[MINT, AMBER, "#8fd4bd", SAND][i]} stroke={INK} strokeWidth={3} />
+            {i === 0 && <Coin x={35} y={28} r={15} />}
+            {i === 1 && <path d="M14 42 L28 26 L40 34 L56 14" stroke={INK} strokeWidth={4} fill="none" />}
+            {i === 2 && <path d="M16 40 H54 M20 40 V24 M35 40 V24 M50 40 V24 M14 22 L35 12 L56 22Z" stroke={INK} strokeWidth={3} fill="none" />}
+            {i === 3 && <path d="M18 22 H50 l-8 -7 M52 36 H20 l8 7" stroke={INK} strokeWidth={4} fill="none" strokeLinecap="round" />}
+          </g>
+        );
+      })}
+      {/* lower floor: the exchange */}
+      <rect x={96} y={216} width={408} height={140} fill={SOFT} stroke={INK} strokeWidth={4} />
+      <T x={112} y={250} s={24} w={900}>
+        {L(lang, "Tầng sàn giao dịch", "Exchange floor")}
+      </T>
+      {Array.from({ length: 5 }, (_, r) => {
+        const w1 = 60 + ((Math.sin(t * 2.2 + r * 1.7) + 1) / 2) * 80;
+        const w2 = 50 + ((Math.cos(t * 1.9 + r * 1.3) + 1) / 2) * 60;
+        return (
+          <g key={r} opacity={e}>
+            <rect x={290 - w1} y={266 + r * 16} width={w1} height={11} rx={3} fill={SAFE} opacity={0.75} />
+            <rect x={296} y={266 + r * 16} width={w2} height={11} rx={3} fill={RISK} opacity={0.7} />
+          </g>
+        );
+      })}
+      <line x1={293} y1={262} x2={293} y2={346} stroke={INK} strokeWidth={3} />
+      <rect x={80} y={356} width={440} height={14} rx={4} fill={INK} />
+      {/* speed badge */}
+      <g opacity={e} transform="translate(456 300)">
+        <circle r={46} fill={INK} />
+        <T x={0} y={4} s={26} w={900} a="middle" fill={MINT}>
+          {L(lang, "0,2s", "0.2s")}
+        </T>
+      </g>
+      <T x={300} y={404} s={24} w={800} a="middle" op={e}>
+        {L(lang, "Một mạng riêng, xây để làm sàn", "One network, built to be an exchange")}
+      </T>
+    </g>
+  );
+}
+
+const BNB = "#f0b90b";
+
+function SidePanel({ x, title, dark }: { x: number; title: string; dark: boolean }) {
+  return (
+    <g>
+      <rect x={x} y={14} width={282} height={392} rx={22} fill={PAPER} stroke={INK} strokeWidth={3} />
+      <rect x={x} y={14} width={282} height={56} rx={22} fill={dark ? INK : BNB} />
+      <rect x={x} y={46} width={282} height={24} fill={dark ? INK : BNB} />
+      <T x={x + 141} y={52} s={26} w={900} a="middle" fill={dark ? MINT : INK}>
+        {title}
+      </T>
+    </g>
+  );
+}
+
+function Custody({ p, e, lang }: P) {
+  const card = smooth(seg(p, 0.1, 0.5));
+  const key = seg(p, 0.45, 0.9);
+  return (
+    <g>
+      <SidePanel x={12} title="Binance" dark={false} />
+      <g transform="translate(153 190)">
+        <path d="M-86 -60 L0 -100 L86 -60Z" fill={INK} />
+        <rect x={-80} y={-60} width={160} height={120} fill={SAND} stroke={INK} strokeWidth={3} />
+        <circle cx={0} cy={0} r={40} fill={PAPER} stroke={INK} strokeWidth={5} />
+        <path d="M0 -26 V26 M-26 0 H26" stroke={INK} strokeWidth={5} />
+        <Coin x={-56} y={40} r={11} label="$" />
+        <Coin x={56} y={40} r={11} label="$" />
+      </g>
+      <g transform={`translate(${lerp(40, 120, card)} ${lerp(272, 238, card)})`} opacity={e}>
+        <rect width={66} height={44} rx={6} fill="#fff" stroke={INK} strokeWidth={3} />
+        <circle cx={18} cy={20} r={8} fill={INK} />
+        <rect x={32} y={14} width={24} height={5} rx={2} fill={INK} />
+        <rect x={32} y={24} width={18} height={5} rx={2} fill={INK} />
+      </g>
+      <T x={153} y={340} s={24} w={900} a="middle">
+        {L(lang, "Sàn giữ tiền", "It holds the money")}
+      </T>
+      <T x={153} y={376} s={24} w={600} a="middle">
+        {L(lang, "phải nộp giấy tờ", "ID papers needed")}
+      </T>
+
+      <SidePanel x={306} title="Hyperliquid" dark />
+      <g transform="translate(447 140)" opacity={0.9}>
+        <rect x={-100} y={-44} width={200} height={76} rx={10} fill={SOFT} stroke={INK} strokeWidth={2.5} />
+        {[0, 1, 2].map((i) => (
+          <rect key={i} x={-86} y={-32 + i * 22} width={172 - i * 30} height={10} rx={4} fill={INK} opacity={0.25} />
+        ))}
+      </g>
+      <Person x={420} y={292} s={1.4} pack={null} wave={key} />
+      <g transform={`translate(452 ${246 - key * 20}) rotate(${-30 + key * 30})`} opacity={e}>
+        <circle r={12} fill="none" stroke={AMBER} strokeWidth={6} />
+        <path d="M12 0 H40 M30 0 V10 M38 0 V8" stroke={AMBER} strokeWidth={6} strokeLinecap="round" />
+      </g>
+      <T x={447} y={340} s={24} w={900} a="middle">
+        {L(lang, "Bạn giữ tiền", "You hold it")}
+      </T>
+      <T x={447} y={376} s={24} w={600} a="middle">
+        {L(lang, "chỉ cần nối ví", "connect a wallet")}
+      </T>
+    </g>
+  );
+}
+
+function Scale({ p, e, lang }: P) {
+  const k = smooth(seg(p, 0.05, 0.6)) || 0.2 * e;
+  const groups = [
+    { title: L(lang, "Lệnh quý 1/2026", "Bets, Q1 2026"), b: 4900, h: 633, bl: L(lang, "4.900 tỷ $", "$4.9T"), hl: L(lang, "633 tỷ $", "$633B") },
+    { title: L(lang, "Thị phần cược bằng tiền vay", "Share of leveraged betting"), b: 33, h: 6.6, bl: "≈33%", hl: L(lang, "≈6,6%", "≈6.6%") },
+  ];
+  const full = 250;
+  return (
+    <g>
+      {groups.map((g, gi) => {
+        const y0 = 20 + gi * 146;
+        return (
+          <g key={gi}>
+            <T x={20} y={y0 + 24} s={24} w={900}>
+              {g.title}
+            </T>
+            {(
+              [
+                ["Binance", g.b, g.bl, BNB],
+                ["Hyperliquid", g.h, g.hl, INK],
+              ] as [string, number, string, string][]
+            ).map(([n, v, l, c], i) => {
+              const w = Math.max(6, (v / g.b) * full * k);
+              return (
+                <g key={i} transform={`translate(20 ${y0 + 40 + i * 48})`}>
+                  <T x={0} y={28} s={24} w={800}>
+                    {n}
+                  </T>
+                  <rect x={150} y={6} width={w} height={32} rx={8} fill={c} />
+                  <T x={150 + w + 10} y={31} s={24} w={900}>
+                    {l}
+                  </T>
+                </g>
+              );
+            })}
+          </g>
+        );
+      })}
+      <g opacity={Math.max(0.2, seg(p + (e >= 1 ? 0.1 : 0), 0.55, 0.8))} transform="translate(0 318)">
+        <T x={20} y={26} s={24} w={900}>
+          {L(lang, "Phí mỗi lệnh khớp ngay", "Fee per instant trade")}
+        </T>
+        <Pill x={20} y={74} text={L(lang, "Binance 0,05%", "Binance 0.05%")} bg={BNB} fg={INK} s={24} a="start" />
+        <Pill x={256} y={74} text={L(lang, "Hyperliquid 0,045%", "Hyperliquid 0.045%")} s={24} a="start" />
+      </g>
+    </g>
+  );
+}
+
+function Crisis({ p, e, lang }: P) {
+  const l = smooth(seg(p, 0.05, 0.5));
+  const r = smooth(seg(p, 0.45, 0.9));
+  return (
+    <g>
+      <SidePanel x={12} title="Binance" dark={false} />
+      <g transform={`translate(86 ${lerp(130, 176, l)})`}>
+        <Coin x={0} y={0} r={26} label="$" />
+        <T x={40} y={10} s={26} w={900} fill={RISK_D} op={Math.max(0.15, l)}>
+          {L(lang, "0,66$", "$0.66")}
+        </T>
+      </g>
+      <g opacity={Math.max(0.15, seg(p, 0.25, 0.5))} transform="translate(153 280)">
+        <path d="M-56 -30 Q-68 40 0 44 Q68 40 56 -30 Q34 -46 0 -46 Q-34 -46 -56 -30Z" fill={AMBER} stroke={INK} strokeWidth={3} />
+        <T x={0} y={14} s={24} w={900} a="middle">
+          {L(lang, "đền tiền", "repaid")}
+        </T>
+      </g>
+      <T x={153} y={382} s={26} w={900} a="middle" op={e}>
+        {L(lang, "≈283 tr USD", "≈$283M")}
+      </T>
+
+      <SidePanel x={306} title="Hyperliquid" dark />
+      <g transform="translate(447 150)">
+        <circle r={44} fill={SOFT} stroke={INK} strokeWidth={4} />
+        <line x1={0} y1={0} x2={0} y2={-30} stroke={INK} strokeWidth={4} strokeLinecap="round" transform={`rotate(${p * 720})`} />
+        <line x1={0} y1={0} x2={20} y2={0} stroke={INK} strokeWidth={4} strokeLinecap="round" />
+      </g>
+      <T x={447} y={232} s={24} w={800} a="middle">
+        {L(lang, "không dừng", "never stopped")}
+      </T>
+      <g opacity={Math.max(0.15, r)}>
+        <line x1={340} y1={290} x2={426} y2={290} stroke={AMBER} strokeWidth={5} />
+        <line x1={446} y1={290} x2={556} y2={290} stroke={AMBER} strokeWidth={5} transform={`translate(${r * 10} ${r * 10})`} />
+        <g transform="translate(436 290) rotate(90)">
+          <circle cx={-10} cy={14} r={8} fill="none" stroke={INK} strokeWidth={3} />
+          <circle cx={10} cy={14} r={8} fill="none" stroke={INK} strokeWidth={3} />
+          <path d="M-6 7 L12 -22 M6 7 L-12 -22" stroke={INK} strokeWidth={4} strokeLinecap="round" />
+        </g>
+      </g>
+      <T x={447} y={354} s={24} w={900} a="middle" fill={RISK_D} op={Math.max(0.2, r)}>
+        {L(lang, "cắt lệnh,", "bets cut,")}
+      </T>
+      <T x={447} y={386} s={24} w={900} a="middle" fill={RISK_D} op={Math.max(0.2, r)}>
+        {L(lang, "không ai đền", "no payout")}
       </T>
     </g>
   );
@@ -190,6 +377,7 @@ function UpDown({ p, e, lang }: P) {
 const LEV = [1, 5, 10, 40];
 const GAP_PCT = ["99%", "19%", "9%", "1,3%"];
 const GAP_PX = [380, 210, 135, 50];
+
 function Rope({ p, e, lang, reduced, active }: P) {
   const t = useClock(active, reduced);
   const f = clamp(p * 3.4);
@@ -393,9 +581,9 @@ function Whale({ p, e, lang, reduced, active }: P) {
     <g>
       <FlapBoard rows={rows} e={e} x={20} y={14} w={560} cell={30} rowH={56} title={L(lang, "BẢNG CÔNG KHAI · 5/2025", "PUBLIC BOARD · MAY 2025")} hi={0} />
       {[90, 190, 300, 410, 510].map((x, i) => (
-        <path key={i} d={`M${x} 392 L${300 - 60} ${316 + bob} L${300 + 60} ${316 + bob}Z`} fill={MINT} opacity={0.18 * beams} />
+        <path key={i} d={`M${x} 392 L${300 - 60} ${340 + bob} L${300 + 60} ${340 + bob}Z`} fill={MINT} opacity={0.18 * beams} />
       ))}
-      <g transform={`translate(300 ${318 + bob})`}>
+      <g transform={`translate(300 ${342 + bob})`}>
         <path d="M-92 0 C-80 -40 40 -46 84 -12 C96 -4 104 -10 116 -26 C118 -6 112 8 100 14 C112 22 118 34 116 48 C104 34 96 28 84 34 C40 52 -80 44 -92 0Z" fill={INK} />
         <circle cx={-56} cy={-6} r={5} fill={MINT} />
         <path d="M-80 14 Q-40 26 20 18" stroke={MINT} strokeWidth={3} fill="none" opacity={0.6} />
@@ -404,147 +592,8 @@ function Whale({ p, e, lang, reduced, active }: P) {
         <circle key={i} cx={x} cy={398} r={9} fill={INK} opacity={0.4 + beams * 0.6} />
       ))}
       <g opacity={seg(p, 0.55, 0.8)}>
-        <Pill x={300} y={262} text={L(lang, "Cả thế giới đang xem", "The whole world is watching")} bg={RISK_D} fg="#fff" s={24} />
+        <Pill x={300} y={282} text={L(lang, "Cả thế giới đang xem", "The whole world is watching")} bg={RISK_D} fg="#fff" s={24} />
       </g>
-    </g>
-  );
-}
-
-function Deposit({ p, e, lang }: P) {
-  const arc = (k: number): [number, number] => {
-    const x = lerp(130, 470, k);
-    const y = 230 - Math.sin(k * Math.PI) * 120;
-    return [x, y];
-  };
-  const pts = Array.from({ length: 31 }, (_, i) => arc(i / 30));
-  const k = smooth(seg(p, 0.05, 0.75));
-  return (
-    <g>
-      <Mountains y={330} op={0.7} />
-      <path d={path(pts)} fill="none" stroke={INK} strokeWidth={5} strokeDasharray="2 12" strokeLinecap="round" opacity={e} />
-      <T x={300} y={86} s={24} w={800} a="middle">
-        {L(lang, "đường Arbitrum", "the Arbitrum road")}
-      </T>
-      {/* wallet */}
-      <g transform="translate(70 214)">
-        <rect width={120} height={86} rx={14} fill={INK} />
-        <rect x={70} y={28} width={50} height={30} rx={8} fill={MINT} />
-        <circle cx={88} cy={43} r={5} fill={INK} />
-        <T x={10} y={120} s={24} w={800}>
-          {L(lang, "Ví của Vy", "Vy's wallet")}
-        </T>
-      </g>
-      {/* exchange */}
-      <g transform="translate(420 200)">
-        <path d="M0 100 L60 0 L120 100Z" fill={MINT} stroke={INK} strokeWidth={3} />
-        <path d={LOGO_PATH} transform="translate(42 54) scale(0.36)" fill={INK} />
-        <T x={60} y={134} s={24} w={800} a="middle">
-          Hyperliquid
-        </T>
-      </g>
-      {[0, 0.12, 0.24].map((o, i) => {
-        const kk = clamp(k * 1.3 - o);
-        const [x, y] = arc(kk);
-        return kk > 0.001 && kk < 0.999 ? <Coin key={i} x={x} y={y} r={17} label="$" /> : null;
-      })}
-      <Pill x={300} y={232} text={L(lang, "100 USDC", "100 USDC")} s={24} op={e} />
-      <g opacity={seg(p, 0.5, 0.75)}>
-        <ellipse cx={300} cy={384} rx={46} ry={10} fill={INK} />
-        <Coin x={300} y={lerp(318, 372, seg(p, 0.6, 0.95))} r={12} label="$" />
-        <T x={360} y={392} s={24} w={800} fill={RISK_D}>
-          {L(lang, "< 5 USDC = mất", "< 5 USDC = lost")}
-        </T>
-      </g>
-    </g>
-  );
-}
-
-function Climb({ p, e, lang }: P) {
-  const Y0 = 190;
-  const pp = (pct: number) => Y0 - pct * 9;
-  const route: [number, number][] = [
-    [40, pp(0)], [110, pp(1.2)], [170, pp(2)], [230, pp(0.4)], [290, pp(-2)], [340, pp(-1)], [400, pp(-8)], [450, pp(-6)], [520, pp(-18.75)], [560, pp(-21)],
-  ];
-  const k = seg(p, 0.02, 0.95) || (e >= 1 ? 0.05 : 0);
-  const [x, y] = along(route, k);
-  const pct = (Y0 - y) / 9;
-  const liqY = pp(-18.75);
-  const dead = y >= liqY - 1;
-  const pnl = dead ? -100 : pct * 5;
-  const sign = pnl >= 0 ? "+" : "−";
-  const val = `${sign}${Math.abs(pnl).toFixed(0)} USD`;
-  return (
-    <g>
-      <defs>
-        <Hatch id="hz-climb" />
-      </defs>
-      <rect x={0} y={liqY} width={W} height={H - liqY} fill="url(#hz-climb)" />
-      <line x1={0} x2={W} y1={liqY} y2={liqY} stroke={RISK_D} strokeWidth={3} strokeDasharray="10 8" />
-      <T x={20} y={liqY + 30} s={24} w={800} fill={RISK_D}>
-        {L(lang, "−19%: sàn đóng lệnh", "−19%: the bet is closed")}
-      </T>
-      <line x1={0} x2={W} y1={Y0} y2={Y0} stroke={INK} strokeWidth={2} strokeDasharray="4 8" opacity={0.4} />
-      <T x={20} y={Y0 + 34} s={24} w={700} op={0.7}>
-        {L(lang, "giá lúc Vy vào lệnh", "price when Vy entered")}
-      </T>
-      <path d={path(route)} fill="none" stroke={INK} strokeWidth={3} opacity={0.15} />
-      <path d={path(partial(route, k))} fill="none" stroke={INK} strokeWidth={5} strokeLinejoin="round" strokeLinecap="round" />
-      <Person x={x} y={y} s={0.9} />
-      <g transform="translate(330 28)">
-        <rect width={250} height={80} rx={16} fill={pnl >= 0 ? SAFE : dead ? RISK_D : "#d7643f"} />
-        <T x={18} y={32} s={24} w={700} fill="#fff">
-          {L(lang, "Lãi / lỗ của Vy", "Vy's gain / loss")}
-        </T>
-        <T x={18} y={66} s={30} w={900} fill="#fff">
-          {dead ? L(lang, "≈ −100 USD", "≈ −$100") : val}
-        </T>
-      </g>
-      <T x={30} y={60} s={24} w={800}>
-        {L(lang, `Bitcoin ${pct >= 0 ? "+" : "−"}${Math.abs(dead ? 18.75 : pct).toFixed(1).replace(".", lang === "vi" ? "," : ".")}%`, `Bitcoin ${pct >= 0 ? "+" : "−"}${Math.abs(dead ? 18.75 : pct).toFixed(1)}%`)}
-      </T>
-    </g>
-  );
-}
-
-function Fees({ p, e, lang }: P) {
-  const gates = [
-    { x: 120, top: "0,045%", sub: L(lang, "mở / đóng", "open / close") },
-    { x: 300, top: L(lang, "mỗi giờ", "hourly"), sub: L(lang, "phí giữ lệnh", "holding fee") },
-    { x: 480, top: "1 USDC", sub: L(lang, "rút về ví", "withdraw") },
-  ];
-  const vx = lerp(20, 580, seg(p, 0.02, 0.98));
-  const ang = p * 720;
-  return (
-    <g>
-      <Mountains y={300} op={0.6} />
-      <path d="M0 300 L600 300" stroke={INK} strokeWidth={4} />
-      {gates.map((g, i) => {
-        const passed = vx > g.x;
-        return (
-          <g key={i} opacity={e}>
-            <path d={`M${g.x - 50} 300 V190 Q${g.x} 140 ${g.x + 50} 190 V300`} fill="none" stroke={INK} strokeWidth={8} />
-            <rect x={g.x - 62} y={92} width={124} height={44} rx={12} fill={passed ? INK : PAPER} stroke={INK} strokeWidth={3} />
-            <T x={g.x} y={122} s={lang === "vi" ? 22 : 22} w={900} a="middle" fill={passed ? MINT : INK}>
-              {lang === "en" && i === 0 ? "0.045%" : g.top}
-            </T>
-            <T x={g.x} y={340} s={24} w={800} a="middle">
-              {g.sub}
-            </T>
-            {i === 1 && (
-              <g transform={`translate(${g.x} 236)`}>
-                <circle r={26} fill={PAPER} stroke={INK} strokeWidth={4} />
-                <line x1={0} y1={0} x2={0} y2={-17} stroke={INK} strokeWidth={4} strokeLinecap="round" transform={`rotate(${ang})`} />
-                <line x1={0} y1={0} x2={11} y2={0} stroke={INK} strokeWidth={4} strokeLinecap="round" transform={`rotate(${ang / 12})`} />
-              </g>
-            )}
-            {passed && <Coin x={g.x + 30} y={lerp(250, 292, clamp((vx - g.x) / 60))} r={10} label="$" />}
-          </g>
-        );
-      })}
-      <Person x={vx} y={300} s={1.1} />
-      <T x={300} y={398} s={24} w={800} a="middle" op={0.85}>
-        {L(lang, "Lệnh 500 USD: phí mở ≈ 0,23 USD", "A $500 bet: opening fee ≈ $0.23")}
-      </T>
     </g>
   );
 }
@@ -587,111 +636,6 @@ function Cliff({ p, e, lang }: P) {
       <T x={30} y={400} s={24} w={700} op={0.8 * e}>
         {L(lang, "Sàn đóng lệnh ngay, không chờ", "Closed at once, no waiting")}
       </T>
-    </g>
-  );
-}
-
-function Bag({ x, y, c = AMBER, label }: { x: number; y: number; c?: string; label?: string }) {
-  return (
-    <g transform={`translate(${x} ${y})`}>
-      <path d="M-22 0 Q-26 40 0 42 Q26 40 22 0 Q14 -8 0 -8 Q-14 -8 -22 0Z" fill={c} stroke={INK} strokeWidth={3} />
-      {label && (
-        <text y={27} fontSize={22} fontWeight={900} textAnchor="middle" fill={INK}>
-          {label}
-        </text>
-      )}
-    </g>
-  );
-}
-
-function Margin({ p, e, lang }: P) {
-  const f = smooth(seg(p, 0.25, 0.75));
-  const drop = f * 200;
-  return (
-    <g>
-      {/* isolated */}
-      <rect x={16} y={20} width={276} height={380} rx={20} fill={PAPER} stroke={INK} strokeWidth={2.5} />
-      <T x={154} y={58} s={26} w={900} a="middle">
-        {L(lang, "RIÊNG", "SEPARATE")}
-      </T>
-      <T x={154} y={84} s={24} w={600} a="middle" op={0.75}>
-        Isolated
-      </T>
-      <line x1={40} x2={268} y1={104} y2={104} stroke={INK} strokeWidth={6} strokeLinecap="round" />
-      {[80, 154, 228].map((x, i) => {
-        const d = i === 2 ? drop : 0;
-        return (
-          <g key={i} opacity={i === 2 ? 1 - f * 0.6 : 1}>
-            {(i !== 2 || f < 0.05) && <line x1={x} x2={x} y1={104} y2={170} stroke={INK} strokeWidth={3} />}
-            <Bag x={x} y={178 + d} c={i === 2 ? RISK : AMBER} label={i === 2 ? "−" : "$"} />
-          </g>
-        );
-      })}
-      <Pill x={154} y={372} text={L(lang, "mất 1 túi", "lose 1 bag")} bg={SAFE} fg="#fff" s={24} op={e} />
-      {/* cross */}
-      <rect x={308} y={20} width={276} height={380} rx={20} fill={PAPER} stroke={INK} strokeWidth={2.5} />
-      <T x={446} y={58} s={26} w={900} a="middle">
-        {L(lang, "CHUNG", "SHARED")}
-      </T>
-      <T x={446} y={84} s={24} w={600} a="middle" op={0.75}>
-        Cross
-      </T>
-      <line x1={332} x2={560} y1={104} y2={104} stroke={INK} strokeWidth={6} strokeLinecap="round" />
-      <g transform={`translate(0 ${drop})`} opacity={1 - f * 0.5}>
-        {f < 0.05 && <line x1={446} x2={446} y1={104} y2={140} stroke={INK} strokeWidth={3} />}
-        <path d="M372 170 Q446 132 520 170" fill="none" stroke={INK} strokeWidth={3} />
-        {[372, 446, 520].map((x, i) => (
-          <Bag key={i} x={x} y={178} c={i === 1 ? RISK : AMBER} label={i === 1 ? "−" : "$"} />
-        ))}
-      </g>
-      <Pill x={446} y={372} text={L(lang, "mất cả ví", "lose everything")} bg={RISK_D} fg="#fff" s={24} op={e} />
-    </g>
-  );
-}
-
-function Scam({ p, e, lang, reduced, active }: P) {
-  const t = useClock(active, reduced, 24);
-  const hl = seg(p, 0.15, 0.5);
-  const bob = Math.sin(t * 2) * 4;
-  return (
-    <g>
-      {/* real */}
-      <g transform="translate(24 46)" opacity={e}>
-        <rect width={552} height={66} rx={33} fill={PAPER} stroke={SAFE} strokeWidth={4} />
-        <circle cx={36} cy={33} r={16} fill={SAFE} />
-        <path d="M28 33 l6 6 l10 -12" stroke="#fff" strokeWidth={4} fill="none" strokeLinecap="round" />
-        <T x={66} y={43} s={27} w={800}>
-          app.hyperliquid.xyz
-        </T>
-      </g>
-      {/* fake */}
-      <g transform="translate(24 150)" opacity={e}>
-        <rect width={552} height={66} rx={33} fill={PAPER} stroke={RISK_D} strokeWidth={4} />
-        <circle cx={36} cy={33} r={16} fill={RISK_D} />
-        <path d="M29 26 l14 14 M43 26 l-14 14" stroke="#fff" strokeWidth={4} strokeLinecap="round" />
-        <text x={66} y={43} fontSize={27} fontWeight={800} fill={INK}>
-          app.hyper<tspan fill={hl > 0.5 ? RISK_D : INK} textDecoration={hl > 0.5 ? "underline" : undefined}>I</tspan>iquid.xyz
-        </text>
-        <g opacity={hl}>
-          <T x={552} y={100} s={24} w={800} fill={RISK_D} a="end">
-            {L(lang, "chữ I hoa, không phải l", "capital I, not l")}
-          </T>
-        </g>
-      </g>
-      {/* fake popup */}
-      <g transform={`translate(30 ${262 + bob})`} opacity={seg(p, 0.35, 0.65)}>
-        <rect width={540} height={128} rx={18} fill="#fff" stroke={INK} strokeWidth={3} />
-        <T x={24} y={42} s={24} w={800}>
-          {L(lang, "Hỗ trợ: nhập 12 từ khôi phục ví", "Support: type your 12 recovery words")}
-        </T>
-        {[0, 1, 2, 3].map((i) => (
-          <rect key={i} x={24 + i * 126} y={64} width={110} height={36} rx={8} fill={SAND} />
-        ))}
-        <g opacity={seg(p, 0.65, 0.85)}>
-          <line x1={10} y1={10} x2={530} y2={118} stroke={RISK_D} strokeWidth={8} strokeLinecap="round" />
-          <line x1={530} y1={10} x2={10} y2={118} stroke={RISK_D} strokeWidth={8} strokeLinecap="round" />
-        </g>
-      </g>
     </g>
   );
 }
@@ -957,58 +901,11 @@ function Jelly({ p, e, lang }: P) {
   );
 }
 
-function Adl({ p, e, lang }: P) {
-  const cut = smooth(seg(p, 0.35, 0.75));
-  const tilt = lerp(-12, 0, cut);
-  return (
-    <g>
-      <path d="M270 380 L300 330 L330 380Z" fill={INK} />
-      <g transform={`rotate(${tilt} 300 330)`}>
-        <rect x={60} y={322} width={480} height={14} rx={7} fill={INK} />
-        {/* losers (left, heavy) */}
-        {[100, 150, 200].map((x, i) => (
-          <Person key={i} x={x} y={322} s={0.85} c={RISK_D} pack={null} />
-        ))}
-        {/* winner (right) */}
-        <Person x={470} y={322} s={1} c={SAFE} pack={null} wave={1} />
-        {Array.from({ length: 6 }, (_, i) => {
-          const gone = i >= 3 && cut > 0.4;
-          return gone ? null : <Coin key={i} x={520} y={306 - i * 18} r={11} label="$" />;
-        })}
-      </g>
-      {/* coins moving to the losers' side */}
-      {cut > 0.4 && cut < 1 && [0, 1, 2].map((i) => <Coin key={i} x={lerp(520, 160, seg(cut, 0.4 + i * 0.1, 0.9))} y={lerp(240, 280, seg(cut, 0.4, 0.9)) - i * 18} r={11} label="$" />)}
-      {/* scissors */}
-      <g transform={`translate(${lerp(600, 540, seg(p, 0.2, 0.4))} 228) rotate(${cut * 30})`} opacity={seg(p, 0.2, 0.35)}>
-        <circle cx={-14} cy={18} r={11} fill="none" stroke={INK} strokeWidth={4} />
-        <circle cx={14} cy={18} r={11} fill="none" stroke={INK} strokeWidth={4} />
-        <path d="M-8 9 L18 -34 M8 9 L-18 -34" stroke={INK} strokeWidth={5} strokeLinecap="round" />
-      </g>
-      <T x={140} y={392} s={24} w={800} a="middle" fill={RISK_D} op={e}>
-        {L(lang, "người thua", "losers")}
-      </T>
-      <T x={480} y={392} s={24} w={800} a="middle" fill={SAFE} op={e}>
-        {L(lang, "người thắng", "winners")}
-      </T>
-      <g opacity={seg(p, 0.15, 0.3)}>
-        <path d="M70 120 Q160 150 220 124" stroke={MOSS} strokeWidth={3} fill="none" />
-        <path d="M236 128 Q300 150 360 122" stroke={MOSS} strokeWidth={3} fill="none" />
-        <T x={60} y={84} s={24} w={800}>
-          {L(lang, "Lưới HLP rách", "HLP net torn")}
-        </T>
-      </g>
-      <g opacity={seg(p, 0.7, 0.9)}>
-        <Pill x={420} y={110} text={L(lang, "Lãi bị cắt bớt", "Gains cut back")} bg={RISK_D} fg="#fff" s={24} />
-      </g>
-    </g>
-  );
-}
-
 function Hazards({ p, e, lang }: P) {
   const cards = [
     { t: [L(lang, "Tin tặc", "Hackers"), L(lang, "12/2024:", "Dec 2024:"), L(lang, "chỉ 4 máy", "4 machines")], icon: "hack" },
     { t: [L(lang, "Cây cầu", "The bridge"), L(lang, "giữ tiền", "holds the"), L(lang, "nạp vào sàn", "deposits")], icon: "bridge" },
-    { t: [L(lang, "Luật pháp", "The rules"), L(lang, "còn chưa rõ", "still unclear"), L(lang, "ở nhiều nước", "in many places")], icon: "law" },
+    { t: [L(lang, "Trang giả", "Fake sites"), L(lang, "nhắm vào", "aimed at"), L(lang, "người mới", "newcomers")], icon: "law" },
   ];
   return (
     <g>
@@ -1038,10 +935,11 @@ function Hazards({ p, e, lang }: P) {
               )}
               {c.icon === "law" && (
                 <g>
-                  <line x1={0} y1={-50} x2={0} y2={46} stroke={INK} strokeWidth={6} />
-                  <line x1={-56} y1={-34} x2={56} y2={-34} stroke={INK} strokeWidth={6} />
-                  <path d="M-56 -34 L-74 10 H-38Z M56 -34 L38 10 H74Z" fill={AMBER} stroke={INK} strokeWidth={3} />
-                  <rect x={-26} y={46} width={52} height={10} rx={4} fill={INK} />
+                  <rect x={-74} y={-26} width={148} height={40} rx={20} fill={PAPER} stroke={RISK_D} strokeWidth={4} />
+                  <path d="M-58 -14 l16 16 M-42 -14 l-16 16" stroke={RISK_D} strokeWidth={4} strokeLinecap="round" />
+                  <rect x={-30} y={-10} width={88} height={8} rx={4} fill={INK} opacity={0.3} />
+                  <line x1={30} y1={-70} x2={30} y2={30} stroke={INK} strokeWidth={2.5} />
+                  <path d="M30 30 v18 q0 14 -14 14 q-12 0 -12 -12" fill="none" stroke={INK} strokeWidth={5} strokeLinecap="round" />
                 </g>
               )}
             </g>
@@ -1247,26 +1145,23 @@ function Summit({ p, e, lang }: P) {
 }
 
 const MAP: Record<SceneKey, (p: P) => ReactNode> = {
-  updown: UpDown,
+  twofloors: TwoFloors,
   rope: Rope,
   ledger: Ledger,
   board: Board,
   oil: Oil,
   whale: Whale,
-  deposit: Deposit,
-  climb: Climb,
-  fees: Fees,
-  cliff: Cliff,
-  margin: Margin,
-  scam: Scam,
+  custody: Custody,
+  scale: Scale,
+  crisis: Crisis,
   team: Team,
   validators: Validators,
   net: Net,
   origin: Origin,
   airdrop: Airdrop,
   crash: Crash,
+  cliff: Cliff,
   jelly: Jelly,
-  adl: Adl,
   hazards: Hazards,
   token: Token,
   burn: Burn,

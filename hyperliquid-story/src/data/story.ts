@@ -5,9 +5,9 @@
  * fund HLP is the safety net under the cliff. A split-flap scoreboard shows the big numbers.
  */
 export type SceneKey =
-  | "updown" | "rope" | "ledger" | "board" | "oil" | "whale" | "deposit" | "climb" | "fees"
-  | "cliff" | "margin" | "scam" | "team" | "validators" | "net" | "origin" | "airdrop" | "crash"
-  | "jelly" | "adl" | "hazards" | "token" | "burn" | "price" | "plus" | "minus" | "summit";
+  | "twofloors" | "rope" | "ledger" | "board" | "oil" | "whale" | "custody" | "scale" | "crisis"
+  | "team" | "validators" | "net" | "origin" | "airdrop" | "crash" | "cliff" | "jelly" | "hazards"
+  | "token" | "burn" | "price" | "plus" | "minus" | "summit";
 
 export type Tone = "paper" | "mint" | "sand" | "risk";
 export type Count = { to: number; dec?: number; pre?: string; suf?: string };
@@ -68,29 +68,31 @@ export const chapters: Chapter[] = [
     en: "What it is",
     screens: [
       {
-        scene: "updown",
+        scene: "twofloors",
         tone: P,
         vi: {
-          big: "Lên hay xuống",
-          head: "Ở đây người ta cược giá sẽ lên hay xuống.",
-          line: "Bạn không mua đồng coin. Bạn đặt cọc một khoản tiền rồi cược giá đi về hướng nào.",
+          big: "0,2 giây",
+          count: { to: 0.2, dec: 1, suf: " giây" },
+          head: "Hyperliquid là một mạng máy tính sinh ra chỉ để làm sàn.",
+          line: "Thay vì chạy nhờ trên mạng khác như Ethereum, nó tự xây mạng riêng để khớp lệnh nhanh như các sàn lớn.",
           pts: [
-            "Cược giá lên gọi là Long, cược giá xuống gọi là Short.",
-            "Lệnh không có ngày hết hạn: muốn giữ bao lâu cũng được, miễn còn đủ tiền cọc.",
-            "Ngoài Bitcoin và các coin khác, giờ còn cược được giá vàng, dầu, cổ phiếu.",
+            "Tầng dưới là sàn: mọi lệnh mua bán khớp ngay trên cuốn sổ chung.",
+            "Tầng trên (từ 2/2025): ứng dụng khác chạy chung một mạng, trả phí bằng HYPE.",
+            "Theo tài liệu dự án: lệnh được chốt trong khoảng 0,2 giây, chịu được 200.000 lệnh mỗi giây.",
           ],
-          tag: "Trên sàn, tên là: Perps (hợp đồng vĩnh cửu)",
+          tag: "Tên gọi: HyperCore (sàn) và HyperEVM (ứng dụng)",
         },
         en: {
-          big: "Up or down",
-          head: "People here bet on whether a price will rise or fall.",
-          line: "You don't buy the coin. You put down a deposit and bet on which way the price will move.",
+          big: "0.2 seconds",
+          count: { to: 0.2, dec: 1, suf: " seconds" },
+          head: "Hyperliquid is a computer network built for one job: an exchange.",
+          line: "Instead of renting space on another network like Ethereum, it built its own so trades match as fast as on big exchanges.",
           pts: [
-            "Betting on a rise is called Long. Betting on a fall is called Short.",
-            "A bet has no end date: keep it as long as you like, as long as the deposit lasts.",
-            "Besides Bitcoin and other coins, you can now bet on gold, oil and company shares.",
+            "Ground floor: the exchange, where every trade is matched in the shared ledger.",
+            "Upper floor (since Feb 2025): other apps run on the same network and pay fees in HYPE.",
+            "Per the project's docs: a trade is final in about 0.2 seconds, up to 200,000 orders a second.",
           ],
-          tag: "On the exchange it's called: Perps (perpetual contracts)",
+          tag: "Names: HyperCore (exchange) and HyperEVM (apps)",
         },
       },
       {
@@ -99,28 +101,28 @@ export const chapters: Chapter[] = [
         vi: {
           big: "40x",
           count: { to: 40, suf: "x" },
-          head: "Sàn cho bạn vay thêm để cược lớn hơn.",
-          line: "Đặt cọc 100 USD, bạn được cược như thể mình có 4.000 USD. Vay càng nhiều, sợi dây càng ngắn, vực càng gần.",
+          head: "Món chính: cược giá lên hay xuống bằng tiền vay.",
+          line: "Bạn không mua coin, chỉ đặt cọc rồi cược giá đi hướng nào. Sàn cho vay thêm tới 40 lần: vay càng nhiều, vực càng gần.",
           pts: [
-            "Không vay (1x): giá giảm 10% thì bạn chỉ lỗ 10%.",
-            "Vay 10 lần: giá giảm khoảng 9% là mất sạch tiền cọc.",
-            "Vay 40 lần, mức cao nhất với Bitcoin: giá đi ngược chừng 1,3% là hết.",
+            "Cược lên gọi là Long, cược xuống là Short; lệnh không có ngày hết hạn.",
+            "Vay 10 lần: giá đi ngược khoảng 9% là mất sạch tiền cọc.",
+            "Vay 40 lần, mức cao nhất với Bitcoin: chỉ cần chừng 1,3%.",
           ],
-          tag: "Tên gọi: Leverage (đòn bẩy)",
-          note: "Ước tính theo công thức ký quỹ của sàn, chưa tính phí · 12/2026",
+          tag: "Tên gọi: Perps (vĩnh cửu) · Leverage (đòn bẩy)",
+          note: "Ước tính, chưa tính phí · 12/2026",
         },
         en: {
           big: "40x",
           count: { to: 40, suf: "x" },
-          head: "The exchange lends you more so you can bet bigger.",
-          line: "Put down $100 and you can bet as if you had $4,000. The more you borrow, the shorter the rope and the closer the cliff.",
+          head: "The main dish: betting on prices with borrowed money.",
+          line: "You don't buy the coin: you put down a deposit and bet on the direction, borrowing up to 40x. More debt, closer cliff.",
           pts: [
-            "No borrowing (1x): if the price drops 10%, you lose only 10%.",
-            "Borrow 10 times: a drop of about 9% wipes out your deposit.",
-            "Borrow 40 times (Bitcoin's maximum): a 1.3% move against you and it's gone.",
+            "Betting up is Long, betting down is Short; bets have no end date.",
+            "Borrow 10 times: a move of about 9% against you wipes out your deposit.",
+            "Borrow 40 times (Bitcoin's maximum): about 1.3% is enough.",
           ],
-          tag: "Name for it: Leverage",
-          note: "Estimate from the exchange's formula, before fees · Dec 2026",
+          tag: "Names: Perps · Leverage",
+          note: "Estimate, before fees · Dec 2026",
         },
       },
       {
@@ -129,10 +131,10 @@ export const chapters: Chapter[] = [
         vi: {
           big: "Sổ chung",
           head: "Không ai giữ tiền hộ bạn ở đây.",
-          line: "Sàn chạy trên mạng máy tính của riêng nó. Mọi khoản tiền, mọi lệnh đều ghi vào một cuốn sổ chung ai cũng xem được.",
+          line: "Mọi khoản tiền, mọi lệnh đều ghi vào một cuốn sổ chung ai cũng xem được. Tiền nằm trong ví của chính bạn.",
           pts: [
-            "Không cần mở tài khoản bằng giấy tờ: nối ví điện tử là dùng được.",
-            "Tiền dùng để đặt cọc là USDC, một loại đô la số luôn giữ giá khoảng 1 USD.",
+            "Không cần giấy tờ tuỳ thân: nối ví điện tử là dùng được.",
+            "Tiền đặt cọc là USDC (đô la số, khoảng 1 USD), nạp qua mạng Arbitrum; gửi dưới 5 USDC là mất.",
             "Bạn tự giữ chìa khoá ví. Mất chìa khoá hay ký nhầm thì không ai lấy lại giúp.",
           ],
           tag: "Tên gọi: sàn phi tập trung (DEX)",
@@ -140,10 +142,10 @@ export const chapters: Chapter[] = [
         en: {
           big: "Shared ledger",
           head: "Nobody holds your money for you here.",
-          line: "The exchange runs on its own computer network. Every deposit and every bet is written in a shared ledger anyone can read.",
+          line: "Every deposit and every bet is written in a shared ledger anyone can read. The money stays in your own wallet.",
           pts: [
-            "No sign-up with ID papers: connect a digital wallet and you're in.",
-            "Deposits are made in USDC, a digital dollar that stays at about $1.",
+            "No ID papers: connect a digital wallet and you're in.",
+            "Deposits are in USDC (a digital dollar, about $1), sent over Arbitrum; under 5 USDC is lost.",
             "You hold your own wallet key. Lose it or sign the wrong thing and nobody can undo it.",
           ],
           tag: "Name for it: decentralised exchange (DEX)",
@@ -240,173 +242,89 @@ export const chapters: Chapter[] = [
     ],
   },
   {
-    vi: "Vy thử một lệnh",
-    en: "Vy tries one trade",
+    vi: "So với Binance",
+    en: "Versus Binance",
     screens: [
       {
-        scene: "deposit",
-        tone: P,
-        vi: {
-          big: "100 USDC",
-          count: { to: 100, suf: " USDC" },
-          head: "Vy chuyển 100 USDC từ ví vào sàn.",
-          line: "Vy nối ví, rồi gửi USDC qua mạng Arbitrum, con đường nạp tiền chính thức của sàn. Tiền tới sau vài phút.",
-          pts: [
-            "Gửi dưới 5 USDC thì sàn không ghi nhận, tiền mất luôn.",
-            "Ví cần một chút ETH trên Arbitrum để trả phí gửi, thường dưới 0,1 USD.",
-            "Đặt lệnh trên sàn không tốn phí mạng; chỉ trả phí giao dịch.",
-          ],
-          tag: "Trên ví, tên là: USDC (Arbitrum)",
-        },
-        en: {
-          big: "100 USDC",
-          count: { to: 100, suf: " USDC" },
-          head: "Vy moves 100 USDC from her wallet to the exchange.",
-          line: "Vy connects her wallet, then sends USDC over the Arbitrum network, the exchange's official deposit road. It arrives in a few minutes.",
-          pts: [
-            "Send less than 5 USDC and the exchange never credits it: the money is lost.",
-            "The wallet needs a little ETH on Arbitrum to pay the sending fee, usually under $0.10.",
-            "Placing bets costs no network fee; you only pay the trading fee.",
-          ],
-          tag: "In your wallet it's called: USDC (Arbitrum)",
-        },
-      },
-      {
-        scene: "climb",
-        tone: M,
-        vi: {
-          big: "5x",
-          count: { to: 5, suf: "x" },
-          head: "Vy cược Bitcoin lên, vay 5 lần.",
-          line: "100 USDC tiền cọc thành một lệnh 500 USD. Mỗi bước giá đi, lãi hay lỗ của Vy to gấp 5.",
-          pts: [
-            "Bitcoin lên 2%: Vy lãi khoảng 10 USD, tức 10% tiền cọc.",
-            "Bitcoin xuống 2%: Vy lỗ khoảng 10 USD.",
-            "Bitcoin xuống khoảng 19%: sàn tự đóng lệnh, Vy mất gần hết 100 USDC.",
-          ],
-          note: "Ví dụ tính tròn, chưa tính phí",
-        },
-        en: {
-          big: "5x",
-          count: { to: 5, suf: "x" },
-          head: "Vy bets Bitcoin goes up, borrowing 5 times.",
-          line: "Her 100 USDC deposit becomes a $500 bet. Every move in the price hits her 5 times harder, up or down.",
-          pts: [
-            "Bitcoin up 2%: Vy gains about $10, or 10% of her deposit.",
-            "Bitcoin down 2%: Vy loses about $10.",
-            "Bitcoin down about 19%: the exchange closes the bet and Vy loses almost all 100 USDC.",
-          ],
-          note: "Rounded example, before fees",
-        },
-      },
-      {
-        scene: "fees",
+        scene: "custody",
         tone: S,
         vi: {
-          big: "Mỗi giờ",
-          head: "Giữ lệnh càng lâu, càng tốn tiền.",
-          line: "Ngoài phí mở và đóng lệnh, cứ mỗi giờ người cược lên và người cược xuống lại trả tiền cho nhau.",
+          big: "Ai giữ tiền?",
+          head: "Binance giữ tiền hộ bạn. Hyperliquid thì không.",
+          line: "Trên Binance, tiền nằm trong ví của sàn và bạn phải nộp giấy tờ. Trên Hyperliquid, tiền nằm trong ví của chính bạn.",
           pts: [
-            "Phí mở hoặc đóng lệnh ngay: 0,045% giá trị lệnh, với lệnh 500 USD là khoảng 0,23 USD.",
-            "Phí giữ lệnh tính mỗi giờ; bên đông người hơn thường phải trả cho bên kia.",
-            "Rút tiền về ví: 1 USDC mỗi lần, bất kể rút ít hay nhiều.",
+            "Binance: quên mật khẩu thì sàn giúp lấy lại; nhưng sàn có thể khoá tài khoản hay giới hạn rút tiền.",
+            "Hyperliquid: không ai khoá được ví của bạn; đổi lại, mất chìa khoá là mất hẳn.",
+            "Sàn giữ tiền hộ mà sập thì khách mất tiền, như FTX năm 2022: lý do Hyperliquid ra đời.",
           ],
-          tag: "Tên gọi: Funding (phí giữ lệnh)",
-          note: "Biểu phí cơ bản · 2026",
+          tag: "Tên gọi: sàn tập trung (CEX) và phi tập trung (DEX)",
         },
         en: {
-          big: "Every hour",
-          head: "The longer you hold a bet, the more it costs.",
-          line: "Besides the fee to open and close, every hour the people betting up and the people betting down pay each other.",
+          big: "Who holds it?",
+          head: "Binance holds your money. Hyperliquid doesn't.",
+          line: "On Binance, your money sits in its wallets and you must show ID. On Hyperliquid, it stays in your own wallet.",
           pts: [
-            "Fee to open or close straight away: 0.045% of the bet, about $0.23 on a $500 bet.",
-            "The holding fee is charged hourly; the more crowded side usually pays the other.",
-            "Withdrawing to your wallet: 1 USDC each time, whatever the amount.",
+            "Binance: helps if you forget your password, but can freeze accounts or limit withdrawals.",
+            "Hyperliquid: nobody can freeze your wallet; lose the key, though, and it's gone.",
+            "Exchanges that hold your money can collapse, like FTX in 2022: why Hyperliquid exists.",
           ],
-          tag: "Name for it: Funding",
-          note: "Base fee schedule · 2026",
-        },
-      },
-    ],
-  },
-  {
-    vi: "Vách đá",
-    en: "The cliff",
-    screens: [
-      {
-        scene: "cliff",
-        tone: R,
-        vi: {
-          big: "Đứt dây",
-          head: "Khi tiền cọc gần hết, sàn tự đóng lệnh.",
-          line: "Sàn không hỏi, không chờ giá quay lại. Lệnh bị đóng ngay và bạn mất số tiền cọc cho lệnh đó.",
-          pts: [
-            "Ngưỡng đóng lệnh: khi tiền cọc còn dưới mức tối thiểu sàn yêu cầu.",
-            "Giá chỉ cần chạm ngưỡng trong vài giây; quay lại sau đó cũng đã muộn.",
-            "Cách tự bảo vệ: đặt sẵn lệnh cắt lỗ, tự đóng khi lỗ tới mức bạn chịu được.",
-          ],
-          tag: "Tên gọi: Liquidation (thanh lý)",
-        },
-        en: {
-          big: "Rope snaps",
-          head: "When the deposit is nearly gone, the exchange closes the bet.",
-          line: "It doesn't ask and doesn't wait for the price to come back. The bet closes and you lose the deposit behind it.",
-          pts: [
-            "The trigger: your deposit falls below the minimum the exchange requires.",
-            "The price only has to touch that level for a few seconds; a rebound later is too late.",
-            "To protect yourself: set a stop-loss order that closes the bet at a loss you can accept.",
-          ],
-          tag: "Name for it: Liquidation",
+          tag: "Names: CEX vs DEX",
         },
       },
       {
-        scene: "margin",
+        scene: "scale",
         tone: P,
         vi: {
-          big: "Cả ví",
-          head: "Chọn sai kiểu cọc, một lệnh kéo theo cả ví.",
-          line: "Mỗi lệnh có thể buộc vào một túi tiền riêng, hoặc buộc chung vào toàn bộ tiền bạn có trên sàn.",
+          big: "323 triệu",
+          count: { to: 323, suf: " triệu" },
+          head: "Binance vẫn lớn hơn Hyperliquid nhiều lần.",
+          line: "Binance có khoảng 323 triệu tài khoản và chiếm khoảng một phần ba thị trường cược giá bằng tiền vay. Hyperliquid mới chiếm vài phần trăm.",
           pts: [
-            "Kiểu chung (Cross): mọi lệnh dùng chung tiền; một lệnh lỗ nặng có thể kéo cả tài khoản.",
-            "Kiểu riêng (Isolated): chỉ mất phần tiền đã đặt cho lệnh đó.",
-            "Người mới: dùng kiểu riêng, vay ít, mỗi lần chỉ đặt số tiền mất được.",
+            "Quý 1/2026: Binance khớp khoảng 4.900 tỷ USD loại lệnh này, Hyperliquid khoảng 633 tỷ USD.",
+            "Cùng quý đó, Hyperliquid lần đầu lọt top 10 sàn lớn nhất loại này.",
+            "Phí gần như ngang nhau: Binance 0,05%, Hyperliquid 0,045% mỗi lệnh khớp ngay (mức cơ bản).",
           ],
-          tag: "Trên sàn, tên là: Cross / Isolated",
+          note: "Binance (7/2026), CoinGlass, CoinGecko (2026)",
         },
         en: {
-          big: "Whole wallet",
-          head: "Pick the wrong deposit type and one bet drags down everything.",
-          line: "Each bet can be tied to its own bag of money, or tied to all the money you have on the exchange.",
+          big: "323 million",
+          count: { to: 323, suf: " million" },
+          head: "Binance is still many times bigger.",
+          line: "Binance has about 323 million accounts and roughly a third of the borrowed-money betting market. Hyperliquid has a few percent.",
           pts: [
-            "Shared (Cross): all bets use the same pot; one bad bet can drag down the whole account.",
-            "Separate (Isolated): you can only lose the money set aside for that bet.",
-            "Beginners: use separate, borrow little, and only bet money you can afford to lose.",
+            "Q1 2026: Binance matched about $4.9 trillion of these bets, Hyperliquid about $633 billion.",
+            "That same quarter, Hyperliquid entered the top 10 such exchanges for the first time.",
+            "Fees are nearly the same: Binance 0.05%, Hyperliquid 0.045% per instant trade (base rate).",
           ],
-          tag: "On the exchange: Cross / Isolated",
+          note: "Binance (Jul 2026), CoinGlass, CoinGecko (2026)",
         },
       },
       {
-        scene: "scam",
+        scene: "crisis",
         tone: R,
         vi: {
-          big: "Trang giả",
-          head: "Kẻ gian dựng trang giống hệt để lấy ví.",
-          line: "Trang giả, quảng cáo giả và tin nhắn hỗ trợ giả đều nhắm vào người mới. Một chữ ký nhầm là mất sạch.",
+          big: "283 triệu USD",
+          count: { to: 283, suf: " triệu USD" },
+          head: "Đêm 10/10/2025: Binance đền tiền, Hyperliquid cắt lệnh.",
+          line: "Cùng một cú sập, hai cách xử lý: một công ty tự bỏ tiền đền khách, một mạng máy tính chạy đúng luật đã viết sẵn.",
           pts: [
-            "Chỉ vào đúng địa chỉ app.hyperliquid.xyz, lưu sẵn vào dấu trang.",
-            "Không ai thật cần cụm từ khôi phục ví của bạn. Ai xin là lừa.",
-            "Đọc kỹ trước khi ký: \"cho phép rút toàn bộ\" là dấu hiệu nguy hiểm.",
+            "Binance: vài đồng trên sàn tụt giá bất thường (USDe còn 0,66 USD); sàn đền khoảng 283 triệu USD trong 24 giờ.",
+            "Hyperliquid: không ngừng giây nào, nhưng tự cắt bớt lệnh của một số người đang thắng; không ai đền.",
+            "Binance là công ty chịu trách nhiệm trước pháp luật, từng nộp phạt 4,3 tỷ USD ở Mỹ (2023).",
           ],
+          note: "The Block, Decrypt (2025), Bloomberg (2023)",
         },
         en: {
-          big: "Fake sites",
-          head: "Scammers build look-alike pages to empty wallets.",
-          line: "Fake sites, fake ads and fake support messages target newcomers. One wrong signature and everything is gone.",
+          big: "$283 million",
+          count: { to: 283, pre: "$", suf: " million" },
+          head: "10 Oct 2025: Binance paid people back, Hyperliquid cut bets.",
+          line: "Same crash, two responses: a company paying customers from its own pocket, and a network following rules written in advance.",
           pts: [
-            "Only use app.hyperliquid.xyz, and keep it as a bookmark.",
-            "No real person needs your wallet recovery phrase. Anyone asking is a scammer.",
-            "Read before you sign: \"allow withdrawing everything\" is a red flag.",
+            "Binance: some coins were mispriced there (USDe hit $0.66); it repaid about $283M within 24 hours.",
+            "Hyperliquid: never stopped, but cut part of some winners' bets; nobody was repaid.",
+            "Binance is a company answerable in court; it paid a $4.3 billion US penalty in 2023.",
           ],
+          note: "The Block, Decrypt (2025), Bloomberg (2023)",
         },
       },
     ],
@@ -588,6 +506,32 @@ export const chapters: Chapter[] = [
     en: "Risks",
     screens: [
       {
+        scene: "cliff",
+        tone: R,
+        vi: {
+          big: "Đứt dây",
+          head: "Khi tiền cọc gần hết, sàn tự đóng lệnh.",
+          line: "Sàn không hỏi, không chờ giá quay lại. Lệnh bị đóng ngay và bạn mất số tiền cọc cho lệnh đó.",
+          pts: [
+            "Ngưỡng đóng lệnh: khi tiền cọc còn dưới mức tối thiểu sàn yêu cầu.",
+            "Giá chỉ cần chạm ngưỡng trong vài giây; quay lại sau đó cũng đã muộn.",
+            "Cách tự bảo vệ: đặt sẵn lệnh cắt lỗ, tự đóng khi lỗ tới mức bạn chịu được.",
+          ],
+          tag: "Tên gọi: Liquidation (thanh lý)",
+        },
+        en: {
+          big: "Rope snaps",
+          head: "When the deposit is nearly gone, the exchange closes the bet.",
+          line: "It doesn't ask and doesn't wait for the price to come back. The bet closes and you lose the deposit behind it.",
+          pts: [
+            "The trigger: your deposit falls below the minimum the exchange requires.",
+            "The price only has to touch that level for a few seconds; a rebound later is too late.",
+            "To protect yourself: set a stop-loss order that closes the bet at a loss you can accept.",
+          ],
+          tag: "Name for it: Liquidation",
+        },
+      },
+      {
         scene: "jelly",
         tone: R,
         vi: {
@@ -616,53 +560,27 @@ export const chapters: Chapter[] = [
         },
       },
       {
-        scene: "adl",
-        tone: P,
-        vi: {
-          big: "Cắt bớt",
-          head: "Khi lưới rách, cả người thắng cũng bị cắt.",
-          line: "Nếu lệnh thua lớn tới mức quỹ không đỡ nổi, sàn tự đóng bớt lệnh của những người đang lãi để bù vào.",
-          pts: [
-            "Đây là bước cuối cùng, chỉ dùng khi cách thông thường và quỹ HLP đều không đủ.",
-            "10/10/2025, nhiều người cược đúng bị đóng lệnh sớm, mất phần lãi lẽ ra còn tăng.",
-            "Sàn nói nhờ vậy mà không ai bị nợ sàn và sàn không phải dừng.",
-          ],
-          tag: "Tên gọi: ADL (tự giảm đòn bẩy)",
-        },
-        en: {
-          big: "Cut back",
-          head: "When the net tears, even winners get cut.",
-          line: "If losing bets are too big for the fund to catch, the exchange closes part of the winning bets to cover the gap.",
-          pts: [
-            "It is the last step, used only when normal closing and the HLP fund aren't enough.",
-            "On 10 Oct 2025, many people who had bet right were closed early, missing further gains.",
-            "The exchange says this kept it solvent and running.",
-          ],
-          tag: "Name for it: ADL (auto-deleveraging)",
-        },
-      },
-      {
         scene: "hazards",
         tone: R,
         vi: {
           big: "Không bảo hiểm",
           head: "Mất ở đây là mất, không ai đền.",
-          line: "Không có ngân hàng hay cơ quan nào bảo hiểm tiền gửi. Ngoài thua cược, còn rủi ro tin tặc, lỗi phần mềm và luật pháp.",
+          line: "Không ngân hàng hay cơ quan nào bảo hiểm tiền gửi. Ngoài thua cược còn tin tặc, cây cầu nạp tiền và trang giả.",
           pts: [
             "12/2024, các ví bị cho là của tin tặc Triều Tiên giao dịch trên sàn khi mạng chỉ có 4 máy ghi sổ.",
             "Tiền nạp đi qua một cây cầu sang Arbitrum: cầu giữ nhiều tiền nên là mục tiêu tấn công.",
-            "Nhiều nước chưa có luật rõ cho loại sàn này; quy định có thể đổi bất cứ lúc nào.",
+            "Trang giả và tin nhắn \"hỗ trợ\" giả nhắm vào người mới: chỉ dùng app.hyperliquid.xyz.",
           ],
           note: "Decrypt (12/2024)",
         },
         en: {
           big: "No insurance",
           head: "Lose it here and nobody pays you back.",
-          line: "No bank or agency insures deposits. Besides losing bets, there is hacking, software bugs and the law.",
+          line: "No bank or agency insures deposits. Besides losing bets, there are hackers, the deposit bridge and fake sites.",
           pts: [
             "In Dec 2024, wallets linked to North Korean hackers traded here while the network had only 4 record-keepers.",
             "Deposits cross a bridge from Arbitrum; a bridge holding lots of money is a target.",
-            "Many countries have no clear rules for this kind of exchange yet; that can change any time.",
+            "Fake sites and fake \"support\" messages target newcomers: only use app.hyperliquid.xyz.",
           ],
           note: "Decrypt (Dec 2024)",
         },
@@ -767,9 +685,9 @@ export const chapters: Chapter[] = [
           head: "Nhanh, rẻ, minh bạch, và thuộc về người dùng.",
           line: "Hyperliquid làm được điều nhiều người nghĩ sàn không giữ tiền hộ khách không làm nổi: nhanh và đông như sàn lớn.",
           pts: [
-            "Phí thấp, khớp nhanh, chạy 24/7, kể cả với dầu, vàng, cổ phiếu.",
+            "Phí thấp, khớp nhanh, chạy 24/7; không quỹ đầu tư, phần lớn phí quay về mua HYPE.",
             "Ai cũng kiểm tra được mọi lệnh, mọi khoản tiền.",
-            "Không quỹ đầu tư; phần lớn phí quay về mua lại HYPE.",
+            "So với Binance: bạn tự giữ tiền, không cần giấy tờ, phí ngang ngửa.",
           ],
         },
         en: {
@@ -777,9 +695,9 @@ export const chapters: Chapter[] = [
           head: "Fast, cheap, transparent, and owned by its users.",
           line: "Hyperliquid did what many thought an exchange without custody couldn't: be as fast and busy as the big ones.",
           pts: [
-            "Low fees, fast matching, open 24/7, including for oil, gold and shares.",
+            "Low fees, fast, open 24/7; no venture funds, most fees go back into HYPE.",
             "Anyone can check every bet and every dollar.",
-            "No venture funds; most fees go back into buying HYPE.",
+            "Versus Binance: you keep your money, no ID papers, similar fees.",
           ],
         },
       },
@@ -793,7 +711,7 @@ export const chapters: Chapter[] = [
           pts: [
             "Vay càng nhiều, giá chỉ cần đi ngược một chút là hết tiền cọc.",
             "Chỉ 27 máy ghi sổ, phía Foundation giữ khoảng một nửa phiếu, và họ từng sửa giá.",
-            "Khi thị trường sập, cả người thắng cũng có thể bị cắt lệnh.",
+            "Nhỏ hơn Binance nhiều, và khi sập thì không có công ty nào đứng ra đền.",
           ],
         },
         en: {
@@ -803,7 +721,7 @@ export const chapters: Chapter[] = [
           pts: [
             "The more you borrow, the smaller the move that wipes out your deposit.",
             "Only 27 record-keepers, the Foundation holds about half the vote, and they once reset a price.",
-            "In a crash, even winners can have their bets cut.",
+            "Much smaller than Binance, and in a crash no company steps in to pay.",
           ],
         },
       },
@@ -816,7 +734,7 @@ export const chapters: Chapter[] = [
           line: "Nhanh và minh bạch hiếm có. Nhưng nhớ: sợi dây càng ngắn, vực càng gần.",
           pts: [
             "Nó là gì: nơi cược giá lên xuống, có vay thêm, ghi trên sổ chung.",
-            "Dùng đúng: vay ít, cọc riêng từng lệnh, đặt cắt lỗ, đúng địa chỉ trang.",
+            "Dùng đúng: vay ít, đặt lệnh cắt lỗ, chỉ vào đúng địa chỉ trang.",
             "Cẩn thận: giá đi ngược, trang giả, và quyền lực còn nằm ở vài máy lớn.",
           ],
         },
@@ -826,7 +744,7 @@ export const chapters: Chapter[] = [
           line: "Unusually fast and transparent. But remember: the shorter the rope, the closer the cliff.",
           pts: [
             "What it is: a place to bet on prices with borrowed money, recorded in a shared ledger.",
-            "Use it right: borrow little, keep each bet separate, set a stop-loss, use the real address.",
+            "Use it right: borrow little, set a stop-loss, use only the real address.",
             "Watch out: moves against you, fake sites, and power held by a few large machines.",
           ],
         },
