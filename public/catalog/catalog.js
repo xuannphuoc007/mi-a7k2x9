@@ -29,11 +29,8 @@
     { id: 'sol', name: 'Solana', sym: 'SOL', logo: img('sol.png'), color: '#9945ff',
       tag: { vi: 'Con tàu ánh sáng', en: 'The Ship of Light' },
       intro: { vi: 'Solana nhanh nhờ đâu, những lần sập mạng, cú FTX, đợt meme coin và cái giá phải trả.', en: 'Why Solana is fast, its outages, the FTX crash, the meme-coin wave and the trade-offs.' },
-      versions: [
-        { path: 'sol/', label: { vi: 'Bản 1 · Câu chuyện', en: 'V1 · The story' } },
-        { path: 'sol-v2/', label: { vi: 'Bản 2 · Cơ chế', en: 'V2 · How it works' } },
-        { path: 'sol-v3/', label: { vi: 'Bản 3 · Cho người mới', en: 'V3 · For beginners' } },
-      ] },
+      versions: [{ path: 'sol/', label: { vi: 'Câu chuyện Solana', en: 'The Solana story' } }],
+      also: ['sol-v2/', 'sol-v3/'] },
     { id: 'xrp', name: 'XRP', sym: 'XRP', logo: null, color: '#23292f',
       tag: { vi: 'Giải phẫu XRP', en: 'Anatomy of XRP' },
       intro: { vi: 'XRP và XRP Ledger: chuyển tiền xuyên biên giới, ký quỹ của Ripple và vụ kiện SEC.', en: 'XRP and the XRP Ledger: cross-border payments, Ripple’s escrow and the SEC case.' },
@@ -45,24 +42,19 @@
     { id: 'usdc', name: 'USD Coin', sym: 'USDC', logo: img('usdc.png'), color: '#2775ca',
       tag: { vi: 'Hành trình của đồng đô la số', en: 'The Journey of a Digital Dollar' },
       intro: { vi: 'Circle in và đốt USDC thế nào, tiền dự trữ nằm đâu, ai hưởng lãi, cú sốc ngân hàng 2023.', en: 'How Circle mints and burns USDC, where the reserves sit, who keeps the interest, the 2023 bank scare.' },
-      versions: [
-        { path: 'usdc/', label: { vi: 'Bản 1 · 3D', en: 'V1 · 3D' } },
-        { path: 'usdc-v2/', label: { vi: 'Bản 2 · Bản đồ', en: 'V2 · The map' } },
-      ] },
+      versions: [{ path: 'usdc-v2/', label: { vi: 'Câu chuyện USDC', en: 'The USDC story' } }],
+      also: ['usdc/'] },
     { id: 'link', name: 'Chainlink', sym: 'LINK', logo: img('link.png'), color: '#375bd2',
       tag: { vi: 'Mắt xích còn thiếu', en: 'The Missing Link' },
       intro: { vi: 'Chainlink đưa dữ liệu thật như giá vào blockchain ra sao, và token LINK dùng để làm gì.', en: 'How Chainlink brings real-world data like prices onto blockchains, and what the LINK token does.' },
-      versions: [
-        { path: 'link/', label: { vi: 'Bản 1 · Tàu điện', en: 'V1 · The metro' } },
-        { path: 'link-v2/', label: { vi: 'Bản 2 · Mắt xích', en: 'V2 · The missing link' } },
-        { path: 'link-v3/', label: { vi: 'Bản 3 · Cho người mới', en: 'V3 · For beginners' } },
-      ] },
+      versions: [{ path: 'link-v3/', label: { vi: 'Câu chuyện Chainlink', en: 'The Chainlink story' } }],
+      also: ['link/', 'link-v2/'] },
   ]
 
   var T = {
     btn: { vi: 'Coin khác', en: 'Other coins' },
     title: { vi: 'Thư viện crypto', en: 'Crypto library' },
-    sub: { vi: 'Chọn một coin để xem. Coin nào có nhiều bản thì chọn bản bạn muốn.', en: 'Pick a coin to open. Where a coin has several versions, pick one.' },
+    sub: { vi: 'Chọn một coin để xem bài giải thích.', en: 'Pick a coin to open its explainer.' },
     here: { vi: 'Đang xem', en: 'Viewing' },
     all: { vi: 'Mở trang tổng hợp →', en: 'Open the overview page →' },
     close: { vi: 'Đóng', en: 'Close' },
@@ -78,7 +70,7 @@
   var rel = location.pathname.slice(new URL(ROOT).pathname.length)
   var curPath = (rel.split('/')[0] || '') + '/'
   var curCoin = null
-  COINS.forEach(function (c) { c.versions.forEach(function (v) { if (v.path === curPath) curCoin = c.id }) })
+  COINS.forEach(function (c) { c.versions.concat((c.also || []).map(function (p) { return { path: p } })).forEach(function (v) { if (v.path === curPath) curCoin = c.id }) })
 
   var esc = function (s) { return String(s).replace(/[&<>"]/g, function (ch) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch] }) }
 
