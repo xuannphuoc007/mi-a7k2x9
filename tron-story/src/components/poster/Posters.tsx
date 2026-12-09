@@ -4,7 +4,7 @@
  * new one slides up over the last like turning a page. A giant word or number is
  * the only focal point; a one-line headline and a short plain line sit beneath it.
  */
-import { useEffect, useRef, useState } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
 import { animate, motion, useInView } from "framer-motion";
 import { bookEn, bookVi, type Count, type Poster, type Theme } from "@/data/coins/tron/posters";
 import { useI18n, type Lang } from "@/lib/i18n";
@@ -20,15 +20,15 @@ type Pal = { bg: string; fg: string; sub: string; big: string; c: string; k: str
 function palette(theme: Theme, accent: string): Pal {
   switch (theme) {
     case "red":
-      return { bg: RED, fg: "#fff", sub: "rgba(255,255,255,.86)", big: "#fff", c: INK, k: RED };
+      return { bg: RED, fg: "#fff", sub: "#fff", big: "#fff", c: INK, k: RED };
     case "ink":
-      return { bg: INK, fg: PAPER, sub: "rgba(246,241,234,.74)", big: PAPER, c: accent, k: INK };
+      return { bg: INK, fg: PAPER, sub: "rgba(246,241,234,.94)", big: PAPER, c: accent, k: INK };
     case "paper":
-      return { bg: PAPER, fg: INK, sub: "rgba(20,18,23,.74)", big: INK, c: accent, k: PAPER };
+      return { bg: PAPER, fg: INK, sub: "rgba(20,18,23,.9)", big: INK, c: accent, k: PAPER };
     case "teal":
-      return { bg: "#26a17b", fg: "#fff", sub: "rgba(255,255,255,.88)", big: "#fff", c: "#0c4a37", k: "#26a17b" };
+      return { bg: "#26a17b", fg: "#fff", sub: "#fff", big: "#fff", c: "#0c4a37", k: "#26a17b" };
     case "fire":
-      return { bg: "#ff5a1f", fg: INK, sub: "rgba(20,18,23,.8)", big: INK, c: "#fff", k: "#ff5a1f" };
+      return { bg: "#ff5a1f", fg: INK, sub: INK, big: INK, c: "#fff", k: "#ff5a1f" };
   }
 }
 
@@ -120,13 +120,13 @@ function PosterView({ p, ci, pi, label, accent, lang, total }: { p: Poster; ci: 
         <motion.div
           initial={{ opacity: 0, y: 24 }}
           whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ amount: 0.5 }}
-          transition={{ duration: 0.6, delay: 0.25 }}
+          viewport={{ amount: 0.3 }}
+          transition={{ duration: 0.5, delay: 0.1 }}
           className="mt-5 grid gap-3 md:mt-7 md:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] md:gap-[4vw]"
         >
           <h2 className="text-[27px] font-extrabold leading-[1.12] tracking-[-0.02em] md:text-[clamp(30px,2.9vw,48px)]">{p.head}</h2>
           <div>
-            <p className="text-[17px] font-medium leading-[1.5] md:text-[clamp(18px,1.35vw,22px)]" style={{ color: pal.sub }}>
+            <p className="text-[18px] font-semibold leading-[1.5] md:text-[clamp(19px,1.45vw,24px)]" style={{ color: pal.sub }}>
               {p.line}
             </p>
             {p.tag && (
@@ -134,7 +134,7 @@ function PosterView({ p, ci, pi, label, accent, lang, total }: { p: Poster; ci: 
                 {p.tag}
               </p>
             )}
-            {p.note && <p className="mt-3 text-[13px] font-semibold uppercase tracking-[0.08em] opacity-70 md:text-[13.5px]">{p.note}</p>}
+            {p.note && <p className="mt-3 text-[13.5px] font-bold uppercase tracking-[0.06em] opacity-85 md:text-[14px]">{p.note}</p>}
           </div>
         </motion.div>
       </div>
@@ -171,7 +171,7 @@ function Cover({ lang }: { lang: Lang }) {
         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, delay: 0.5 }} className="mt-5 grid gap-3 md:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] md:gap-[4vw]">
           <p className="text-[30px] font-extrabold leading-[1.08] tracking-[-0.02em] md:text-[clamp(34px,3.4vw,56px)]">{b.cover.head}</p>
           <div>
-            <p className="text-[17px] font-medium leading-[1.5] text-white/90 md:text-[clamp(18px,1.4vw,22px)]">{b.cover.line}</p>
+            <p className="text-[18px] font-semibold leading-[1.5] text-white md:text-[clamp(19px,1.45vw,24px)]">{b.cover.line}</p>
             <p className="mt-5 inline-flex items-center gap-2 text-[13px] font-bold uppercase tracking-[0.16em]">
               {b.cover.cta}
               <span className="cue inline-block">↓</span>
@@ -183,14 +183,25 @@ function Cover({ lang }: { lang: Lang }) {
   );
 }
 
+/** an empty stretch of scroll after each poster: the poster stays still while you read, then the next one slides over it */
+function Hold() {
+  return <div aria-hidden className="pointer-events-none h-[90svh]" />;
+}
+
 export default function Posters() {
   const { lang } = useI18n();
   const b = lang === "vi" ? bookVi : bookEn;
   return (
     <main id="content" className="relative">
       <Cover lang={lang} />
+      <Hold />
       {b.chapters.map((c, ci) =>
-        c.posters.map((p, pi) => <PosterView key={`${ci}-${pi}`} p={p} ci={ci} pi={pi} label={c.label} accent={c.accent} lang={lang} total={c.posters.length} />)
+        c.posters.map((p, pi) => (
+          <Fragment key={`${ci}-${pi}`}>
+            <PosterView p={p} ci={ci} pi={pi} label={c.label} accent={c.accent} lang={lang} total={c.posters.length} />
+            <Hold />
+          </Fragment>
+        ))
       )}
     </main>
   );
