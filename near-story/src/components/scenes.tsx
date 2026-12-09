@@ -100,24 +100,6 @@ function Cross({ x, y, r = 22, c = RED, op = 1 }: { x: number; y: number; r?: nu
   );
 }
 
-function Person({ x, y, c = INK, s = 1, fill = "none" }: { x: number; y: number; c?: string; s?: number; fill?: string }) {
-  return (
-    <g transform={`translate(${x} ${y}) scale(${s})`}>
-      <circle cx={0} cy={-34} r={14} fill={fill} stroke={c} strokeWidth={3.5} />
-      <path d="M-24 14 C-24 -10 24 -10 24 14" fill={fill} stroke={c} strokeWidth={3.5} />
-    </g>
-  );
-}
-
-function Computer({ x, y, s = 1, c = INK, on = false }: { x: number; y: number; s?: number; c?: string; on?: boolean }) {
-  return (
-    <g transform={`translate(${x} ${y}) scale(${s})`}>
-      <rect x={-18} y={-14} width={36} height={24} fill={on ? MINT : "#fff"} stroke={c} strokeWidth={2.5} />
-      <path d="M-10 16 H10 M0 10 V16" stroke={c} strokeWidth={2.5} />
-    </g>
-  );
-}
-
 /** a coin with the NEAR mark */
 function Coin({ x, y, r = 40, op = 1 }: { x: number; y: number; r?: number; op?: number }) {
   return (
@@ -125,22 +107,6 @@ function Coin({ x, y, r = 40, op = 1 }: { x: number; y: number; r?: number; op?:
       <circle cx={x} cy={y} r={r} fill="#fff" stroke={INK} strokeWidth={Math.max(2.5, r * 0.07)} />
       <circle cx={x} cy={y} r={r * 0.82} fill="none" stroke={INK} strokeWidth={1.5} />
       <image href={asset("/near-logo.png")} x={x - r * 0.5} y={y - r * 0.5} width={r} height={r} />
-    </g>
-  );
-}
-
-/** an open logbook */
-function Ledger({ x, y, w = 260, h = 160, rows = [] }: { x: number; y: number; w?: number; h?: number; rows?: { a: string; b: string; op?: number }[] }) {
-  return (
-    <g>
-      <path d={`M${x} ${y + 8} L${x + w / 2} ${y} L${x + w} ${y + 8} V${y + h} L${x + w / 2} ${y + h - 8} L${x} ${y + h} Z`} fill="#fff" stroke={INK} strokeWidth={3} />
-      <path d={`M${x + w / 2} ${y} V${y + h - 8}`} stroke={INK} strokeWidth={2} />
-      {rows.map((r, i) => (
-        <g key={i} opacity={r.op ?? 1}>
-          <text x={x + 14} y={y + 46 + i * 38} fontSize={26} fontWeight={700} fill={INK}>{r.a}</text>
-          <text x={x + w - 14} y={y + 46 + i * 38} fontSize={26} fontWeight={700} fill={GREEN} textAnchor="end">{r.b}</text>
-        </g>
-      ))}
     </g>
   );
 }
@@ -159,41 +125,446 @@ function Arrow({ x1, y1, x2, y2, c = INK, sw = 4, k = 1, dash }: { x1: number; y
   );
 }
 
-/* ---------------- chapter 1 ---------------- */
+/* ---------------- people & props for story pictures ---------------- */
 
-function OfficeScene({ p, e, lang }: P) {
-  const ring = Array.from({ length: 10 }, (_, i) => {
-    const a = (i / 10) * Math.PI * 2 - Math.PI / 2 + Math.PI / 10;
-    return { x: 300 + Math.cos(a) * 250, y: 222 + Math.sin(a) * 160 };
-  });
+const SKIN = "#f1d2b4";
+
+/** a person drawn from the chest up; (x, y) is the centre of the head */
+function Who({ x, y, s = 1, who = "vy", shirt, label, op = 1 }: { x: number; y: number; s?: number; who?: "vy" | "phong" | "man" | "woman"; shirt?: string; label?: string; op?: number }) {
+  const sh = shirt ?? (who === "vy" ? NEARG : who === "phong" ? KRAFT_D : who === "woman" ? AMBER_S : "#d9d4c7");
   return (
-    <g>
-      {ring.map((c, i) => {
-        const k = smooth(seg(e, i * 0.05, 0.5 + i * 0.05));
-        return (
-          <g key={i}>
-            <path d={`M${c.x} ${c.y} L300 222`} stroke={GREY} strokeWidth={1.5} strokeDasharray="5 6" opacity={k * 0.8} />
-            <g opacity={k}>
-              <Computer x={c.x} y={c.y} s={1.15} on={seg(p, 0.2 + i * 0.05, 0.3 + i * 0.05) > 0.5} />
-            </g>
-          </g>
-        );
-      })}
-      <Ledger
-        x={160}
-        y={140}
-        w={280}
-        h={164}
-        rows={[
-          { a: "vy.near", b: "12", op: smooth(seg(p, 0.1, 0.35)) },
-          { a: "phong.near", b: "5", op: smooth(seg(p, 0.35, 0.6)) },
-          { a: "an.near", b: "30", op: smooth(seg(p, 0.6, 0.85)) },
-        ]}
-      />
-      <Tag x={300} y={122} text={L(lang, "CUỐN SỔ CHUNG", "SHARED LOGBOOK")} s={26} />
+    <g opacity={op}>
+      <g transform={`translate(${x} ${y}) scale(${s})`}>
+        <path d="M-40 78 C-40 44 -26 34 0 34 C26 34 40 44 40 78 Z" fill={sh} stroke={INK} strokeWidth={3} />
+        {(who === "vy" || who === "woman") && <path d="M-26 6 C-30 -30 30 -30 26 6 L26 26 L-26 26 Z" fill={INK} />}
+        <circle cx={0} cy={0} r={22} fill={SKIN} stroke={INK} strokeWidth={3} />
+        {who === "vy" && <circle cx={0} cy={-30} r={10} fill={INK} />}
+        {(who === "vy" || who === "woman") && <path d="M-22 -4 C-18 -24 18 -24 22 -4 C10 -12 -6 -14 -22 -4 Z" fill={INK} />}
+        {(who === "phong" || who === "man") && <path d="M-22 -2 C-24 -26 24 -26 22 -2 L16 -10 L6 -4 L-4 -10 L-14 -4 Z" fill={INK} />}
+        <circle cx={-8} cy={2} r={2.6} fill={INK} />
+        <circle cx={8} cy={2} r={2.6} fill={INK} />
+        <path d="M-6 11 Q0 15 6 11" fill="none" stroke={INK} strokeWidth={2.2} strokeLinecap="round" />
+      </g>
+      {label && <T x={x} y={y + 78 * s + 30} a="middle" s={26} w={700}>{label}</T>}
     </g>
   );
 }
+
+/** a phone with a screen; children are drawn in the phone's own coordinates (0,0 = top-left of the screen) */
+function Phone({ x, y, w = 150, h = 230, children }: { x: number; y: number; w?: number; h?: number; children?: ReactNode }) {
+  return (
+    <g>
+      <rect x={x} y={y} width={w} height={h} rx={20} fill={INK} />
+      <rect x={x + 8} y={y + 16} width={w - 16} height={h - 32} rx={8} fill="#fff" />
+      <g transform={`translate(${x + 8} ${y + 16})`}>{children}</g>
+    </g>
+  );
+}
+
+/** speech bubble with a small tail pointing down-left or down-right */
+function Bubble({ x, y, w, h, text, tail = "left", fill = "#fff", color = INK, op = 1, s = 26 }: { x: number; y: number; w: number; h: number; text: string; tail?: "left" | "right"; fill?: string; color?: string; op?: number; s?: number }) {
+  const tx = tail === "left" ? x + 26 : x + w - 26;
+  return (
+    <g opacity={op}>
+      <path d={`M${tx - 10} ${y + h - 2} L${tx + (tail === "left" ? -14 : 14)} ${y + h + 20} L${tx + 12} ${y + h - 2}`} fill={fill} stroke={INK} strokeWidth={2.5} />
+      <rect x={x} y={y} width={w} height={h} rx={14} fill={fill} stroke={INK} strokeWidth={2.5} />
+      <path d={`M${tx - 9} ${y + h - 1.5} L${tx + 11} ${y + h - 1.5}`} stroke={fill} strokeWidth={4} />
+      <T x={x + w / 2} y={y + h / 2 + s * 0.36} a="middle" s={s} w={700} fill={color}>{text}</T>
+    </g>
+  );
+}
+
+/** a desktop monitor with a line of the shared record on it */
+function Monitor({ x, y, w = 160, on = 0, text }: { x: number; y: number; w?: number; on?: number; text: string }) {
+  const h = w * 0.56;
+  return (
+    <g>
+      <rect x={x} y={y} width={w} height={h} fill="#fff" stroke={INK} strokeWidth={3} />
+      <path d={`M${x + w / 2 - 18} ${y + h + 18} H${x + w / 2 + 18} M${x + w / 2} ${y + h} V${y + h + 18}`} stroke={INK} strokeWidth={3} />
+      <rect x={x + 8} y={y + h / 2 - 20} width={(w - 16) * on} height={40} fill={MINT} />
+      <T x={x + w / 2} y={y + h / 2 + 9} a="middle" s={26} w={800} op={on > 0.05 ? 1 : 0}>{text}</T>
+    </g>
+  );
+}
+
+/* ---------------- chapter 1 ---------------- */
+
+function OfficeScene({ p, lang }: P) {
+  const sync = smooth(seg(p, 0.15, 0.7));
+  const mons = [
+    { x: 250, y: 28 },
+    { x: 430, y: 28 },
+    { x: 250, y: 178 },
+    { x: 430, y: 178 },
+  ];
+  return (
+    <g>
+      <Phone x={40} y={60} w={150} h={220}>
+        <T x={67} y={44} a="middle" s={26} w={800}>vy.near</T>
+        <T x={67} y={110} a="middle" s={40} w={800} serif>12</T>
+        <T x={67} y={146} a="middle" s={26} w={700} fill={GREEN}>NEAR</T>
+      </Phone>
+      <Who x={115} y={330} s={0.62} who="vy" />
+      {mons.map((m, i) => (
+        <Monitor key={i} x={m.x} y={m.y} w={150} on={smooth(seg(sync, i * 0.15, 0.4 + i * 0.15))} text="vy.near 12" />
+      ))}
+      <path d="M195 170 C220 170 225 80 250 80" fill="none" stroke={GREY} strokeWidth={2.5} strokeDasharray="6 6" />
+      <path d="M195 170 C220 170 225 230 250 230" fill="none" stroke={GREY} strokeWidth={2.5} strokeDasharray="6 6" />
+      <Tag x={420} y={395} text={L(lang, "máy nào cũng ghi y hệt", "every computer shows the same")} bg={GREEN} s={26} op={seg(p, 0.7, 0.85)} />
+    </g>
+  );
+}
+
+function ThreeScene({ p, lang }: P) {
+  const items = [
+    { name: L(lang, "Mạng NEAR", "NEAR network"), sub: L(lang, "giữ & gửi tiền", "keep & send") },
+    { name: "NEAR Intents", sub: L(lang, "đổi tiền", "swap money") },
+    { name: "NEAR AI", sub: L(lang, "trợ lý AI", "AI assistant") },
+  ];
+  return (
+    <g>
+      {items.map((it, i) => {
+        const k = smooth(seg(p, 0.08 + i * 0.22, 0.3 + i * 0.22));
+        const x = 18 + i * 194;
+        return (
+          <g key={i} opacity={0.15 + 0.85 * k} transform={`translate(0 ${(1 - k) * 14})`}>
+            <rect x={x} y={20} width={180} height={190} fill={i === 0 ? "#fff" : i === 1 ? MINT : AMBER_S} stroke={INK} strokeWidth={3} />
+            {i === 0 && (
+              <g>
+                <rect x={x + 62} y={42} width={56} height={84} rx={10} fill={INK} />
+                <rect x={x + 67} y={52} width={46} height={64} fill="#fff" />
+                <T x={x + 90} y={94} a="middle" s={26} w={800} fill={GREEN}>N</T>
+              </g>
+            )}
+            {i === 1 && (
+              <g>
+                <Arrow x1={x + 40} y1={66} x2={x + 140} y2={66} sw={5} />
+                <Arrow x1={x + 140} y1={104} x2={x + 40} y2={104} sw={5} c={GREEN} />
+              </g>
+            )}
+            {i === 2 && (
+              <g>
+                <rect x={x + 58} y={44} width={64} height={56} rx={10} fill="#fff" stroke={INK} strokeWidth={3} />
+                <circle cx={x + 78} cy={70} r={5} fill={INK} />
+                <circle cx={x + 102} cy={70} r={5} fill={INK} />
+                <path d={`M${x + 90} 44 V30`} stroke={INK} strokeWidth={3} />
+                <circle cx={x + 90} cy={28} r={6} fill={NEARG} stroke={INK} strokeWidth={2} />
+                <path d={`M${x + 70} 100 v18 M${x + 110} 100 v18`} stroke={INK} strokeWidth={4} />
+              </g>
+            )}
+            <T x={x + 90} y={162} a="middle" s={26} w={800}>{it.name}</T>
+            <T x={x + 90} y={196} a="middle" s={26} w={600} fill={SOFT}>{it.sub}</T>
+            <path d={`M${x + 90} 210 L300 296`} stroke={GREY} strokeWidth={2.5} strokeDasharray="6 6" opacity={k} />
+          </g>
+        );
+      })}
+      <Who x={300} y={330} s={0.7} who="vy" />
+      <Bubble x={360} y={290} w={110} h={52} text="NEAR?" tail="left" op={seg(p, 0, 0.1) + 0.0001} />
+    </g>
+  );
+}
+
+/* ---------------- chapter 2 ---------------- */
+
+function PeakScene({ p, lang }: P) {
+  const a = smooth(seg(p, 0.05, 0.3));
+  const b = smooth(seg(p, 0.3, 0.6));
+  const c = smooth(seg(p, 0.6, 0.9));
+  const ground = 350;
+  const pole = (x: number, h: number, k: number, label: string, col: string) => (
+    <g opacity={k}>
+      <rect x={x - 6} y={ground - h * k} width={12} height={h * k} fill={INK} />
+      <g transform={`translate(0 ${-h * k})`}>
+        <Coin x={x} y={ground - 40} r={36} />
+      </g>
+      <Tag x={x} y={ground - h * k - 96} text={label} bg={col} s={26} />
+    </g>
+  );
+  return (
+    <g>
+      <path d={`M20 ${ground} H580`} stroke={INK} strokeWidth={3} />
+      {/* 2020: the door opens */}
+      <g opacity={a}>
+        <rect x={50} y={190} width={110} height={160} fill={KRAFT} stroke={INK} strokeWidth={3} />
+        <path d={`M105 190 V350`} stroke={INK} strokeWidth={2} />
+        <path d={`M105 190 L${105 - 50 * a} 206 L${105 - 50 * a} 334 L105 350 Z`} fill="#fff" stroke={INK} strokeWidth={3} />
+        <Tag x={105} y={160} text={L(lang, "MỞ CỬA", "OPEN")} bg={GREEN} s={26} />
+      </g>
+      {pole(300, 200, b, L(lang, "20,44 USD", "$20.44"), GREEN)}
+      {pole(480, 20, c, L(lang, "0,86 USD", "$0.86"), RED)}
+      <T x={105} y={392} a="middle" s={26} w={700}>10/2020</T>
+      <T x={300} y={392} a="middle" s={26} w={700} op={b}>1/2022</T>
+      <T x={480} y={392} a="middle" s={26} w={700} op={c}>2/2026</T>
+    </g>
+  );
+}
+
+function ComebackScene({ p, lang }: P) {
+  const n = Math.round(lerp(1, 7, smooth(seg(p, 0.1, 0.75))));
+  const robot = seg(p, 0.7, 0.85);
+  return (
+    <g>
+      {/* the swap service's shop */}
+      <rect x={30} y={70} width={170} height={260} fill="#fff" stroke={INK} strokeWidth={3} />
+      <path d="M24 70 L206 70 L196 30 L34 30 Z" fill={NEARG} stroke={INK} strokeWidth={3} />
+      <T x={115} y={60} a="middle" s={26} w={800}>Intents</T>
+      <rect x={60} y={180} width={110} height={150} fill={MINT} stroke={INK} strokeWidth={3} />
+      {/* the queue */}
+      {Array.from({ length: 7 }, (_, i) => (
+        <Who key={i} x={250 + i * 46} y={250 + (i % 2) * 6} s={0.46} who={i % 3 === 0 ? "vy" : i % 3 === 1 ? "man" : "woman"} op={i < n ? 1 : 0} />
+      ))}
+      <g opacity={robot} transform="translate(560 248)">
+        <rect x={-22} y={-24} width={44} height={40} fill="#fff" stroke={INK} strokeWidth={3} />
+        <circle cx={-8} cy={-4} r={4} fill={INK} />
+        <circle cx={8} cy={-4} r={4} fill={INK} />
+        <path d="M0 -24 V-36" stroke={INK} strokeWidth={3} />
+        <circle cx={0} cy={-38} r={5} fill={NEARG} stroke={INK} strokeWidth={2} />
+        <T x={0} y={44} a="middle" s={26} w={800}>AI</T>
+      </g>
+      <T x={240} y={110} s={26} w={700} fill={SOFT}>{L(lang, "9/2025: dưới 1 tỷ USD", "Sep 2025: under $1B")}</T>
+      <T x={240} y={152} s={30} w={800} serif op={seg(p, 0.6, 0.8)}>{L(lang, "9/2026: hơn 32 tỷ USD", "Sep 2026: over $32B")}</T>
+      <path d="M220 330 H590" stroke={INK} strokeWidth={3} />
+      <Stamp x={400} y={385} text={L(lang, "QUỸ ETF Ở MỸ · 29/9/2026", "US ETF · 29 SEP 2026")} color={GREEN} k={seg(p, 0.82, 0.97)} rot={-3} s={24} />
+    </g>
+  );
+}
+
+/* ---------------- chapter 3 ---------------- */
+
+function ClockScene({ p, lang }: P) {
+  const sec = 1.2 * smooth(seg(p, 0.15, 0.75));
+  const sent = seg(p, 0.08, 0.18);
+  const got = seg(p, 0.72, 0.82);
+  const fly = smooth(seg(p, 0.15, 0.75));
+  return (
+    <g>
+      <Phone x={10} y={30} w={180} h={240}>
+        <T x={82} y={44} a="middle" s={26} w={800}>vy.near</T>
+        <rect x={14} y={120} width={136} height={50} fill={sent > 0.5 ? GREEN : INK} />
+        <T x={82} y={154} a="middle" s={26} w={800} fill="#fff">{sent > 0.5 ? L(lang, "Đã gửi", "Sent") : L(lang, "Gửi", "Send")}</T>
+      </Phone>
+      <Phone x={410} y={30} w={180} h={240}>
+        <T x={82} y={44} a="middle" s={26} w={800}>phong.near</T>
+        <g opacity={got}>
+          <T x={82} y={116} a="middle" s={34} w={800} fill={GREEN} serif>+5</T>
+          <T x={82} y={150} a="middle" s={26} w={700} fill={GREEN}>NEAR</T>
+          <Check x={82} y={182} r={18} />
+        </g>
+      </Phone>
+      <g transform={`translate(${lerp(196, 344, fly)} ${130 - Math.sin(fly * Math.PI) * 50})`} opacity={fly > 0.02 && fly < 0.98 ? 1 : 0}>
+        <Env x={0} y={0} w={60} sw={2} />
+      </g>
+      {/* stopwatch */}
+      <circle cx={300} cy={300} r={54} fill="#fff" stroke={INK} strokeWidth={4} />
+      <rect x={290} y={234} width={20} height={12} fill={INK} />
+      <path d={`M300 300 L${300 + 40 * Math.sin((sec / 1.2) * Math.PI * 2)} ${300 - 40 * Math.cos((sec / 1.2) * Math.PI * 2)}`} stroke={GREEN} strokeWidth={5} strokeLinecap="round" />
+      <T x={300} y={400} a="middle" s={30} w={800} serif>{L(lang, `${sec.toFixed(1).replace(".", ",")} giây`, `${sec.toFixed(1)} s`)}</T>
+    </g>
+  );
+}
+
+/* ---------------- chapter 4 ---------------- */
+
+function StorageScene({ p, lang }: P) {
+  const tap = seg(p, 0.35, 0.45);
+  const warn = seg(p, 0.5, 0.65);
+  const hi = seg(p, 0.7, 0.85);
+  return (
+    <g>
+      <Phone x={30} y={20} w={250} h={380}>
+        <T x={117} y={44} a="middle" s={26} w={800}>vy.near</T>
+        <T x={117} y={104} a="middle" s={44} w={800} serif>10 NEAR</T>
+        <rect x={16} y={128} width={202} height={50} fill={tap > 0.5 ? RED : INK} />
+        <T x={117} y={162} a="middle" s={26} w={800} fill="#fff">{L(lang, "Gửi hết 10", "Send all 10")}</T>
+        <g opacity={warn}>
+          <rect x={10} y={196} width={214} height={110} fill={RED_S} stroke={RED} strokeWidth={3} />
+          <T x={117} y={238} a="middle" s={26} w={800} fill={RED}>{L(lang, "Không gửi được", "Can't send")}</T>
+          <T x={117} y={278} a="middle" s={26} w={600} fill={RED}>{L(lang, "phải chừa lại", "must keep some")}</T>
+        </g>
+      </Phone>
+      {/* the wallet with a small pocket kept back */}
+      <g>
+        <rect x={320} y={130} width={250} height={170} rx={14} fill={KRAFT} stroke={INK} strokeWidth={3} />
+        <path d="M320 170 H570" stroke={INK} strokeWidth={2} />
+        <Coin x={385} y={240} r={34} />
+        <Coin x={455} y={240} r={34} op={0.9} />
+        <rect x={500} y={196} width={62} height={90} fill={hi > 0.5 ? AMBER_S : "#fff"} stroke={hi > 0.5 ? AMBER : INK} strokeWidth={hi > 0.5 ? 4 : 2.5} />
+        <circle cx={531} cy={232} r={16} fill="#fff" stroke={INK} strokeWidth={2.5} />
+        <rect x={523} y={248} width={16} height={14} fill={INK} />
+        <T x={445} y={120} a="middle" s={26} w={700}>{L(lang, "Ví của Vy", "Vy's wallet")}</T>
+        <T x={531} y={336} a="middle" s={26} w={800} fill={AMBER} op={hi}>{L(lang, "chừa lại", "kept back")}</T>
+      </g>
+    </g>
+  );
+}
+
+/* ---------------- chapter 7 ---------------- */
+
+function KeepersScene({ p, lang }: P) {
+  const give = smooth(seg(p, 0.1, 0.45));
+  const back = smooth(seg(p, 0.5, 0.8));
+  const bar = smooth(seg(p, 0.6, 0.95));
+  return (
+    <g>
+      <Who x={90} y={120} s={0.9} who="vy" label="Vy" />
+      {/* the person running a record-keeping computer */}
+      <Who x={470} y={110} s={0.8} who="man" />
+      <rect x={410} y={190} width={120} height={70} fill="#fff" stroke={INK} strokeWidth={3} />
+      <T x={470} y={235} a="middle" s={26} w={800} fill={GREEN}>{L(lang, "giữ sổ", "record")}</T>
+      <path d="M440 260 h60 v12 h-60z" fill={INK} />
+      <g transform={`translate(${lerp(170, 380, give)} ${130 - Math.sin(give * Math.PI) * 40})`} opacity={give > 0.02 ? 1 - seg(give, 0.9, 1) : 0}>
+        <Coin x={0} y={0} r={24} />
+      </g>
+      <Arrow x1={180} y1={90} x2={370} y2={90} sw={4} k={give} />
+      <T x={275} y={70} a="middle" s={26} w={700} op={give}>{L(lang, "gửi NEAR vào", "put NEAR in")}</T>
+      <Arrow x1={370} y1={196} x2={180} y2={196} sw={4} c={GREEN} k={back} />
+      <T x={275} y={240} a="middle" s={26} w={700} fill={GREEN} op={back}>{L(lang, "nhận thưởng", "get a reward")}</T>
+      {/* share of all NEAR put in */}
+      <rect x={30} y={318} width={540} height={44} fill={PAPER} stroke={INK} strokeWidth={2.5} />
+      <rect x={30} y={318} width={540 * 0.44 * bar} height={44} fill={NEARG} />
+      <T x={42} y={350} s={26} w={800}>{L(lang, `${Math.round(44 * bar)}% số NEAR đang được gửi`, `${Math.round(44 * bar)}% of all NEAR is put in`)}</T>
+      <T x={30} y={404} s={26} w={600} fill={SOFT}>{L(lang, "khoảng 400 máy như vậy", "about 400 computers like this")}</T>
+    </g>
+  );
+}
+
+function VoteScene({ p, lang }: P) {
+  const fill = smooth(seg(p, 0.1, 0.5));
+  const stamp = seg(p, 0.62, 0.82);
+  const top = 90;
+  const bottom = 340;
+  const lvl = (v: number) => bottom - (bottom - top) * v;
+  return (
+    <g>
+      {/* a see-through ballot box */}
+      <rect x={60} y={top} width={220} height={bottom - top} fill="#fff" stroke={INK} strokeWidth={4} />
+      <rect x={130} y={top - 14} width={80} height={14} fill={INK} />
+      <rect x={64} y={lvl(0.45 * fill)} width={212} height={(bottom - top) * 0.45 * fill} fill={RED_S} />
+      {Array.from({ length: Math.floor(10 * fill) }, (_, i) => (
+        <rect key={i} x={80 + (i % 4) * 46} y={bottom - 22 - Math.floor(i / 4) * 34} width={36} height={22} fill="#fff" stroke={RED} strokeWidth={2} transform={`rotate(${(i % 3) * 6 - 6} ${98 + (i % 4) * 46} ${bottom - 11 - Math.floor(i / 4) * 34})`} />
+      ))}
+      <path d={`M40 ${lvl(2 / 3)} H300`} stroke={INK} strokeWidth={4} strokeDasharray="10 7" />
+      <T x={310} y={lvl(2 / 3) + 9} s={26} w={800}>{L(lang, "cần 2/3", "needs 2/3")}</T>
+      <T x={310} y={lvl(0.45 * fill) + 9} s={26} w={800} fill={RED} op={fill}>{L(lang, `được ${Math.round(45 * fill)}%`, `got ${Math.round(45 * fill)}%`)}</T>
+      <T x={60} y={392} s={26} w={700}>{L(lang, "Phiếu đồng ý (6–8/2025)", "Yes votes (Jun–Aug 2025)")}</T>
+      <Stamp x={440} y={300} text={L(lang, "VẪN ÁP DỤNG", "APPLIED ANYWAY")} color={RED} k={stamp} rot={-8} s={28} />
+      <T x={460} y={48} a="middle" s={30} w={800} serif>{L(lang, "5% → 2,5%", "5% → 2.5%")}</T>
+      <T x={460} y={84} a="middle" s={26} w={600} fill={SOFT}>{L(lang, "in thêm mỗi năm", "printed per year")}</T>
+    </g>
+  );
+}
+
+function HouseScene({ p, lang }: P) {
+  const up = (i: number) => smooth(seg(p, 0.05 + i * 0.07, 0.25 + i * 0.07));
+  return (
+    <g>
+      {Array.from({ length: 6 }, (_, i) => {
+        const x = 60 + i * 96;
+        const k = up(i);
+        return (
+          <g key={i}>
+            <path d={`M${x + 22} 250 L${x + 30} ${250 - 70 * k}`} stroke={INK} strokeWidth={10} strokeLinecap="round" />
+            <circle cx={x + 30} cy={250 - 70 * k - 6} r={9} fill={SKIN} stroke={INK} strokeWidth={2.5} />
+            <Who x={x} y={250} s={0.62} who={i % 3 === 0 ? "vy" : i % 3 === 1 ? "man" : "woman"} />
+          </g>
+        );
+      })}
+      <g opacity={seg(p, 0.5, 0.7)}>
+        <rect x={60} y={20} width={480} height={110} fill={MINT} stroke={INK} strokeWidth={3} />
+        <T x={300} y={64} a="middle" s={30} w={800} serif>{L(lang, "2,5% → 1,6% mỗi năm", "2.5% → 1.6% a year")}</T>
+        <T x={300} y={106} a="middle" s={26} w={700} fill={GREEN}>{L(lang, "99,96% đồng ý · 11/2026", "99.96% yes · Nov 2026")}</T>
+      </g>
+      <T x={300} y={400} a="middle" s={26} w={600} fill={SOFT}>{L(lang, "người giữ NEAR bỏ phiếu", "NEAR holders vote")}</T>
+    </g>
+  );
+}
+
+/* ---------------- chapter 8 ---------------- */
+
+function HackScene({ p, lang }: P) {
+  const run = smooth(seg(p, 0.05, 0.35));
+  const down = smooth(seg(p, 0.3, 0.5));
+  const up = smooth(seg(p, 0.7, 0.9));
+  const shutter = down * (1 - up);
+  return (
+    <g>
+      <rect x={30} y={70} width={250} height={270} fill={MINT} stroke={INK} strokeWidth={3} />
+      <path d="M24 70 L286 70 L276 30 L34 30 Z" fill={NEARG} stroke={INK} strokeWidth={3} />
+      <T x={155} y={60} a="middle" s={26} w={800}>NEAR Intents</T>
+      <rect x={30} y={70} width={250} height={270 * shutter} fill="#d9d4c7" stroke={INK} strokeWidth={3} />
+      {Array.from({ length: Math.floor((270 * shutter) / 24) }, (_, i) => (
+        <path key={i} d={`M30 ${70 + (i + 1) * 24} H280`} stroke={INK} strokeWidth={1.5} opacity={0.5} />
+      ))}
+      <g opacity={shutter}>
+        <rect x={60} y={170} width={190} height={60} fill="#fff" stroke={RED} strokeWidth={4} />
+        <T x={155} y={210} a="middle" s={26} w={800} fill={RED}>{L(lang, "ĐÓNG ĐỂ SỬA", "CLOSED TO FIX")}</T>
+      </g>
+      <g opacity={up}>
+        <Tag x={155} y={300} text={L(lang, "MỞ LẠI", "OPEN AGAIN")} bg={GREEN} s={26} />
+      </g>
+      {/* the thief runs off with a bag */}
+      <g transform={`translate(${lerp(300, 470, run)} 0)`} opacity={1 - seg(p, 0.6, 0.75)}>
+        <circle cx={40} cy={180} r={20} fill={INK} />
+        <rect x={26} y={174} width={28} height={8} fill={SKIN} />
+        <path d="M20 214 C20 200 60 200 60 214 L58 270 L22 270 Z" fill={INK} />
+        <path d="M30 270 L18 320 M50 270 L68 316" stroke={INK} strokeWidth={8} strokeLinecap="round" />
+        <path d="M60 220 L90 240" stroke={INK} strokeWidth={7} strokeLinecap="round" />
+        <circle cx={100} cy={262} r={28} fill={KRAFT} stroke={INK} strokeWidth={3} />
+        <T x={100} y={272} a="middle" s={26} w={800}>$</T>
+      </g>
+      <T x={30} y={392} s={26} w={700} fill={RED}>{L(lang, "1/10/2026 · khoảng 3,8 triệu USD", "1 Oct 2026 · about $3.8M")}</T>
+    </g>
+  );
+}
+
+function DropScene({ p, lang }: P) {
+  const k = smooth(seg(p, 0.2, 0.7));
+  const sc = lerp(1, 0.36, k);
+  const bill = (x: number, y: number, s: number, label: string, fill: string, op = 1) => (
+    <g opacity={op} transform={`translate(${x} ${y}) scale(${s})`}>
+      <rect x={-120} y={-60} width={240} height={120} fill={fill} stroke={INK} strokeWidth={3 / s} />
+      <rect x={-104} y={-44} width={208} height={88} fill="none" stroke={INK} strokeWidth={1.5 / s} />
+      <T x={0} y={14} a="middle" s={40} w={800} serif>{label}</T>
+    </g>
+  );
+  return (
+    <g>
+      {bill(150, 170, 1, L(lang, "100 USD", "$100"), MINT)}
+      <T x={150} y={276} a="middle" s={26} w={700}>{L(lang, "mua lúc 1/2022", "bought Jan 2022")}</T>
+      <Arrow x1={290} y1={170} x2={370} y2={170} sw={5} c={RED} k={k} />
+      {bill(470, 170, sc + 0.0001, L(lang, "100 USD", "$100"), RED_S, 1 - k)}
+      {bill(470, 170, 0.62, L(lang, "12,5 USD", "$12.50"), RED_S, k)}
+      <T x={470} y={276} a="middle" s={26} w={700} op={k}>{L(lang, "còn lại 12/2026", "left in Dec 2026")}</T>
+      <T x={300} y={370} a="middle" s={30} w={800} serif fill={RED} op={seg(p, 0.6, 0.85)}>{L(lang, "20,44 → 2,56 USD một đồng", "$20.44 → $2.56 per coin")}</T>
+    </g>
+  );
+}
+
+function LeanScene({ p, lang }: P) {
+  const k = smooth(seg(p, 0.1, 0.8));
+  return (
+    <g>
+      {/* two taps fill one bucket */}
+      <rect x={40} y={40} width={200} height={34} fill={NEARG} stroke={INK} strokeWidth={3} />
+      <rect x={210} y={74} width={30} height={40} fill={NEARG} stroke={INK} strokeWidth={3} />
+      <T x={140} y={30} a="middle" s={26} w={800}>NEAR Intents</T>
+      <rect x={380} y={40} width={150} height={26} fill={KRAFT} stroke={INK} strokeWidth={3} />
+      <rect x={380} y={66} width={20} height={36} fill={KRAFT} stroke={INK} strokeWidth={3} />
+      <T x={455} y={30} a="middle" s={26} w={700}>{L(lang, "nguồn khác", "other")}</T>
+      <rect x={213} y={114} width={24} height={130} fill={NEARG} opacity={k > 0.02 ? 0.9 : 0} />
+      <rect x={385} y={102} width={10} height={142} fill={KRAFT_D} opacity={k > 0.02 ? 0.9 : 0} />
+      {/* the bucket */}
+      <path d="M170 210 L190 370 L420 370 L440 210 Z" fill="#fff" stroke={INK} strokeWidth={4} />
+      <path d={`M${190 - 20 * (k * 0.85)} ${370 - 160 * k * 0.85} L190 370 L420 370 L${420 + 20 * k * 0.85} ${370 - 160 * k * 0.85} Z`} fill={NEARG} opacity={0.8} />
+      <path d={`M${190 - 20 * k} ${370 - 160 * k} L${190 - 20 * k * 0.85} ${370 - 160 * k * 0.85} L${420 + 20 * k * 0.85} ${370 - 160 * k * 0.85} L${420 + 20 * k} ${370 - 160 * k} Z`} fill={KRAFT_D} opacity={0.9} />
+      <T x={305} y={325} a="middle" s={44} w={800} serif op={seg(p, 0.6, 0.85)}>85%</T>
+      <T x={305} y={410} a="middle" s={26} w={700}>{L(lang, "thu nhập của NEAR", "NEAR's income")}</T>
+    </g>
+  );
+}
+
+/* ---------------- remaining scenes ---------------- */
+
 
 function NamesScene({ p, e, lang }: P) {
   const strike = smooth(seg(p, 0.1, 0.45));
@@ -217,50 +588,6 @@ function NamesScene({ p, e, lang }: P) {
         <path d="M250 330 C220 330 220 350 200 350" fill="none" stroke={GREEN} strokeWidth={3} strokeDasharray="6 6" />
         <Tag x={14} y={360} a="start" text={L(lang, "luong.vy.near", "pay.vy.near")} bg="#fff" fg={GREEN} border={GREEN} s={26} />
       </g>
-    </g>
-  );
-}
-
-function ThreeScene({ p, lang }: P) {
-  const items = [
-    { t1: L(lang, "Mạng", "The"), t2: "NEAR", sub: L(lang, "bưu điện", "post office"), icon: "book" },
-    { t1: "NEAR", t2: "Intents", sub: L(lang, "quầy chuyển", "the counter"), icon: "swap" },
-    { t1: "NEAR", t2: "AI", sub: L(lang, "trợ lý AI", "assistants"), icon: "chip" },
-  ];
-  return (
-    <g>
-      <path d="M40 96 L300 30 L560 96" fill="none" stroke={INK} strokeWidth={3} />
-      <rect x={40} y={96} width={520} height={10} fill={INK} />
-      {items.map((it, i) => {
-        const k = smooth(seg(p, 0.05 + i * 0.22, 0.3 + i * 0.22));
-        const x = 46 + i * 176;
-        return (
-          <g key={i} opacity={0.15 + 0.85 * k} transform={`translate(0 ${(1 - k) * 16})`}>
-            <rect x={x} y={124} width={164} height={264} fill={i === 0 ? "#fff" : i === 1 ? MINT : KRAFT} stroke={INK} strokeWidth={3} />
-            {it.icon === "book" && (
-              <g>
-                <path d={`M${x + 42} 170 h80 v56 h-80z M${x + 82} 170 v56`} fill="#fff" stroke={INK} strokeWidth={3} />
-              </g>
-            )}
-            {it.icon === "swap" && (
-              <g>
-                <Arrow x1={x + 42} y1={180} x2={x + 122} y2={180} sw={4} />
-                <Arrow x1={x + 122} y1={214} x2={x + 42} y2={214} sw={4} c={GREEN} />
-              </g>
-            )}
-            {it.icon === "chip" && (
-              <g>
-                <rect x={x + 54} y={166} width={56} height={56} fill="#fff" stroke={INK} strokeWidth={3} />
-                <path d={`M${x + 64} 160 v-8 M${x + 82} 160 v-8 M${x + 100} 160 v-8 M${x + 64} 228 v8 M${x + 82} 228 v8 M${x + 100} 228 v8`} stroke={INK} strokeWidth={3} />
-                <T x={x + 82} y={203} a="middle" s={26} w={800}>AI</T>
-              </g>
-            )}
-            <T x={x + 82} y={282} a="middle" s={28} w={800} serif>{it.t1}</T>
-            <T x={x + 82} y={316} a="middle" s={28} w={800} serif>{it.t2}</T>
-            <T x={x + 82} y={364} a="middle" s={26} w={600} fill={SOFT}>{it.sub}</T>
-          </g>
-        );
-      })}
     </g>
   );
 }
@@ -294,7 +621,7 @@ function PayrollScene({ p, e, lang }: P) {
           <g key={i}>
             <path d={`M150 210 C200 210 210 ${y} 280 ${y}`} fill="none" stroke={RED} strokeWidth={2.5} strokeDasharray="7 7" opacity={0.6} />
             <path d={`M376 ${y} H392`} stroke={GREY} strokeWidth={2.5} strokeDasharray="7 7" opacity={0.5} />
-            <Person x={410} y={y + 22} s={0.8} />
+            <Who x={410} y={y - 6} s={0.4} who={i % 2 ? "man" : "woman"} />
             <T x={436} y={y + 12} s={26} w={700}>{w}</T>
             <g transform={`translate(${lerp(150, 220, k)} ${lerp(196, y - 14, k)})`} opacity={seg(e, 0.2, 0.5)}>
               <Env x={0} y={0} w={44} sw={2} />
@@ -307,73 +634,6 @@ function PayrollScene({ p, e, lang }: P) {
   );
 }
 
-/** rough price path (USD) used by two scenes; only the labelled points are exact */
-const PRICE: [number, number][] = [
-  [2020.8, 0.6], [2021.2, 3], [2021.4, 6], [2021.7, 4], [2021.9, 9], [2022.04, 20.44], [2022.4, 6], [2022.8, 3], [2023.2, 1.8],
-  [2023.8, 1.3], [2024.2, 7.5], [2024.6, 4], [2024.95, 7], [2025.4, 2.5], [2025.8, 2.4], [2026.1, 0.86], [2026.72, 5.96], [2026.93, 2.56],
-];
-const px = (yr: number) => 60 + ((yr - 2020.6) / 7.0) * 470;
-const py = (v: number) => 360 - (v / 22) * 290;
-
-function pricePath(upTo = 1) {
-  const n = Math.max(2, Math.ceil(PRICE.length * upTo));
-  return PRICE.slice(0, n)
-    .map(([x, v], i) => `${i ? "L" : "M"}${px(x).toFixed(1)} ${py(v).toFixed(1)}`)
-    .join(" ");
-}
-
-function Axes({ lang }: { lang: Lang }) {
-  return (
-    <g>
-      <path d="M60 360 H570" stroke={INK} strokeWidth={2.5} />
-      {[2023, 2025].map((y) => (
-        <T key={y} x={px(y)} y={396} a="middle" s={26} w={600} fill={SOFT}>{y}</T>
-      ))}
-      <T x={px(2026.9)} y={396} a="middle" s={26} w={700} fill={INK}>2026</T>
-      <T x={60} y={40} s={26} w={600} fill={SOFT}>{L(lang, "USD / đồng", "USD / coin")}</T>
-    </g>
-  );
-}
-
-function PeakScene({ p, lang }: P) {
-  const k = smooth(seg(p, 0.02, 0.85));
-  return (
-    <g>
-      <Axes lang={lang} />
-      <path d={pricePath(1)} fill="none" stroke={INK} strokeWidth={4} strokeLinejoin="round" pathLength={1} strokeDasharray="1" strokeDashoffset={1 - k} />
-      <g opacity={seg(p, 0.3, 0.45)}>
-        <circle cx={px(2022.04)} cy={py(20.44)} r={8} fill={GREEN} />
-        <Tag x={px(2022.04) + 18} y={py(20.44) + 10} a="start" text={L(lang, "20,44 · 1/2022", "20.44 · Jan 2022")} bg={GREEN} />
-      </g>
-      <T x={px(2020.8)} y={396} a="start" s={26} w={600} fill={SOFT}>2020</T>
-      <g opacity={seg(p, 0.75, 0.9)}>
-        <circle cx={px(2026.1)} cy={py(0.86)} r={7} fill={RED} />
-        <T x={px(2026.1)} y={py(0.86) - 22} a="middle" s={26} w={700} fill={RED}>{L(lang, "0,86", "0.86")}</T>
-      </g>
-    </g>
-  );
-}
-
-function ComebackScene({ p, lang }: P) {
-  const k = smooth(seg(p, 0.1, 0.8));
-  const h1 = 10;
-  const h2 = 270 * k;
-  return (
-    <g>
-      <path d="M60 350 H560" stroke={INK} strokeWidth={2.5} />
-      <rect x={110} y={350 - h1} width={130} height={h1} fill={KRAFT_D} stroke={INK} strokeWidth={2.5} />
-      <T x={175} y={322} a="middle" s={28} w={800} serif>{L(lang, "< 1 tỷ", "< $1B")}</T>
-      <T x={175} y={392} a="middle" s={26} w={600} fill={SOFT}>9/2025</T>
-      <rect x={340} y={350 - h2} width={130} height={h2} fill={NEARG} stroke={INK} strokeWidth={2.5} />
-      {Array.from({ length: Math.floor(h2 / 30) }, (_, i) => (
-        <path key={i} d={`M340 ${350 - (i + 1) * 30} H470`} stroke={INK} strokeWidth={1.2} opacity={0.35} />
-      ))}
-      <T x={405} y={340 - h2} a="middle" s={30} w={800} serif op={seg(p, 0.5, 0.8)}>{L(lang, "> 32 tỷ USD", "> $32B")}</T>
-      <T x={405} y={392} a="middle" s={26} w={700}>9/2026</T>
-      <Stamp x={175} y={150} text={L(lang, "ETF · 29/9/2026", "ETF · 29 SEP 2026")} color={GREEN} k={seg(p, 0.75, 0.95)} rot={-8} s={26} />
-    </g>
-  );
-}
 
 /* ---------------- chapter 3 ---------------- */
 
@@ -398,50 +658,12 @@ function SendScene({ p, e, lang }: P) {
       <g transform={`translate(${lerp(190, 400, fly)} ${lerp(320, 150, fly)}) scale(${0.6 + 0.4 * fly})`} opacity={seg(p, 0.58, 0.62)}>
         <Env x={0} y={0} w={90} />
       </g>
-      <Person x={500} y={250} s={1.3} fill={MINT} />
-      <T x={500} y={310} a="middle" s={26} w={700}>Phong</T>
+      <Who x={500} y={200} s={0.95} who="phong" />
+      <T x={500} y={318} a="middle" s={26} w={700}>Phong</T>
       <Check x={540} y={170} r={22} op={seg(p, 0.88, 0.95)} />
       <g opacity={seg(e, 0.3, 0.6)}>
         <T x={500} y={360} a="middle" s={26} w={600} fill={SOFT}>phong.near</T>
       </g>
-    </g>
-  );
-}
-
-function ClockScene({ p, lang, active, reduced }: P) {
-  const t = useClock(active, reduced);
-  const sweep = reduced ? 0.6 : (t % 2.4) / 2.4;
-  const pages = [0.2, 0.45];
-  const final = seg(p, 0.65, 0.8);
-  return (
-    <g>
-      {/* timeline */}
-      <path d="M50 330 H560" stroke={INK} strokeWidth={3} />
-      {[0, 0.6, 1.2].map((s, i) => (
-        <g key={i}>
-          <path d={`M${80 + i * 200} 318 V342`} stroke={INK} strokeWidth={3} />
-          <T x={80 + i * 200} y={384} a="middle" s={26} w={700}>{L(lang, `${String(s).replace(".", ",")} giây`, `${s} s`)}</T>
-        </g>
-      ))}
-      {/* logbook pages appearing every 0.6 s */}
-      {pages.map((a, i) => {
-        const k = smooth(seg(p, a, a + 0.15));
-        const x = 236 + i * 200;
-        return (
-          <g key={i} opacity={k} transform={`translate(0 ${(1 - k) * -30})`}>
-            <rect x={x} y={160} width={90} height={124} fill="#fff" stroke={INK} strokeWidth={3} />
-            {[0, 1, 2, 3].map((r) => (
-              <path key={r} d={`M${x + 14} ${190 + r * 22} H${x + 76}`} stroke={GREY} strokeWidth={3} />
-            ))}
-            <T x={x + 45} y={146} a="middle" s={26} w={700}>{L(lang, `trang ${i + 1}`, `page ${i + 1}`)}</T>
-          </g>
-        );
-      })}
-      {/* the clock */}
-      <circle cx={100} cy={200} r={70} fill="#fff" stroke={INK} strokeWidth={4} />
-      <path d={`M100 200 L${100 + 52 * Math.sin(sweep * Math.PI * 2)} ${200 - 52 * Math.cos(sweep * Math.PI * 2)}`} stroke={GREEN} strokeWidth={5} strokeLinecap="round" />
-      <circle cx={100} cy={200} r={6} fill={INK} />
-      <Stamp x={430} y={90} text={L(lang, "ĐÃ CHỐT", "FINAL")} color={GREEN} k={final} rot={-6} s={30} />
     </g>
   );
 }
@@ -506,36 +728,6 @@ function FeeScene({ p, lang }: P) {
   );
 }
 
-function StorageScene({ p, lang }: P) {
-  const n = Math.round(lerp(1, 4, smooth(seg(p, 0.05, 0.6))));
-  const back = smooth(seg(p, 0.7, 0.95));
-  return (
-    <g>
-      <path d="M40 330 H560 M40 330 V370 M560 330 V370" stroke={INK} strokeWidth={4} />
-      {Array.from({ length: 4 }, (_, i) => {
-        const on = i < n;
-        const removed = i === 3 && back > 0.05;
-        const x = 60 + i * 126;
-        return (
-          <g key={i} opacity={on ? (removed ? 1 - back : 1) : 0.15}>
-            <rect x={x} y={180} width={106} height={150} fill={KRAFT} stroke={INK} strokeWidth={3} />
-            <T x={x + 53} y={246} a="middle" s={26} w={800}>100 KB</T>
-            {/* padlock + coin */}
-            <rect x={x + 33} y={272} width={40} height={32} fill={AMBER_S} stroke={INK} strokeWidth={2.5} />
-            <path d={`M${x + 41} 272 v-10 a12 12 0 0 1 24 0 v10`} fill="none" stroke={INK} strokeWidth={2.5} />
-          </g>
-        );
-      })}
-      <T x={300} y={110} a="middle" s={30} w={800} serif>{L(lang, `${n} × 100 KB = ${n} NEAR`, `${n} × 100 KB = ${n} NEAR`)}</T>
-      <T x={300} y={150} a="middle" s={26} w={600} fill={SOFT}>{L(lang, "đang bị khoá làm tiền cọc", "locked as a deposit")}</T>
-      <g opacity={back} transform={`translate(${lerp(0, 40, back)} ${lerp(0, -150, back)})`}>
-        <Coin x={490} y={300} r={30} />
-      </g>
-      <T x={560} y={400} a="end" s={26} w={700} fill={GREEN} op={back}>{L(lang, "xoá dữ liệu → nhận lại", "delete data → get it back")}</T>
-    </g>
-  );
-}
-
 function MistakesScene({ p, lang }: P) {
   const rows = [
     { a: "vy.near", b: "vi.near", t: L(lang, "sai một chữ", "one letter off") },
@@ -551,7 +743,7 @@ function MistakesScene({ p, lang }: P) {
           <g key={i} opacity={0.2 + 0.8 * k}>
             <rect x={40} y={y} width={520} height={108} fill="#fff" stroke={INK} strokeWidth={3} />
             <T x={70} y={y + 50} s={32} w={800} serif>{r.a}</T>
-            {r.b && <T x={70 + r.a.length * 17 + 18} y={y + 50} s={32} w={800} fill={RED}>≠ {r.b}</T>}
+            {r.b && <T x={250} y={y + 50} s={32} w={800} fill={RED}>≠ {r.b}</T>}
             <T x={70} y={y + 88} s={26} w={600} fill={SOFT}>{r.t}</T>
             <Cross x={510} y={y + 54} r={26} op={k} />
           </g>
@@ -767,149 +959,6 @@ function SealedScene({ p, lang }: P) {
   );
 }
 
-/* ---------------- chapter 7 ---------------- */
-
-function KeepersScene({ p, lang }: P) {
-  const k = smooth(seg(p, 0.2, 0.75));
-  return (
-    <g>
-      {Array.from({ length: 30 }, (_, i) => {
-        const x = 70 + (i % 10) * 51;
-        const y = 64 + Math.floor(i / 10) * 64;
-        const big = i < 3;
-        return <Computer key={i} x={x} y={y} s={big ? 1.25 : 1} on={big && seg(p, 0.75, 0.9) > 0.5} c={INK} />;
-      })}
-      <T x={300} y={258} a="middle" s={26} w={600} fill={SOFT}>{L(lang, "mỗi máy = khoảng 13 máy thật", "each = about 13 real ones")}</T>
-      {/* share of NEAR locked */}
-      <rect x={40} y={290} width={520} height={44} fill={PAPER} stroke={INK} strokeWidth={2.5} />
-      <rect x={40} y={290} width={520 * 0.44 * k} height={44} fill={NEARG} />
-      <T x={52} y={322} s={26} w={800}>{L(lang, `${Math.round(44 * k)}% NEAR đang khoá`, `${Math.round(44 * k)}% of NEAR locked`)}</T>
-      <T x={40} y={392} s={26} w={700} fill={GREEN} op={seg(p, 0.75, 0.9)}>{L(lang, "vài máy lớn nhất nắm > 1/3", "a few biggest hold > 1/3")}</T>
-    </g>
-  );
-}
-
-function VoteScene({ p, lang }: P) {
-  const fillK = smooth(seg(p, 0.1, 0.5));
-  const stamp = seg(p, 0.65, 0.85);
-  const X = (v: number) => 50 + v * 5;
-  return (
-    <g>
-      <T x={50} y={60} s={28} w={800}>{L(lang, "Phiếu đồng ý (6–8/2025)", "Yes votes (Jun–Aug 2025)")}</T>
-      <rect x={50} y={110} width={500} height={60} fill={PAPER} stroke={INK} strokeWidth={3} />
-      <rect x={50} y={110} width={500 * 0.45 * fillK} height={60} fill={RED_S} stroke={RED} strokeWidth={fillK > 0.02 ? 2 : 0} />
-      <T x={62} y={152} s={30} w={800} fill={RED} serif>{`${Math.round(45 * fillK)}%`}</T>
-      <path d={`M${X(66.67)} 92 V188`} stroke={INK} strokeWidth={4} strokeDasharray="8 6" />
-      <T x={X(66.67)} y={220} a="middle" s={26} w={800}>{L(lang, "cần 66,67%", "needs 66.67%")}</T>
-      <T x={50} y={296} s={32} w={800} serif>{L(lang, "In thêm tối đa: 5% → 2,5%", "Max printing: 5% → 2.5%")}</T>
-      <Stamp x={300} y={360} text={L(lang, "VẪN ÁP DỤNG · 30/10/2025", "APPLIED ANYWAY · 30 OCT 2025")} color={RED} k={stamp} rot={-4} s={26} />
-    </g>
-  );
-}
-
-function HouseScene({ p, lang }: P) {
-  const k = smooth(seg(p, 0.05, 0.85));
-  const X = (yr: number) => 70 + ((yr - 2024.5) / (2029 - 2024.5)) * 480;
-  const Y = (v: number) => 330 - (v / 5.5) * 260;
-  const pts: [number, number][] = [[2024.5, 5], [2025.83, 5], [2025.83, 2.5], [2026.9, 2.5], [2028.9, 1.6], [2029, 1.6]];
-  const d = pts.map(([x, v], i) => `${i ? "L" : "M"}${X(x)} ${Y(v)}`).join(" ");
-  return (
-    <g>
-      <path d="M70 330 H560" stroke={INK} strokeWidth={2.5} />
-      {[2025, 2026, 2027, 2028].map((y) => (
-        <T key={y} x={X(y)} y={372} a="middle" s={26} w={600} fill={SOFT}>{y}</T>
-      ))}
-      <path d={d} fill="none" stroke={INK} strokeWidth={5} strokeLinejoin="round" pathLength={1} strokeDasharray="1" strokeDashoffset={1 - k} />
-      <T x={X(2024.6)} y={Y(5) - 16} s={28} w={800} serif>5%</T>
-      <T x={X(2026) - 8} y={Y(2.5) - 16} s={28} w={800} serif op={seg(p, 0.35, 0.5)}>{L(lang, "2,5%", "2.5%")}</T>
-      <g opacity={seg(p, 0.7, 0.9)}>
-        <circle cx={X(2028.9)} cy={Y(1.6)} r={8} fill={GREEN} />
-        <T x={X(2028.9)} y={Y(1.6) - 20} a="end" s={30} w={800} fill={GREEN} serif>{L(lang, "1,6%", "1.6%")}</T>
-      </g>
-      <Stamp x={400} y={66} text={L(lang, "99,96% ĐỒNG Ý", "99.96% YES")} color={GREEN} k={seg(p, 0.5, 0.7)} rot={-6} s={26} />
-      <T x={70} y={410} s={26} w={600} fill={SOFT}>{L(lang, "mức in thêm tối đa mỗi năm", "max new coins per year")}</T>
-    </g>
-  );
-}
-
-/* ---------------- chapter 8 ---------------- */
-
-function HackScene({ p, lang }: P) {
-  const down = smooth(seg(p, 0.05, 0.3));
-  const up = smooth(seg(p, 0.55, 0.8));
-  const shutter = down * (1 - up * 0.85);
-  return (
-    <g>
-      <rect x={30} y={40} width={270} height={40} fill={INK} />
-      <T x={165} y={70} a="middle" s={26} w={800} fill="#fff">NEAR Intents</T>
-      <rect x={30} y={80} width={270} height={250} fill={MINT} stroke={INK} strokeWidth={3} />
-      <rect x={30} y={80} width={270} height={250 * shutter} fill="#d9d4c7" stroke={INK} strokeWidth={3} />
-      {Array.from({ length: Math.floor((250 * shutter) / 22) }, (_, i) => (
-        <path key={i} d={`M30 ${80 + (i + 1) * 22} H300`} stroke={INK} strokeWidth={1.5} opacity={0.5} />
-      ))}
-      <Stamp x={165} y={200} text={L(lang, "TẠM ĐÓNG", "CLOSED")} color={RED} k={seg(p, 0.2, 0.35) * (1 - up)} rot={-8} s={30} />
-      {/* status board */}
-      {[
-        { t: L(lang, "Dừng", "Halted"), c: RED, k: seg(p, 0.15, 0.3) },
-        { t: L(lang, "~1 giờ: chạy lại", "~1 h: back"), c: GREEN, k: seg(p, 0.55, 0.7) },
-        { t: L(lang, "~12 giờ: 11 mạng", "~12 h: 11 nets"), c: AMBER, k: seg(p, 0.75, 0.9) },
-      ].map((r, i) => (
-        <g key={i} opacity={r.k}>
-          <rect x={318} y={100 + i * 76} width={20} height={20} fill={r.c} />
-          <T x={348} y={118 + i * 76} s={26} w={700}>{r.t}</T>
-        </g>
-      ))}
-      <T x={30} y={384} s={26} w={700} fill={RED}>{L(lang, "1/10/2026 · ~3,8 triệu USD", "1 Oct 2026 · ~$3.8M")}</T>
-    </g>
-  );
-}
-
-function DropScene({ p, lang }: P) {
-  const k = smooth(seg(p, 0.05, 0.6));
-  const arrow = smooth(seg(p, 0.6, 0.85));
-  return (
-    <g>
-      <Axes lang={lang} />
-      <path d={pricePath(1)} fill="none" stroke={INK} strokeWidth={3} opacity={0.35} />
-      <path d={pricePath(1)} fill="none" stroke={RED} strokeWidth={4} pathLength={1} strokeDasharray="1" strokeDashoffset={1 - k} />
-      <circle cx={px(2022.04)} cy={py(20.44)} r={8} fill={INK} />
-      <T x={px(2022.04) + 14} y={py(20.44) + 8} s={26} w={800}>{L(lang, "20,44", "20.44")}</T>
-      <circle cx={px(2026.93)} cy={py(2.56)} r={8} fill={RED} opacity={k} />
-      <T x={px(2026.93) + 14} y={py(2.56) + 9} s={26} w={800} fill={RED} op={k}>{L(lang, "2,56", "2.56")}</T>
-      <Arrow x1={px(2022.04) + 120} y1={py(20.44)} x2={px(2022.04) + 120} y2={py(3)} c={RED} sw={5} k={arrow} />
-      <T x={px(2022.04) + 140} y={py(11)} s={40} w={800} fill={RED} serif op={arrow}>−87%</T>
-    </g>
-  );
-}
-
-function LeanScene({ p, lang }: P) {
-  const k = smooth(seg(p, 0.05, 0.6));
-  const a = 0.85 * k * Math.PI * 2;
-  const cx = 170;
-  const cy = 210;
-  const r = 130;
-  const ex = cx + r * Math.sin(a);
-  const ey = cy - r * Math.cos(a);
-  return (
-    <g>
-      <circle cx={cx} cy={cy} r={r} fill={KRAFT} stroke={INK} strokeWidth={3} />
-      {k > 0.01 && <path d={`M${cx} ${cy} L${cx} ${cy - r} A${r} ${r} 0 ${a > Math.PI ? 1 : 0} 1 ${ex} ${ey} Z`} fill={NEARG} stroke={INK} strokeWidth={3} />}
-      <T x={cx} y={cy + 12} a="middle" s={44} w={800} serif>{`${Math.round(85 * k)}%`}</T>
-      <g opacity={seg(p, 0.5, 0.7)}>
-        <rect x={340} y={110} width={24} height={24} fill={NEARG} stroke={INK} strokeWidth={2} />
-        <T x={376} y={132} s={26} w={700}>{L(lang, "quầy Intents", "Intents")}</T>
-        <rect x={340} y={160} width={24} height={24} fill={KRAFT} stroke={INK} strokeWidth={2} />
-        <T x={376} y={182} s={26} w={700}>{L(lang, "còn lại", "the rest")}</T>
-      </g>
-      <g opacity={seg(p, 0.7, 0.9)}>
-        <T x={340} y={270} s={26} w={800}>{L(lang, "Q1/2026:", "Q1 2026:")}</T>
-        <T x={340} y={306} s={26} w={600}>{L(lang, "78% giao dịch", "78% of txs had")}</T>
-        <T x={340} y={340} s={26} w={600}>{L(lang, "được trả phí hộ", "fees paid by apps")}</T>
-      </g>
-    </g>
-  );
-}
-
 /* ---------------- chapter 9 ---------------- */
 
 function CoinScene({ p, lang, active, reduced }: P) {
@@ -959,8 +1008,8 @@ function PlusScene({ p, lang }: P) {
       good
       items={[
         { big: "vy.near", t: L(lang, "gửi bằng tên", "send by name") },
-        { big: L(lang, "~1 giây", "~1 s"), t: L(lang, "là chốt hẳn", "and it's final") },
-        { big: L(lang, "40 tỷ", "$40B"), t: L(lang, "qua quầy Intents", "via Intents") },
+        { big: L(lang, "~1 giây", "~1 s"), t: L(lang, "là xong", "and it's done") },
+        { big: L(lang, "40 tỷ", "$40B"), t: L(lang, "đổi qua Intents", "via Intents") },
       ]}
     />
   );
@@ -973,7 +1022,7 @@ function MinusScene({ p, lang }: P) {
       good={false}
       items={[
         { big: "−87%", t: L(lang, "so với đỉnh 2022", "from the 2022 peak") },
-        { big: "85%", t: L(lang, "thu từ một quầy", "income from one counter") },
+        { big: "85%", t: L(lang, "từ một dịch vụ", "from one service") },
         { big: L(lang, "3,8 tr", "$3.8M"), t: L(lang, "USD bị lấy", "stolen") },
       ]}
     />

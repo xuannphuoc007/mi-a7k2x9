@@ -1,8 +1,9 @@
 /*
- * Crypto explainer catalogue — one shared menu linking every site in this repo.
- * Add <script src="/mi-a7k2x9/catalog/catalog.js" defer></script> to a page and a
- * "Coin khác" button appears; it opens a panel listing every coin and version.
- * On the catalogue page itself (an element with id="catalog-hub") it renders the full grid.
+ * Crypto explainer catalogue: one shared "Other coins" menu linking every site in this repo, laid out like a rack of
+ * magazine covers (a real screenshot of each site's cover, its metaphor title and a short intro).
+ * Add <script src="/mi-a7k2x9/catalog/catalog.js" defer></script> to a page and a "Coin khác" button appears;
+ * on the catalogue page itself (an element with id="catalog-hub") it renders the full newsstand.
+ * Cover images live in covers/ (960×600 JPEG). Fonts are self-hosted in fonts/ under private family names.
  */
 (function () {
   if (window.__cryptoCatalog) return
@@ -12,56 +13,57 @@
   var HERE = new URL('.', script ? script.src : location.href) // …/catalog/
   var ROOT = new URL('..', HERE) // …/mi-a7k2x9/
   var img = function (f) { return new URL('img/' + f, HERE).href }
+  var here = function (f) { return new URL(f, HERE).href }
 
   var COINS = [
-    { id: 'btc', name: 'Bitcoin', sym: 'BTC', logo: img('btc.svg'), color: '#f7931a',
+    { id: 'btc', cover: here('covers/btc.jpg'), name: 'Bitcoin', sym: 'BTC', logo: img('btc.svg'), color: '#f7931a',
       tag: { vi: 'Vàng kỹ thuật số', en: 'The Digital Gold' },
       intro: { vi: 'Lịch sử Bitcoin qua từng sự kiện lớn, từ khủng hoảng 2008 tới hôm nay.', en: 'The events that shaped Bitcoin, from the 2008 crisis to today.' },
       versions: [{ path: 'btc/', label: { vi: 'Lịch sử Bitcoin', en: 'Bitcoin history' } }] },
-    { id: 'eth', name: 'Ethereum', sym: 'ETH', logo: img('eth.svg'), color: '#627eea',
+    { id: 'eth', cover: here('covers/eth.jpg'), name: 'Ethereum', sym: 'ETH', logo: img('eth.svg'), color: '#627eea',
       tag: { vi: 'Máy tính thế giới', en: 'The World Computer' },
       intro: { vi: 'Ethereum cho người mới: hợp đồng thông minh, phí gas, staking, DeFi và kinh tế của ETH.', en: 'Ethereum for beginners: smart contracts, gas, staking, DeFi and the economics of ETH.' },
       versions: [{ path: 'eth/', label: { vi: 'Câu chuyện Ethereum', en: 'The Ethereum story' } }] },
-    { id: 'bnb', name: 'BNB & Binance', sym: 'BNB', logo: img('bnb.png'), color: '#f0b90b',
+    { id: 'bnb', cover: here('covers/bnb.jpg'), name: 'BNB & Binance', sym: 'BNB', logo: img('bnb.png'), color: '#f0b90b',
       tag: { vi: 'Đế chế sàn giao dịch', en: 'The Exchange Empire' },
       intro: { vi: 'Sàn Binance hoạt động ra sao, BNB dùng để làm gì, cùng các vụ kiện, lệnh ân xá và rủi ro.', en: 'How Binance works, what BNB does, and the lawsuits, pardon and risks.' },
       versions: [{ path: 'bnb/', label: { vi: 'Câu chuyện BNB', en: 'The BNB story' } }] },
-    { id: 'sol', name: 'Solana', sym: 'SOL', logo: img('sol.png'), color: '#9945ff',
+    { id: 'sol', cover: here('covers/sol.jpg'), name: 'Solana', sym: 'SOL', logo: img('sol.png'), color: '#9945ff',
       tag: { vi: 'Con tàu ánh sáng', en: 'The Ship of Light' },
       intro: { vi: 'Solana nhanh nhờ đâu, những lần sập mạng, cú FTX, đợt meme coin và cái giá phải trả.', en: 'Why Solana is fast, its outages, the FTX crash, the meme-coin wave and the trade-offs.' },
       versions: [{ path: 'sol/', label: { vi: 'Câu chuyện Solana', en: 'The Solana story' } }],
       also: ['sol-v2/', 'sol-v3/'] },
-    { id: 'xrp', name: 'XRP', sym: 'XRP', logo: null, color: '#23292f',
+    { id: 'xrp', cover: here('covers/xrp.jpg'), name: 'XRP', sym: 'XRP', logo: null, color: '#23292f',
       tag: { vi: 'Giải phẫu XRP', en: 'Anatomy of XRP' },
       intro: { vi: 'XRP và XRP Ledger: chuyển tiền xuyên biên giới, ký quỹ của Ripple và vụ kiện SEC.', en: 'XRP and the XRP Ledger: cross-border payments, Ripple’s escrow and the SEC case.' },
       versions: [{ path: 'xrp/', label: { vi: 'Giải phẫu XRP', en: 'Anatomy of XRP' } }] },
-    { id: 'usdt', name: 'Tether', sym: 'USDT', logo: img('usdt.png'), color: '#26a17b',
+    { id: 'usdt', cover: here('covers/usdt.jpg'), name: 'Tether', sym: 'USDT', logo: img('usdt.png'), color: '#26a17b',
       tag: { vi: 'Két sắt số', en: 'The Digital Vault' },
       intro: { vi: 'Đô la số không cần ngân hàng: USDT được in và đốt ra sao, két dự trữ, những năm bị nghi ngờ, USDT ở Việt Nam.', en: 'A dollar without a bank: how USDT is minted and burned, the vault, the years of doubt, USDT in Vietnam.' },
       versions: [{ path: 'usdt/', label: { vi: 'Két sắt số', en: 'The Digital Vault' } }] },
-    { id: 'usdc', name: 'USD Coin', sym: 'USDC', logo: img('usdc.png'), color: '#2775ca',
+    { id: 'usdc', cover: here('covers/usdc.jpg'), name: 'USD Coin', sym: 'USDC', logo: img('usdc.png'), color: '#2775ca',
       tag: { vi: 'Hành trình của đồng đô la số', en: 'The Journey of a Digital Dollar' },
       intro: { vi: 'Circle in và đốt USDC thế nào, tiền dự trữ nằm đâu, ai hưởng lãi, cú sốc ngân hàng 2023.', en: 'How Circle mints and burns USDC, where the reserves sit, who keeps the interest, the 2023 bank scare.' },
       versions: [{ path: 'usdc-v2/', label: { vi: 'Câu chuyện USDC', en: 'The USDC story' } }],
       also: ['usdc/'] },
-    { id: 'link', name: 'Chainlink', sym: 'LINK', logo: img('link.png'), color: '#375bd2',
+    { id: 'link', cover: here('covers/link.jpg'), name: 'Chainlink', sym: 'LINK', logo: img('link.png'), color: '#375bd2',
       tag: { vi: 'Mắt xích còn thiếu', en: 'The Missing Link' },
       intro: { vi: 'Chainlink đưa dữ liệu thật như giá vào blockchain ra sao, và token LINK dùng để làm gì.', en: 'How Chainlink brings real-world data like prices onto blockchains, and what the LINK token does.' },
       versions: [{ path: 'link-v3/', label: { vi: 'Câu chuyện Chainlink', en: 'The Chainlink story' } }],
       also: ['link/', 'link-v2/'] },
-    { id: 'tron', name: 'TRON', sym: 'TRX', logo: img('trx.svg'), color: '#ef0027',
+    { id: 'tron', cover: here('covers/tron.jpg'), name: 'TRON', sym: 'TRX', logo: img('trx.svg'), color: '#ef0027',
       tag: { vi: 'Con đường của đô la số', en: 'The Dollar Road' },
       intro: { vi: 'Vì sao phần lớn USDT chạy trên TRON: gửi tiền, băng thông và năng lượng, khoá TRX, 27 người tạo khối, Justin Sun và rủi ro.', en: 'Why so much USDT runs on TRON: sending money, bandwidth and energy, staking TRX, the 27 block producers, Justin Sun and the risks.' },
       versions: [{ path: 'tron/', label: { vi: 'Câu chuyện TRON', en: 'The TRON story' } }] },
-    { id: 'hype', name: 'Hyperliquid', sym: 'HYPE', logo: img('hype.svg'), color: '#0b3d35',
+    { id: 'hype', cover: here('covers/hype.jpg'), name: 'Hyperliquid', sym: 'HYPE', logo: img('hype.svg'), color: '#0b3d35',
       tag: { vi: 'Sợi dây & vách đá', en: 'The Rope & the Cliff' },
       intro: { vi: 'Mạng riêng sinh ra để làm sàn: cược bằng tiền vay, so với Binance, đội 11 người, quỹ HLP, đêm 10/10, đồng HYPE và rủi ro.', en: 'A network built to be an exchange: borrowed-money bets, versus Binance, the 11-person team, the HLP fund, 10 Oct, the HYPE coin and the risks.' },
       versions: [{ path: 'hyperliquid/', label: { vi: 'Câu chuyện Hyperliquid', en: 'The Hyperliquid story' } }] },
-    { id: 'sui', name: 'Sui', sym: 'SUI', logo: img('sui.svg'), color: '#4da2ff',
+    { id: 'sui', cover: here('covers/sui.jpg'), name: 'Sui', sym: 'SUI', logo: img('sui.svg'), color: '#4da2ff',
       tag: { vi: 'Giọt nước', en: 'The Water Network' },
       intro: { vi: 'Mạng tiền của những người rời dự án Libra: mỗi khoản tiền chảy dòng riêng, đăng nhập bằng email, vụ đóng băng Cetus, hai lần ngừng mạng, đồng SUI và rủi ro.', en: 'The money network from ex-Libra engineers: every amount flows in its own stream, email sign-in, the Cetus freeze, two outages, the SUI coin and the risks.' },
       versions: [{ path: 'sui/', label: { vi: 'Câu chuyện Sui', en: 'The Sui story' } }] },
-    { id: 'near', name: 'NEAR Protocol', sym: 'NEAR', logo: img('near.png'), color: '#00ec97',
+    { id: 'near', cover: here('covers/near.jpg'), name: 'NEAR Protocol', sym: 'NEAR', logo: img('near.png'), color: '#00ec97',
       tag: { vi: 'Phong bì lương', en: 'The Pay Envelope' },
       intro: { vi: 'Đồng coin sinh ra vì không trả được lương: gửi tiền bằng tên, chốt trong 1 giây, quầy chuyển tiền giữa 35 mạng, trợ lý AI tự trả tiền, vụ mất 3,8 triệu USD và rủi ro.', en: 'The coin born from a payroll problem: send by name, final in a second, a counter across 35 networks, AI assistants that pay, the $3.8M hack and the risks.' },
       versions: [{ path: 'near/', label: { vi: 'Câu chuyện NEAR', en: 'The NEAR story' } }] },
@@ -69,18 +71,36 @@
 
   var T = {
     btn: { vi: 'Coin khác', en: 'Other coins' },
-    title: { vi: 'Thư viện crypto', en: 'Crypto library' },
-    sub: { vi: 'Chọn một coin để xem bài giải thích.', en: 'Pick a coin to open its explainer.' },
-    here: { vi: 'Đang xem', en: 'Viewing' },
-    all: { vi: 'Mở trang tổng hợp →', en: 'Open the overview page →' },
+    kicker: { vi: 'Thư viện crypto', en: 'Crypto library' },
+    title: { vi: 'Chọn một câu chuyện', en: 'Pick a story' },
+    sub: { vi: 'Mỗi coin là một bài giải thích dạng cuộn, viết cho người mới.', en: 'Each coin is a scroll-through explainer written for beginners.' },
+    issues: { vi: 'số', en: 'issues' },
+    issue: { vi: 'Số', en: 'No.' },
+    here: { vi: 'Đang xem', en: 'Reading' },
+    read: { vi: 'Đọc', en: 'Read' },
+    readNow: { vi: 'Đọc ngay →', en: 'Read now →' },
+    newest: { vi: 'Số mới nhất', en: 'Latest issue' },
+    allIssues: { vi: 'Tất cả các số', en: 'All issues' },
+    all: { vi: 'Xem cả thư viện →', en: 'See the whole library →' },
     close: { vi: 'Đóng', en: 'Close' },
-    versions: { vi: 'bản', en: 'versions' },
+    note: { vi: 'Nội dung giáo dục, không phải lời khuyên đầu tư.', en: 'Educational content, not investment advice.' },
+    hubSub: { vi: 'Các bài giải thích crypto dạng cuộn cho người mới: mỗi coin một câu chuyện, một hình ảnh riêng.', en: 'Scroll-through crypto explainers for beginners: one story and one look for each coin.' },
+  }
+
+  var FONTS = ["@font-face{font-family:'CatSerif';font-style:normal;font-weight:800;font-display:swap;src:url(FONTS/fraunces-vietnamese-800-normal.woff2) format('woff2');unicode-range:U+0102-0103,U+0110-0111,U+0128-0129,U+0168-0169,U+01A0-01A1,U+01AF-01B0,U+0300-0301,U+0303-0304,U+0308-0309,U+0323,U+0329,U+1EA0-1EF9,U+20AB}", "@font-face{font-family:'CatSerif';font-style:normal;font-weight:800;font-display:swap;src:url(FONTS/fraunces-latin-ext-800-normal.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}", "@font-face{font-family:'CatSerif';font-style:normal;font-weight:800;font-display:swap;src:url(FONTS/fraunces-latin-800-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}", "@font-face{font-family:'CatSans';font-style:normal;font-weight:500;font-display:swap;src:url(FONTS/be-vietnam-pro-vietnamese-500-normal.woff2) format('woff2');unicode-range:U+0102-0103,U+0110-0111,U+0128-0129,U+0168-0169,U+01A0-01A1,U+01AF-01B0,U+0300-0301,U+0303-0304,U+0308-0309,U+0323,U+0329,U+1EA0-1EF9,U+20AB}", "@font-face{font-family:'CatSans';font-style:normal;font-weight:500;font-display:swap;src:url(FONTS/be-vietnam-pro-latin-ext-500-normal.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}", "@font-face{font-family:'CatSans';font-style:normal;font-weight:500;font-display:swap;src:url(FONTS/be-vietnam-pro-latin-500-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}", "@font-face{font-family:'CatSans';font-style:normal;font-weight:700;font-display:swap;src:url(FONTS/be-vietnam-pro-vietnamese-700-normal.woff2) format('woff2');unicode-range:U+0102-0103,U+0110-0111,U+0128-0129,U+0168-0169,U+01A0-01A1,U+01AF-01B0,U+0300-0301,U+0303-0304,U+0308-0309,U+0323,U+0329,U+1EA0-1EF9,U+20AB}", "@font-face{font-family:'CatSans';font-style:normal;font-weight:700;font-display:swap;src:url(FONTS/be-vietnam-pro-latin-ext-700-normal.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}", "@font-face{font-family:'CatSans';font-style:normal;font-weight:700;font-display:swap;src:url(FONTS/be-vietnam-pro-latin-700-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}", "@font-face{font-family:'CatSans';font-style:normal;font-weight:800;font-display:swap;src:url(FONTS/be-vietnam-pro-vietnamese-800-normal.woff2) format('woff2');unicode-range:U+0102-0103,U+0110-0111,U+0128-0129,U+0168-0169,U+01A0-01A1,U+01AF-01B0,U+0300-0301,U+0303-0304,U+0308-0309,U+0323,U+0329,U+1EA0-1EF9,U+20AB}", "@font-face{font-family:'CatSans';font-style:normal;font-weight:800;font-display:swap;src:url(FONTS/be-vietnam-pro-latin-ext-800-normal.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}", "@font-face{font-family:'CatSans';font-style:normal;font-weight:800;font-display:swap;src:url(FONTS/be-vietnam-pro-latin-800-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}"]
+  function loadFonts() {
+    if (document.getElementById('catalog-fonts')) return
+    var st = document.createElement('style')
+    st.id = 'catalog-fonts'
+    st.textContent = FONTS.join('').replace(/FONTS\//g, here('fonts/'))
+    document.head.appendChild(st)
   }
 
   var LKEY = 'catalog-lang'
-  var lang = 'vi'
-  try { lang = localStorage.getItem(LKEY) === 'en' ? 'en' : 'vi' } catch (e) {}
+  var lang = (document.documentElement.lang || '').slice(0, 2) === 'en' ? 'en' : 'vi'
+  try { var saved = localStorage.getItem(LKEY); if (saved === 'en' || saved === 'vi') lang = saved } catch (e) {}
   var tr = function (o) { return o[lang] }
+  var pad = function (n) { return (n < 10 ? '0' : '') + n }
 
   // Which site/version is this page?
   var rel = location.pathname.slice(new URL(ROOT).pathname.length)
@@ -89,57 +109,85 @@
   COINS.forEach(function (c) { c.versions.concat((c.also || []).map(function (p) { return { path: p } })).forEach(function (v) { if (v.path === curPath) curCoin = c.id }) })
 
   var esc = function (s) { return String(s).replace(/[&<>"]/g, function (ch) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch] }) }
+  var mainHref = function (c) { return new URL(c.versions[c.versions.length - 1].path, ROOT).href }
 
   function logoHTML(c, size) {
-    if (c.logo) return '<img class="logo" src="' + c.logo + '" alt="" width="' + size + '" height="' + size + '">'
-    return '<span class="logo txt" style="width:' + size + 'px;height:' + size + 'px;background:' + c.color + '">' + esc(c.sym) + '</span>'
+    if (c.logo) return '<img class="lg" src="' + c.logo + '" alt="" width="' + size + '" height="' + size + '">'
+    return '<span class="lg txt" style="width:' + size + 'px;height:' + size + 'px;background:' + c.color + '">' + esc(c.sym) + '</span>'
   }
 
-  function cardHTML(c) {
-    var chips = c.versions.map(function (v) {
-      var on = v.path === curPath
-      return '<a class="chip' + (on ? ' on' : '') + '" href="' + new URL(v.path, ROOT).href + '"' + (on ? ' aria-current="page"' : '') + '>' +
-        esc(tr(v.label)) + (on ? ' <b>· ' + esc(tr(T.here)) + '</b>' : '') + '</a>'
-    }).join('')
-    var main = new URL(c.versions[c.versions.length - 1].path, ROOT).href
-    return '<article class="card' + (c.id === curCoin ? ' cur' : '') + '" style="--c:' + c.color + '">' +
-      '<a class="head" href="' + main + '">' + logoHTML(c, 44) +
-      '<span class="nm"><b>' + esc(c.name) + ' <i>' + esc(c.sym) + '</i></b><span class="tag">' + esc(tr(c.tag)) + '</span></span></a>' +
-      '<p class="intro">' + esc(tr(c.intro)) + '</p>' +
-      '<div class="chips">' + chips + '</div></article>'
+  /** one magazine cover: screenshot, issue number, logo + name, metaphor title, intro */
+  function coverHTML(c, i, big) {
+    var on = c.id === curCoin
+    var chips = c.versions.length > 1 ? '<span class="vers">' + c.versions.map(function (v) { return '<a href="' + new URL(v.path, ROOT).href + '">' + esc(tr(v.label)) + '</a>' }).join('') + '</span>' : ''
+    return '<a class="cv' + (on ? ' on' : '') + (big ? ' big' : '') + '" href="' + mainHref(c) + '" style="--c:' + c.color + '"' + (on ? ' aria-current="page"' : '') + '>' +
+      '<span class="shot"><img src="' + c.cover + '" alt="" loading="lazy" width="960" height="600">' +
+        '<span class="no">' + esc(tr(T.issue)) + ' ' + pad(i + 1) + '</span>' +
+        (on ? '<span class="here">' + esc(tr(T.here)) + '</span>' : '') +
+      '</span>' +
+      '<span class="meta"><span class="who">' + logoHTML(c, big ? 30 : 22) + '<span>' + esc(c.name) + ' <i>' + esc(c.sym) + '</i></span></span>' +
+        '<span class="mt">' + esc(tr(c.tag)) + '</span>' +
+        '<span class="in">' + esc(tr(c.intro)) + '</span>' +
+        (big ? '<span class="go">' + esc(tr(T.readNow)) + '</span>' : '') +
+      '</span></a>' + chips
   }
+
+  var CARD_CSS = [
+    '.cv{display:flex;flex-direction:column;gap:10px;text-decoration:none;color:#16181d;border-radius:4px;outline-offset:4px}',
+    '.shot{position:relative;display:block;aspect-ratio:16/10;overflow:hidden;background:#e9e3d6;border:1px solid rgba(22,24,29,.14);box-shadow:0 1px 0 rgba(22,24,29,.06),0 14px 28px -16px rgba(40,30,10,.45);transition:transform .2s ease,box-shadow .2s ease}',
+    '.shot img{display:block;width:100%;height:100%;object-fit:cover}',
+    '.shot:after{content:"";position:absolute;left:0;right:0;bottom:0;height:5px;background:var(--c)}',
+    '.cv:hover .shot,.cv:focus-visible .shot{transform:translateY(-4px) rotate(-.4deg);box-shadow:0 1px 0 rgba(22,24,29,.06),0 22px 34px -16px rgba(40,30,10,.55)}',
+    '.no{position:absolute;right:8px;top:8px;background:#16181d;color:#fff;font:800 11px/1 CatSans,system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;padding:5px 7px}',
+    '.here{position:absolute;left:0;top:12px;background:var(--c);color:#fff;font:800 11px/1 CatSans,system-ui,sans-serif;letter-spacing:.1em;text-transform:uppercase;padding:6px 10px 6px 8px;text-shadow:0 1px 1px rgba(0,0,0,.35)}',
+    '.cv.on .shot{outline:3px solid var(--c);outline-offset:3px}',
+    '.meta{display:flex;flex-direction:column;gap:4px}',
+    '.who{display:flex;align-items:center;gap:8px;font:700 13px/1.2 CatSans,system-ui,sans-serif;color:#4a4d55}',
+    '.who i{font-style:normal;color:#8a8d95}',
+    '.lg{border-radius:50%;object-fit:contain;flex:none;background:#fff}',
+    '.lg.txt{display:grid;place-items:center;color:#fff;font:800 9px/1 CatSans,system-ui,sans-serif}',
+    '.mt{font:800 21px/1.1 CatSerif,Georgia,"Times New Roman",serif;letter-spacing:-.01em;color:#16181d}',
+    '.in{font:500 13.5px/1.45 CatSans,system-ui,sans-serif;color:#3d4048;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}',
+    '.vers{display:flex;flex-wrap:wrap;gap:6px;margin-top:-2px}.vers a{font:700 12px/1 CatSans,system-ui,sans-serif;color:#16181d;border:1px solid rgba(22,24,29,.25);padding:6px 8px;text-decoration:none}',
+    '.cv.big{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:clamp(18px,3vw,40px);align-items:center}',
+    '.cv.big .mt{font-size:clamp(30px,4vw,54px);line-height:1.02}',
+    '.cv.big .in{font-size:clamp(15px,1.3vw,18px);-webkit-line-clamp:5}',
+    '.cv.big .who{font-size:15px}',
+    '.go{margin-top:10px;align-self:flex-start;background:#16181d;color:#fff;font:800 14px/1 CatSans,system-ui,sans-serif;padding:12px 16px}',
+    '.cv.big:hover .go{background:var(--c)}',
+    '@media (max-width:720px){.cv.big{grid-template-columns:1fr}}',
+  ].join('')
 
   var CSS = [
     ':host{all:initial}',
-    '*{box-sizing:border-box;font-family:"Be Vietnam Pro",system-ui,-apple-system,"Segoe UI",sans-serif}',
-    '.fab{position:fixed;left:16px;bottom:16px;z-index:2147483000;display:flex;align-items:center;gap:8px;padding:8px 14px 8px 8px;border-radius:999px;border:1px solid #e3e6ec;background:#fff;color:#1d2433;font-size:14px;font-weight:700;cursor:pointer;box-shadow:0 6px 22px rgba(20,30,60,.18)}',
-    '.fab:hover{border-color:#9aa6bd}.fab:focus-visible,.chip:focus-visible,.x:focus-visible,.lang button:focus-visible,.head:focus-visible,.all:focus-visible{outline:2px solid #2a6df4;outline-offset:2px}',
-    '.stack{display:flex}.stack img,.stack .txt{width:24px;height:24px;border-radius:50%;margin-left:-7px;border:2px solid #fff;background:#fff;object-fit:contain}.stack>*:first-child{margin-left:0}',
-    '.shade{position:fixed;inset:0;z-index:2147483001;background:rgba(15,20,35,.35);opacity:0;pointer-events:none;transition:opacity .2s}',
-    '.panel{position:fixed;top:0;left:0;bottom:0;z-index:2147483002;width:min(420px,94vw);background:#f7f8fb;color:#1d2433;transform:translateX(-102%);transition:transform .25s ease;display:flex;flex-direction:column;box-shadow:8px 0 30px rgba(20,30,60,.2)}',
+    '*{box-sizing:border-box}',
+    '.fab{position:fixed;left:16px;bottom:16px;z-index:2147483000;display:flex;align-items:center;gap:10px;padding:7px 14px 7px 8px;border:0;border-radius:10px;background:#16181d;color:#fff;font:800 14px/1 CatSans,system-ui,sans-serif;cursor:pointer;box-shadow:0 8px 24px rgba(10,12,20,.28)}',
+    '.fab:hover{background:#2a2d35}',
+    '.mini{position:relative;width:62px;height:30px;flex:none}',
+    '.mini img{position:absolute;top:2px;width:40px;height:25px;object-fit:cover;border:1.5px solid #fff;box-shadow:0 2px 5px rgba(0,0,0,.35)}',
+    '.mini img:nth-child(1){left:0;transform:rotate(-8deg)}.mini img:nth-child(2){left:11px;transform:rotate(-1deg)}.mini img:nth-child(3){left:22px;transform:rotate(7deg)}',
+    '.fab:focus-visible,.x:focus-visible,.lang button:focus-visible,.cv:focus-visible,.all:focus-visible{outline:2px solid #3b82f6;outline-offset:2px}',
+    '.shade{position:fixed;inset:0;z-index:2147483001;background:rgba(12,14,20,.45);opacity:0;pointer-events:none;transition:opacity .2s}',
+    '.panel{position:fixed;top:0;left:0;bottom:0;z-index:2147483002;width:min(780px,100vw);background:#f6f1e7;color:#16181d;transform:translateX(-102%);transition:transform .28s cubic-bezier(.2,.8,.2,1);display:flex;flex-direction:column;box-shadow:10px 0 40px rgba(10,12,20,.3)}',
     '.open .shade{opacity:1;pointer-events:auto}.open .panel{transform:none}',
-    '.top{display:flex;align-items:flex-start;gap:10px;padding:18px 18px 10px;border-bottom:1px solid #e3e6ec;background:#fff}',
-    '.top h2{margin:0;font-size:20px;font-weight:800}.top p{margin:4px 0 0;font-size:13px;color:#5b6578;line-height:1.45}',
-    '.x{margin-left:auto;flex:none;width:36px;height:36px;border-radius:10px;border:1px solid #e3e6ec;background:#fff;font-size:18px;cursor:pointer;color:#1d2433}',
-    '.lang{display:flex;border:1px solid #e3e6ec;border-radius:8px;overflow:hidden;flex:none;margin-top:4px}.lang button{border:0;background:#fff;padding:4px 8px;font-size:12px;font-weight:800;cursor:pointer;color:#5b6578}.lang button.on{background:#1d2433;color:#fff}',
-    '.list{overflow-y:auto;padding:14px;display:grid;gap:12px}',
-    '.card{background:#fff;border:1px solid #e3e6ec;border-left:4px solid var(--c);border-radius:14px;padding:12px 14px}',
-    '.card.cur{box-shadow:0 0 0 2px var(--c)}',
-    '.head{display:flex;gap:12px;align-items:center;text-decoration:none;color:inherit}',
-    '.logo{width:44px;height:44px;border-radius:50%;object-fit:contain;flex:none;background:#fff}',
-    '.logo.txt{display:grid;place-items:center;color:#fff;font-size:11px;font-weight:800;letter-spacing:.02em}',
-    '.nm{display:flex;flex-direction:column}.nm b{font-size:16px}.nm i{font-style:normal;color:#8a93a6;font-weight:700;font-size:12px}.tag{font-size:13px;color:var(--c);font-weight:700;filter:brightness(.85)}',
-    '.intro{margin:8px 0 10px;font-size:13.5px;line-height:1.5;color:#3d4659}',
-    '.chips{display:flex;flex-wrap:wrap;gap:6px}',
-    '.chip{display:inline-block;padding:6px 10px;border-radius:999px;border:1px solid #d5dae3;background:#fff;color:#1d2433;text-decoration:none;font-size:13px;font-weight:600}',
-    '.chip:hover{border-color:var(--c)}.chip.on{background:var(--c);border-color:var(--c);color:#fff}.chip.on b{font-weight:800}',
-    '.foot{padding:12px 18px 18px;border-top:1px solid #e3e6ec;background:#fff}',
-    '.all{display:block;text-align:center;padding:10px;border-radius:10px;background:#1d2433;color:#fff;text-decoration:none;font-weight:700;font-size:14px}',
-    '@media (max-width:640px){.fab{left:10px;bottom:10px;padding:6px 10px 6px 6px;font-size:13px}.fab .lbl{display:none}.fab .stack img,.fab .stack .txt{width:22px;height:22px}}',
-    '@media (prefers-reduced-motion:reduce){.panel,.shade{transition:none}}',
+    '.top{display:flex;align-items:flex-start;gap:12px;padding:20px 22px 16px;border-bottom:3px double #16181d}',
+    '.k{font:800 11.5px/1 CatSans,system-ui,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:#7a5a1e}',
+    '.top h2{margin:8px 0 0;font:800 clamp(26px,4vw,36px)/1.02 CatSerif,Georgia,serif;letter-spacing:-.015em}',
+    '.top p{margin:8px 0 0;font:500 14px/1.45 CatSans,system-ui,sans-serif;color:#4a4d55;max-width:44ch}',
+    '.ctl{margin-left:auto;display:flex;gap:8px;align-items:center;flex:none}',
+    '.lang{display:flex;border:1.5px solid #16181d}.lang button{border:0;background:transparent;padding:6px 9px;font:800 12px/1 CatSans,system-ui,sans-serif;cursor:pointer;color:#16181d}.lang button.on{background:#16181d;color:#fff}',
+    '.x{width:38px;height:38px;border:1.5px solid #16181d;background:transparent;font:700 18px/1 CatSans,system-ui,sans-serif;cursor:pointer;color:#16181d}',
+    '.list{overflow-y:auto;padding:22px;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(220px,100%),1fr));gap:26px 20px;align-content:start}',
+    '.foot{padding:14px 22px 18px;border-top:1px solid rgba(22,24,29,.15)}',
+    '.all{display:block;text-align:center;padding:13px;background:#16181d;color:#fff;text-decoration:none;font:800 14px/1 CatSans,system-ui,sans-serif}',
+    '.all:hover{background:#2a2d35}',
+    CARD_CSS,
+    '@media (max-width:640px){.fab{left:10px;bottom:10px;padding:5px 7px}.fab .lbl{display:none}.list{padding:16px;grid-template-columns:1fr 1fr;gap:20px 14px}.mt{font-size:17px}.in{display:none}.top{padding:16px}}',
+    '@media (prefers-reduced-motion:reduce){.panel,.shade,.shot{transition:none}}',
   ].join('')
 
   function mountWidget() {
+    loadFonts()
     var host = document.createElement('div')
     host.id = 'crypto-catalog'
     document.body.appendChild(host)
@@ -148,27 +196,28 @@
     root.innerHTML = '<style>' + CSS + '</style>'
     root.appendChild(wrap)
     var opened = false
-    var lastFocus = null
 
     function render() {
-      var stack = COINS.filter(function (c) { return c.id !== curCoin }).slice(0, 3).map(function (c) { return logoHTML(c, 24) }).join('')
+      var others = COINS.filter(function (c) { return c.id !== curCoin })
+      var mini = others.slice(-3).map(function (c) { return '<img src="' + c.cover + '" alt="">' }).join('')
       wrap.className = opened ? 'open' : ''
       wrap.innerHTML =
-        '<button class="fab" aria-haspopup="dialog" aria-expanded="' + opened + '"><span class="stack" aria-hidden="true">' + stack + '</span><span class="lbl">' + esc(tr(T.btn)) + '</span></button>' +
+        '<button class="fab" aria-haspopup="dialog" aria-expanded="' + opened + '"><span class="mini" aria-hidden="true">' + mini + '</span><span class="lbl">' + esc(tr(T.btn)) + '</span></button>' +
         '<div class="shade"></div>' +
-        '<aside class="panel" role="dialog" aria-modal="true" aria-label="' + esc(tr(T.title)) + '"' + (opened ? '' : ' inert') + '>' +
-          '<div class="top"><div><h2>' + esc(tr(T.title)) + '</h2><p>' + esc(tr(T.sub)) + '</p></div>' +
-          '<div class="lang" role="group" aria-label="Language"><button data-l="vi" class="' + (lang === 'vi' ? 'on' : '') + '">VI</button><button data-l="en" class="' + (lang === 'en' ? 'on' : '') + '">EN</button></div>' +
-          '<button class="x" aria-label="' + esc(tr(T.close)) + '">✕</button></div>' +
-          '<div class="list">' + COINS.map(cardHTML).join('') + '</div>' +
+        '<aside class="panel" role="dialog" aria-modal="true" aria-label="' + esc(tr(T.kicker)) + '"' + (opened ? '' : ' inert') + '>' +
+          '<div class="top"><div><div class="k">' + esc(tr(T.kicker)) + ' · ' + COINS.length + ' ' + esc(tr(T.issues)) + '</div><h2>' + esc(tr(T.title)) + '</h2><p>' + esc(tr(T.sub)) + '</p></div>' +
+          '<div class="ctl"><div class="lang" role="group" aria-label="Language"><button data-l="vi" class="' + (lang === 'vi' ? 'on' : '') + '">VI</button><button data-l="en" class="' + (lang === 'en' ? 'on' : '') + '">EN</button></div>' +
+          '<button class="x" aria-label="' + esc(tr(T.close)) + '">✕</button></div></div>' +
+          '<div class="list">' + COINS.map(function (c, i) { return '<div>' + coverHTML(c, i, false) + '</div>' }).join('') + '</div>' +
           '<div class="foot"><a class="all" href="' + HERE.href + '">' + esc(tr(T.all)) + '</a></div>' +
         '</aside>'
-      wrap.querySelector('.fab').onclick = function () { lastFocus = document.activeElement; set(true) }
+      wrap.querySelector('.fab').onclick = function () { set(true) }
       wrap.querySelector('.shade').onclick = function () { set(false) }
       wrap.querySelector('.x').onclick = function () { set(false) }
       wrap.querySelectorAll('.lang button').forEach(function (b) {
         b.onclick = function () { lang = b.getAttribute('data-l'); try { localStorage.setItem(LKEY, lang) } catch (e) {} render(); var f = wrap.querySelector('.lang button.on'); if (f) f.focus() }
       })
+      if (opened) { var cur = wrap.querySelector('.cv.on'); if (cur) cur.scrollIntoView({ block: 'center' }) }
     }
     function set(v) {
       opened = v
@@ -183,13 +232,20 @@
   }
 
   function mountHub(el) {
+    loadFonts()
     var style = document.createElement('style')
-    style.textContent = CSS.replace(':host{all:initial}', '').replace(/\.fab[^}]*}/g, '')
+    style.textContent = CARD_CSS
     document.head.appendChild(style)
     function render() {
-      el.innerHTML = '<div class="list hub">' + COINS.map(cardHTML).join('') + '</div>'
+      document.documentElement.lang = lang
+      var newest = COINS[COINS.length - 1]
+      el.innerHTML =
+        '<section class="feat"><div class="lbl">' + esc(tr(T.newest)) + '</div>' + coverHTML(newest, COINS.length - 1, true) + '</section>' +
+        '<h2 class="sec">' + esc(tr(T.allIssues)) + ' <span>' + COINS.length + '</span></h2>' +
+        '<div class="grid">' + COINS.map(function (c, i) { return '<div>' + coverHTML(c, i, false) + '</div>' }).join('') + '</div>'
       document.querySelectorAll('[data-hub-lang]').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-hub-lang') === lang) })
-      document.querySelectorAll('[data-t]').forEach(function (n) { var k = n.getAttribute('data-t'); if (n.dataset[lang]) n.textContent = n.dataset[lang]; else if (T[k]) n.textContent = tr(T[k]) })
+      document.querySelectorAll('[data-t]').forEach(function (n) { var k = n.getAttribute('data-t'); if (T[k]) n.textContent = tr(T[k]) })
+      document.title = tr(T.kicker) + ' — ' + (lang === 'vi' ? 'các bài giải thích' : 'explainers')
     }
     document.querySelectorAll('[data-hub-lang]').forEach(function (b) {
       b.addEventListener('click', function () { lang = b.getAttribute('data-hub-lang'); try { localStorage.setItem(LKEY, lang) } catch (e) {} render() })

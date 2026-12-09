@@ -6,7 +6,9 @@ A scroll-driven, bilingual (EN/VI) explainer of NEAR Protocol and the NEAR coin 
 
 Design (direction 2 of 3, chosen by the reviewer): an editorial, magazine look on ivory paper with Fraunces display type. In 2018 an AI start-up couldn't get wages to students abroad — the pay envelope was refused by bank after bank — so the founders built their own post office for money. Money is a letter in an envelope; wallet names are addresses (vy.near); the shared ledger is the post office's logbook; each new page is a postmark; NEAR Intents is the counter that forwards letters to 35 other networks; AI assistants are couriers who pay the postage. Big figures land like rubber stamps over a postmark wave; each new screen is a sheet of paper laid on top; a dashed postal route with one postmark per chapter shows reading progress.
 
-A cover plus 9 chapters × 3 screens (what it is, the envelope's journey, Vy sends money to Phong, fees and mistakes, the cross-network counter, the AI courier, who decides, risks, the NEAR coin in short).
+A cover plus 9 chapters × 3 screens (what it is, how NEAR began, Vy sends money to Phong, fees and mistakes, swapping between networks, NEAR and AI, who decides, risks, the NEAR coin in short).
+
+Writing rule (Dec 2026 revision): the envelope/post-office image lives in the pictures only; the words say things directly in everyday language, with no crypto jargon. Pictures follow what Vy and Phong actually do, step by step, instead of charts.
 
 ## Build
 
