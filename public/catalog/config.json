@@ -15,7 +15,8 @@
     "tron",
     "hype",
     "sui",
-    "near"
+    "near",
+    "ton"
   ],
   "coins": {
     "btc": {
@@ -98,6 +99,13 @@
     "near": {
       "state": "show",
       "version": "near/",
+      "badge": "new",
+      "tag": null,
+      "intro": null
+    },
+    "ton": {
+      "state": "show",
+      "version": "ton/",
       "badge": "new",
       "tag": null,
       "intro": null

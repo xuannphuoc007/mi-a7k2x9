@@ -72,6 +72,10 @@
       tag: { vi: 'Phong bì lương', en: 'The Pay Envelope' },
       intro: { vi: 'Đồng coin sinh ra vì không trả được lương: gửi tiền bằng tên, chốt trong 1 giây, quầy chuyển tiền giữa 35 mạng, trợ lý AI tự trả tiền, vụ mất 3,8 triệu USD và rủi ro.', en: 'The coin born from a payroll problem: send by name, final in a second, a counter across 35 networks, AI assistants that pay, the $3.8M hack and the risks.' },
       versions: [{ path: 'near/', label: { vi: 'Câu chuyện NEAR', en: 'The NEAR story' } }] },
+    { id: 'ton', cover: here('covers/ton.jpg'), name: 'TON & Gram', sym: 'GRAM', logo: img('ton.png'), color: '#0088cc',
+      tag: { vi: 'Tiền đi bằng tin nhắn', en: 'Money by Message' },
+      intro: { vi: 'Mạng tiền nằm ngay trong Telegram: ứng dụng nhỏ, game bấm nhận thưởng, hai kiểu ví, dòng ghi chú khi nạp sàn, đổi tên Toncoin thành Gram, Durov và rủi ro.', en: 'The money network inside Telegram: mini apps, tap games, two kinds of wallet, the exchange memo, Toncoin renamed Gram, Durov and the risks.' },
+      versions: [{ path: 'ton/', label: { vi: 'Câu chuyện TON', en: 'The TON story' } }] },
   ]
 
   var DEFAULT_ORDER = COINS.map(function (c) { return c.id })
