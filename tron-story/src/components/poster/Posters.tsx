@@ -136,13 +136,15 @@ function Shell({ idx, bg, fg, children, id, ch }: { idx: number; bg: string; fg:
   const sink = useTransform(c, (v) => (reduced ? 1 : 1 - 0.1 * v));
   const radius = useTransform(c, (v) => `${(reduced ? 0 : 36 * v).toFixed(1)}px`);
   const shade = useTransform(c, (v) => (reduced ? 0 : 0.6 * v));
+  // once a poster is fully covered, stop drawing it: twenty-odd stacked full-screen layers overload phone GPUs
+  const vis = useTransform(c, (v) => (v >= 0.995 ? "hidden" : "visible"));
   return (
-    <section id={id} data-ch={ch} data-idx={idx} className="sticky top-0 h-[100svh] min-h-[620px] overflow-hidden bg-[#0b0a0d]">
+    <motion.section id={id} data-ch={ch} data-idx={idx} className="sticky top-0 h-[100svh] min-h-[620px] overflow-hidden bg-[#0b0a0d]" style={{ visibility: vis }}>
       <motion.div className="poster absolute inset-0 flex flex-col overflow-hidden" style={{ background: bg, color: fg, scale: sink, borderRadius: radius }}>
         {children}
         <motion.div aria-hidden className="pointer-events-none absolute inset-0 z-20 bg-black" style={{ opacity: shade }} />
       </motion.div>
-    </section>
+    </motion.section>
   );
 }
 
@@ -154,7 +156,7 @@ function PosterView({ p, pts, ci, pi, idx, label, accent, lang, total }: { p: Po
   const decoY = useTransform(h, (v) => (reduced ? 0 : -70 * v));
   const decoR = useTransform(h, (v) => (reduced ? 0 : 14 * v));
   const decoS = useTransform(h, (v) => (reduced ? 1 : 1 + 0.08 * v));
-  const drift = useTransform(h, (v) => (reduced ? 0 : -36 * v));
+  const drift = useTransform(h, (v) => (reduced ? 0 : 28 * v));
   const numY = useTransform(h, (v) => (reduced ? 0 : 60 * v));
 
   return (
