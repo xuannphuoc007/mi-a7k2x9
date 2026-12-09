@@ -1,0 +1,46 @@
+@import "tailwindcss";
+
+@theme {
+  --color-ivory: #fbf8f1;
+  --color-kraft: #f3ead8;
+  --color-kraft-deep: #e6d6b6;
+  --color-ink: #1a1a1a;
+  --color-ink-soft: #4d4a42;
+  --color-near: #00ec97;
+  --color-near-deep: #00744c;
+  --color-stamp: #b8402a;
+  --color-amber: #9a6500;
+  --font-sans: "Be Vietnam Pro", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: "Fraunces", Georgia, "Times New Roman", serif;
+}
+
+html { background: var(--color-ivory); color: var(--color-ink); -webkit-font-smoothing: antialiased; }
+body { font-family: var(--font-sans); background: var(--color-ivory); overflow-x: hidden; }
+::selection { background: var(--color-near); color: var(--color-ink); }
+.tnum { font-variant-numeric: tabular-nums lining-nums; }
+.serif { font-family: var(--font-serif); }
+
+/* a sheet of paper: faint fibres + a soft edge shadow */
+.sheet {
+  background-image:
+    radial-gradient(rgba(26,26,26,.035) 1px, transparent 1.2px),
+    radial-gradient(rgba(26,26,26,.025) 1px, transparent 1.2px);
+  background-size: 7px 7px, 11px 11px;
+  background-position: 0 0, 3px 5px;
+}
+
+/* postcard: perforated stamp-like edge */
+.postcard {
+  background: #fff;
+  box-shadow: 0 1px 0 rgba(26,26,26,.08), 0 18px 40px -18px rgba(60,40,10,.35);
+}
+
+/* double rule like a newspaper masthead */
+.rule2 { border-bottom: 3px double var(--color-ink); }
+
+.cue { animation: cue 1.6s ease-in-out infinite; }
+@keyframes cue { 0%,100% { transform: translateY(0); } 50% { transform: translateY(6px); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .cue { animation: none; }
+}

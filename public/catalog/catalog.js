@@ -61,6 +61,10 @@
       tag: { vi: 'Giọt nước', en: 'The Water Network' },
       intro: { vi: 'Mạng tiền của những người rời dự án Libra: mỗi khoản tiền chảy dòng riêng, đăng nhập bằng email, vụ đóng băng Cetus, hai lần ngừng mạng, đồng SUI và rủi ro.', en: 'The money network from ex-Libra engineers: every amount flows in its own stream, email sign-in, the Cetus freeze, two outages, the SUI coin and the risks.' },
       versions: [{ path: 'sui/', label: { vi: 'Câu chuyện Sui', en: 'The Sui story' } }] },
+    { id: 'near', name: 'NEAR Protocol', sym: 'NEAR', logo: img('near.png'), color: '#00ec97',
+      tag: { vi: 'Phong bì lương', en: 'The Pay Envelope' },
+      intro: { vi: 'Đồng coin sinh ra vì không trả được lương: gửi tiền bằng tên, chốt trong 1 giây, quầy chuyển tiền giữa 35 mạng, trợ lý AI tự trả tiền, vụ mất 3,8 triệu USD và rủi ro.', en: 'The coin born from a payroll problem: send by name, final in a second, a counter across 35 networks, AI assistants that pay, the $3.8M hack and the risks.' },
+      versions: [{ path: 'near/', label: { vi: 'Câu chuyện NEAR', en: 'The NEAR story' } }] },
   ]
 
   var T = {
