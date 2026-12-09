@@ -1,0 +1,52 @@
+name: Đồng bộ lượt xem
+
+# Lấy số liệu lượt xem từ GoatCounter cho trang quản trị (/admin/) và ghi vào visits.json trên nhánh "stats".
+# Cần: secret GOATCOUNTER_TOKEN (API key, quyền Read statistics) và variable GOATCOUNTER_CODE (mã site).
+# Nhánh "stats" chỉ chứa visits.json, không ảnh hưởng tới main hay GitHub Pages.
+on:
+  schedule:
+    - cron: "17 */3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: stats-sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GOATCOUNTER_CODE: ${{ vars.GOATCOUNTER_CODE }}
+      GOATCOUNTER_TOKEN: ${{ secrets.GOATCOUNTER_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Kiểm tra cấu hình
+        id: cfg
+        run: |
+          if [ -z "$GOATCOUNTER_CODE" ] || [ -z "$GOATCOUNTER_TOKEN" ]; then
+            echo "Chưa có GOATCOUNTER_CODE hoặc GOATCOUNTER_TOKEN, bỏ qua."
+            echo "skip=1" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Lấy số liệu
+        if: steps.cfg.outputs.skip != '1'
+        run: python3 scripts/stats_sync.py /tmp/visits.json
+      - name: Ghi vào nhánh stats
+        if: steps.cfg.outputs.skip != '1'
+        run: |
+          git config user.name "stats-sync"
+          git config user.email "stats-sync@users.noreply.github.com"
+          # always a single fresh commit, so the branch never grows
+          git checkout --orphan stats-tmp
+          git rm -rf --quiet --cached . || true
+          find . -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
+          cp /tmp/visits.json visits.json
+          printf '# stats\nSố liệu lượt xem cho trang quản trị, ghi tự động bởi workflow "Đồng bộ lượt xem".\n' > README.md
+          git add visits.json README.md
+          git commit --quiet -m "stats: $(date -u +%Y-%m-%dT%H:%MZ)" || { echo "Không có gì mới."; exit 0; }
+          git push --force origin stats-tmp:stats

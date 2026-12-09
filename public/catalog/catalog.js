@@ -4,6 +4,12 @@
  * Add <script src="/mi-a7k2x9/catalog/catalog.js" defer></script> to a page and a "Coin khác" button appears;
  * on the catalogue page itself (an element with id="catalog-hub") it renders the full newsstand.
  * Cover images live in covers/ (960×600 JPEG). Fonts are self-hosted in fonts/ under private family names.
+ *
+ * Admin settings come from config.json (edited from /admin/): per-coin state (show | hidden = left out of the menu
+ * but the page still opens | closed = the page shows a "temporarily hidden" screen), which version to show, order,
+ * a "New" badge, text overrides, the featured issue on the hub, a site-wide notice, and the GoatCounter code that
+ * turns on visit counting (page views + "read to the end" + "opened from this menu" events).
+ * On the admin page (an element with id="catalog-admin") nothing is mounted; the data is exposed as window.CATALOG.
  */
 (function () {
   if (window.__cryptoCatalog) return
@@ -69,6 +75,38 @@
       versions: [{ path: 'near/', label: { vi: 'Câu chuyện NEAR', en: 'The NEAR story' } }] },
   ]
 
+  var DEFAULT_ORDER = COINS.map(function (c) { return c.id })
+  var CFG = null
+  var LIST = COINS // coins shown in the menu, after the admin settings are applied
+
+  /** apply config.json: state, chosen version, badge, text overrides, order */
+  function applyConfig(cfg) {
+    CFG = cfg || {}
+    var cc = CFG.coins || {}
+    COINS.forEach(function (c) {
+      var o = cc[c.id] || {}
+      c.state = o.state === 'hidden' || o.state === 'closed' ? o.state : 'show'
+      var all = c.versions.map(function (v) { return v.path }).concat(c.also || [])
+      c.main = o.version && all.indexOf(o.version) >= 0 ? o.version : c.versions[c.versions.length - 1].path
+      c.badge = o.badge === 'new' ? 'new' : ''
+      c.tagX = o.tag && (o.tag.vi || o.tag.en) ? o.tag : null
+      c.introX = o.intro && (o.intro.vi || o.intro.en) ? o.intro : null
+    })
+    var order = (CFG.order || []).filter(function (id) { return DEFAULT_ORDER.indexOf(id) >= 0 })
+    DEFAULT_ORDER.forEach(function (id) { if (order.indexOf(id) < 0) order.push(id) })
+    var byId = {}
+    COINS.forEach(function (c) { byId[c.id] = c })
+    LIST = order.map(function (id) { return byId[id] }).filter(function (c) { return c.state === 'show' })
+  }
+  applyConfig(null)
+
+  function loadConfig() {
+    var bust = Math.floor(Date.now() / 60000) // at most one minute stale on our side (Pages may cache up to 10 min)
+    return fetch(here('config.json?v=' + bust), { cache: 'no-store' })
+      .then(function (r) { return r.ok ? r.json() : null })
+      .catch(function () { return null })
+  }
+
   var T = {
     btn: { vi: 'Coin khác', en: 'Other coins' },
     kicker: { vi: 'Thư viện crypto', en: 'Crypto library' },
@@ -80,10 +118,16 @@
     read: { vi: 'Đọc', en: 'Read' },
     readNow: { vi: 'Đọc ngay →', en: 'Read now →' },
     newest: { vi: 'Số mới nhất', en: 'Latest issue' },
+    featured: { vi: 'Số nổi bật', en: 'Featured issue' },
     allIssues: { vi: 'Tất cả các số', en: 'All issues' },
     all: { vi: 'Xem cả thư viện →', en: 'See the whole library →' },
     close: { vi: 'Đóng', en: 'Close' },
     note: { vi: 'Nội dung giáo dục, không phải lời khuyên đầu tư.', en: 'Educational content, not investment advice.' },
+    isNew: { vi: 'Mới', en: 'New' },
+    closedK: { vi: 'Tạm ẩn', en: 'Temporarily hidden' },
+    closedT: { vi: 'Bài này đang tạm ẩn để cập nhật.', en: 'This story is hidden for now while it is updated.' },
+    closedP: { vi: 'Bạn có thể đọc các bài khác trong thư viện trong lúc chờ.', en: 'You can read the other stories in the library meanwhile.' },
+    dismiss: { vi: 'Ẩn thông báo', en: 'Dismiss' },
     hubSub: { vi: 'Các bài giải thích crypto dạng cuộn cho người mới: mỗi coin một câu chuyện, một hình ảnh riêng.', en: 'Scroll-through crypto explainers for beginners: one story and one look for each coin.' },
   }
 
@@ -109,7 +153,10 @@
   COINS.forEach(function (c) { c.versions.concat((c.also || []).map(function (p) { return { path: p } })).forEach(function (v) { if (v.path === curPath) curCoin = c.id }) })
 
   var esc = function (s) { return String(s).replace(/[&<>"]/g, function (ch) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch] }) }
-  var mainHref = function (c) { return new URL(c.versions[c.versions.length - 1].path, ROOT).href }
+  var mainHref = function (c) { return new URL(c.main, ROOT).href }
+  var tagOf = function (c) { return (c.tagX && c.tagX[lang]) || tr(c.tag) }
+  var introOf = function (c) { return (c.introX && c.introX[lang]) || tr(c.intro) }
+  var issueNo = function (c) { return COINS.indexOf(c) + 1 }
 
   function logoHTML(c, size) {
     if (c.logo) return '<img class="lg" src="' + c.logo + '" alt="" width="' + size + '" height="' + size + '">'
@@ -117,19 +164,52 @@
   }
 
   /** one magazine cover: screenshot, issue number, logo + name, metaphor title, intro */
-  function coverHTML(c, i, big) {
+  function coverHTML(c, big) {
     var on = c.id === curCoin
-    var chips = c.versions.length > 1 ? '<span class="vers">' + c.versions.map(function (v) { return '<a href="' + new URL(v.path, ROOT).href + '">' + esc(tr(v.label)) + '</a>' }).join('') + '</span>' : ''
-    return '<a class="cv' + (on ? ' on' : '') + (big ? ' big' : '') + '" href="' + mainHref(c) + '" style="--c:' + c.color + '"' + (on ? ' aria-current="page"' : '') + '>' +
+    return '<a class="cv' + (on ? ' on' : '') + (big ? ' big' : '') + '" data-id="' + c.id + '" href="' + mainHref(c) + '" style="--c:' + c.color + '"' + (on ? ' aria-current="page"' : '') + '>' +
       '<span class="shot"><img src="' + c.cover + '" alt="" loading="lazy" width="960" height="600">' +
-        '<span class="no">' + esc(tr(T.issue)) + ' ' + pad(i + 1) + '</span>' +
-        (on ? '<span class="here">' + esc(tr(T.here)) + '</span>' : '') +
+        '<span class="no">' + esc(tr(T.issue)) + ' ' + pad(issueNo(c)) + '</span>' +
+        (on ? '<span class="here">' + esc(tr(T.here)) + '</span>' : c.badge === 'new' ? '<span class="here nw">' + esc(tr(T.isNew)) + '</span>' : '') +
       '</span>' +
       '<span class="meta"><span class="who">' + logoHTML(c, big ? 30 : 22) + '<span>' + esc(c.name) + ' <i>' + esc(c.sym) + '</i></span></span>' +
-        '<span class="mt">' + esc(tr(c.tag)) + '</span>' +
-        '<span class="in">' + esc(tr(c.intro)) + '</span>' +
+        '<span class="mt">' + esc(tagOf(c)) + '</span>' +
+        '<span class="in">' + esc(introOf(c)) + '</span>' +
         (big ? '<span class="go">' + esc(tr(T.readNow)) + '</span>' : '') +
-      '</span></a>' + chips
+      '</span></a>'
+  }
+
+  /* ---------- visit counting (GoatCounter) ---------- */
+  var gcReady = false
+  function gcEndpoint() {
+    var code = CFG && CFG.goatcounter ? String(CFG.goatcounter).trim() : ''
+    if (!code) return ''
+    if (/^https?:\/\//.test(code)) return code.replace(/\/+$/, '') + (/\/count$/.test(code) ? '' : '/count')
+    return 'https://' + code.replace(/[^a-z0-9-]/gi, '') + '.goatcounter.com/count'
+  }
+  function startCounting() {
+    var ep = gcEndpoint()
+    if (!ep || document.getElementById('catalog-gc')) return
+    var s = document.createElement('script')
+    s.id = 'catalog-gc'
+    s.async = true
+    s.src = 'https://gc.zgo.at/count.js'
+    s.setAttribute('data-goatcounter', ep)
+    s.onload = function () { gcReady = true }
+    document.head.appendChild(s)
+    if (!curCoin) return
+    // "read to the end": the reader reached the last screen or the footer
+    var sent = false
+    window.addEventListener('scroll', function () {
+      if (sent) return
+      var d = document.documentElement
+      if (window.scrollY + window.innerHeight >= d.scrollHeight - Math.max(400, window.innerHeight * 0.6)) {
+        sent = true
+        countEvent('read-end/' + curCoin, 'Read to the end: ' + curCoin)
+      }
+    }, { passive: true })
+  }
+  function countEvent(path, title) {
+    try { if (gcReady && window.goatcounter && window.goatcounter.count) window.goatcounter.count({ path: path, title: title, event: true }) } catch (e) {}
   }
 
   var CARD_CSS = [
@@ -141,6 +221,7 @@
     '.no{position:absolute;right:8px;top:8px;background:#16181d;color:#fff;font:800 11px/1 CatSans,system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;padding:5px 7px}',
     '.here{position:absolute;left:0;top:12px;background:var(--c);color:#fff;font:800 11px/1 CatSans,system-ui,sans-serif;letter-spacing:.1em;text-transform:uppercase;padding:6px 10px 6px 8px;text-shadow:0 1px 1px rgba(0,0,0,.35)}',
     '.cv.on .shot{outline:3px solid var(--c);outline-offset:3px}',
+    '.here.nw{background:#16181d;color:#fff;text-shadow:none}.here.nw:before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:#00ec97;margin-right:6px;vertical-align:1px}',
     '.meta{display:flex;flex-direction:column;gap:4px}',
     '.who{display:flex;align-items:center;gap:8px;font:700 13px/1.2 CatSans,system-ui,sans-serif;color:#4a4d55}',
     '.who i{font-style:normal;color:#8a8d95}',
@@ -156,6 +237,12 @@
     '.go{margin-top:10px;align-self:flex-start;background:#16181d;color:#fff;font:800 14px/1 CatSans,system-ui,sans-serif;padding:12px 16px}',
     '.cv.big:hover .go{background:var(--c)}',
     '@media (max-width:720px){.cv.big{grid-template-columns:1fr}}',
+  ].join('')
+
+  var TOAST_CSS = [
+    '.toast{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:2147483000;display:flex;gap:12px;align-items:flex-start;max-width:min(560px,calc(100vw - 120px));padding:12px 14px;background:#fffdf6;color:#16181d;border:2px solid #16181d;box-shadow:0 10px 30px rgba(10,12,20,.25);font:600 14px/1.45 CatSans,system-ui,sans-serif}',
+    '.toast.warn{background:#fff3df;border-color:#9a6500}.toast b{display:block;font-weight:800;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#7a5a1e;margin-bottom:2px}',
+    '.toast button{flex:none;border:1.5px solid #16181d;background:transparent;width:30px;height:30px;cursor:pointer;font:700 14px/1 CatSans,system-ui,sans-serif;color:#16181d}',
   ].join('')
 
   var CSS = [
@@ -182,7 +269,13 @@
     '.all{display:block;text-align:center;padding:13px;background:#16181d;color:#fff;text-decoration:none;font:800 14px/1 CatSans,system-ui,sans-serif}',
     '.all:hover{background:#2a2d35}',
     CARD_CSS,
-    '@media (max-width:640px){.fab{left:10px;bottom:10px;padding:5px 7px}.fab .lbl{display:none}.list{padding:16px;grid-template-columns:1fr 1fr;gap:20px 14px}.mt{font-size:17px}.in{display:none}.top{padding:16px}}',
+    TOAST_CSS,
+    '.closed{position:fixed;inset:0;z-index:2147482999;background:#f6f1e7;overflow-y:auto;color:#16181d}',
+    '.closed .in2{max-width:1000px;margin:0 auto;padding:clamp(28px,6vw,70px) 22px 90px}',
+    '.closed h1{margin:10px 0 0;font:800 clamp(34px,6vw,64px)/1.02 CatSerif,Georgia,serif;letter-spacing:-.02em}',
+    '.closed p{margin:12px 0 26px;font:500 17px/1.5 CatSans,system-ui,sans-serif;color:#3d4048}',
+    '.closed .list{padding:0;overflow:visible}',
+    '@media (max-width:640px){.toast{left:96px;right:10px;transform:none;max-width:none;bottom:10px;padding:10px}.fab{left:10px;bottom:10px;padding:5px 7px}.fab .lbl{display:none}.list{padding:16px;grid-template-columns:1fr 1fr;gap:20px 14px}.mt{font-size:17px}.in{display:none}.top{padding:16px}}',
     '@media (prefers-reduced-motion:reduce){.panel,.shade,.shot{transition:none}}',
   ].join('')
 
@@ -198,20 +291,21 @@
     var opened = false
 
     function render() {
-      var others = COINS.filter(function (c) { return c.id !== curCoin })
+      var others = LIST.filter(function (c) { return c.id !== curCoin })
       var mini = others.slice(-3).map(function (c) { return '<img src="' + c.cover + '" alt="">' }).join('')
       wrap.className = opened ? 'open' : ''
       wrap.innerHTML =
         '<button class="fab" aria-haspopup="dialog" aria-expanded="' + opened + '"><span class="mini" aria-hidden="true">' + mini + '</span><span class="lbl">' + esc(tr(T.btn)) + '</span></button>' +
         '<div class="shade"></div>' +
         '<aside class="panel" role="dialog" aria-modal="true" aria-label="' + esc(tr(T.kicker)) + '"' + (opened ? '' : ' inert') + '>' +
-          '<div class="top"><div><div class="k">' + esc(tr(T.kicker)) + ' · ' + COINS.length + ' ' + esc(tr(T.issues)) + '</div><h2>' + esc(tr(T.title)) + '</h2><p>' + esc(tr(T.sub)) + '</p></div>' +
+          '<div class="top"><div><div class="k">' + esc(tr(T.kicker)) + ' · ' + LIST.length + ' ' + esc(tr(T.issues)) + '</div><h2>' + esc(tr(T.title)) + '</h2><p>' + esc(tr(T.sub)) + '</p></div>' +
           '<div class="ctl"><div class="lang" role="group" aria-label="Language"><button data-l="vi" class="' + (lang === 'vi' ? 'on' : '') + '">VI</button><button data-l="en" class="' + (lang === 'en' ? 'on' : '') + '">EN</button></div>' +
           '<button class="x" aria-label="' + esc(tr(T.close)) + '">✕</button></div></div>' +
-          '<div class="list">' + COINS.map(function (c, i) { return '<div>' + coverHTML(c, i, false) + '</div>' }).join('') + '</div>' +
+          '<div class="list">' + LIST.map(function (c) { return '<div>' + coverHTML(c, false) + '</div>' }).join('') + '</div>' +
           '<div class="foot"><a class="all" href="' + HERE.href + '">' + esc(tr(T.all)) + '</a></div>' +
         '</aside>'
       wrap.querySelector('.fab').onclick = function () { set(true) }
+      wrap.querySelectorAll('.list .cv').forEach(function (a) { a.addEventListener('click', function () { countEvent('menu-click/' + a.getAttribute('data-id'), 'Opened from the Other coins menu') }) })
       wrap.querySelector('.shade').onclick = function () { set(false) }
       wrap.querySelector('.x').onclick = function () { set(false) }
       wrap.querySelectorAll('.lang button').forEach(function (b) {
@@ -229,20 +323,54 @@
       if (opened && e.key === 'Escape') { e.stopPropagation(); set(false) }
     }, true)
     render()
+    var cur = null
+    COINS.forEach(function (c) { if (c.id === curCoin) cur = c })
+    if (cur && cur.state === 'closed') showClosed(root)
+    showNotice(root)
+  }
+
+  /** a closed story: cover the page with a calm "temporarily hidden" screen that links to the other issues */
+  function showClosed(root) {
+    var box = document.createElement('div')
+    box.className = 'closed'
+    box.setAttribute('role', 'dialog')
+    box.setAttribute('aria-modal', 'true')
+    box.innerHTML = '<div class="in2"><div class="k">' + esc(tr(T.kicker)) + ' · ' + esc(tr(T.closedK)) + '</div><h1>' + esc(tr(T.closedT)) + '</h1><p>' + esc(tr(T.closedP)) + '</p>' +
+      '<div class="list">' + LIST.filter(function (c) { return c.id !== curCoin }).map(function (c) { return '<div>' + coverHTML(c, false) + '</div>' }).join('') + '</div>' +
+      '<p><a class="all" href="' + HERE.href + '">' + esc(tr(T.all)) + '</a></p></div>'
+    root.appendChild(box)
+    document.documentElement.style.overflow = 'hidden'
+  }
+
+  /** site-wide notice set from the admin page; each text can be dismissed once per browser */
+  function showNotice(root) {
+    var n = CFG && CFG.notice
+    if (!n || !n.on) return
+    var text = n[lang] || n.vi || n.en
+    if (!text) return
+    if (n.until && new Date().toISOString().slice(0, 10) > n.until) return
+    var key = 'catalog-notice-' + String(text).length + '-' + String(text).slice(0, 24)
+    try { if (localStorage.getItem(key)) return } catch (e) {}
+    var t = document.createElement('div')
+    t.className = 'toast' + (n.kind === 'warn' ? ' warn' : '')
+    t.setAttribute('role', 'status')
+    t.innerHTML = '<div><b>' + esc(tr(T.kicker)) + '</b>' + esc(text) + '</div><button aria-label="' + esc(tr(T.dismiss)) + '">✕</button>'
+    t.querySelector('button').onclick = function () { try { localStorage.setItem(key, '1') } catch (e) {} t.remove() }
+    root.appendChild(t)
   }
 
   function mountHub(el) {
     loadFonts()
     var style = document.createElement('style')
-    style.textContent = CARD_CSS
+    style.textContent = CARD_CSS + TOAST_CSS
     document.head.appendChild(style)
     function render() {
       document.documentElement.lang = lang
-      var newest = COINS[COINS.length - 1]
+      var feat = LIST.filter(function (c) { return CFG && c.id === CFG.featured })[0] || LIST[LIST.length - 1]
       el.innerHTML =
-        '<section class="feat"><div class="lbl">' + esc(tr(T.newest)) + '</div>' + coverHTML(newest, COINS.length - 1, true) + '</section>' +
-        '<h2 class="sec">' + esc(tr(T.allIssues)) + ' <span>' + COINS.length + '</span></h2>' +
-        '<div class="grid">' + COINS.map(function (c, i) { return '<div>' + coverHTML(c, i, false) + '</div>' }).join('') + '</div>'
+        (feat ? '<section class="feat"><div class="lbl">' + esc(tr(CFG && CFG.featured === feat.id ? T.featured : T.newest)) + '</div>' + coverHTML(feat, true) + '</section>' : '') +
+        '<h2 class="sec">' + esc(tr(T.allIssues)) + ' <span>' + LIST.length + '</span></h2>' +
+        '<div class="grid">' + LIST.map(function (c) { return '<div>' + coverHTML(c, false) + '</div>' }).join('') + '</div>'
       document.querySelectorAll('[data-hub-lang]').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-hub-lang') === lang) })
       document.querySelectorAll('[data-t]').forEach(function (n) { var k = n.getAttribute('data-t'); if (T[k]) n.textContent = tr(T[k]) })
       document.title = tr(T.kicker) + ' — ' + (lang === 'vi' ? 'các bài giải thích' : 'explainers')
@@ -251,13 +379,20 @@
       b.addEventListener('click', function () { lang = b.getAttribute('data-hub-lang'); try { localStorage.setItem(LKEY, lang) } catch (e) {} render() })
     })
     render()
+    showNotice(document.body)
   }
 
   function start() {
-    var hub = document.getElementById('catalog-hub')
-    if (hub) mountHub(hub)
-    else mountWidget()
+    if (document.getElementById('catalog-admin')) return // the admin page reads window.CATALOG itself
+    loadConfig().then(function (cfg) {
+      applyConfig(cfg)
+      var hub = document.getElementById('catalog-hub')
+      if (hub) mountHub(hub)
+      else mountWidget()
+      startCounting()
+    })
   }
+  window.CATALOG = { coins: COINS, root: ROOT.href, here: HERE.href, applyConfig: applyConfig, loadFonts: loadFonts }
   // Wait for the page (and its React hydration) to settle before adding anything to <body>.
   function later() { setTimeout(start, 400) }
   if (document.readyState === 'complete') later()

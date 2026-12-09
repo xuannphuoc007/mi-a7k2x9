@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Quản trị · Thư viện crypto</title>
+<link rel="icon" href="../catalog/img/btc.svg">
+<link rel="stylesheet" href="admin.css">
+</head>
+<body>
+<div id="catalog-admin"></div>
+<div class="app">
+  <aside class="side">
+    <div class="brand"><span class="k">mi-a7k2x9</span><b>Quản trị</b><span class="sub">Thư viện crypto</span></div>
+    <nav class="tabs" aria-label="Mục quản trị">
+      <button data-tab="overview" class="on">Tổng quan</button>
+      <button data-tab="stories">Bài viết</button>
+      <button data-tab="notice">Thông báo</button>
+      <button data-tab="health">Kiểm tra</button>
+      <button data-tab="history">Lịch sử</button>
+      <button data-tab="settings">Cài đặt</button>
+    </nav>
+    <div class="who" id="who"></div>
+  </aside>
+  <main class="main">
+    <div class="banner" id="banner" hidden></div>
+    <section data-panel="overview"></section>
+    <section data-panel="stories" hidden></section>
+    <section data-panel="notice" hidden></section>
+    <section data-panel="health" hidden></section>
+    <section data-panel="history" hidden></section>
+    <section data-panel="settings" hidden></section>
+  </main>
+</div>
+<div class="savebar" id="savebar" hidden>
+  <span id="savemsg"></span>
+  <div class="sb">
+    <button class="ghost" id="btn-diff">Xem thay đổi</button>
+    <button class="ghost" id="btn-undo">Huỷ</button>
+    <button class="primary" id="btn-save">Lưu &amp; đưa lên mạng</button>
+  </div>
+</div>
+<dialog id="dlg"><form method="dialog"><div id="dlg-body"></div><div class="dlg-act"><button class="primary" value="ok">Đóng</button></div></form></dialog>
+<script src="../catalog/catalog.js"></script>
+<script src="admin.js"></script>
+</body>
+</html>

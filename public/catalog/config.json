@@ -1,0 +1,114 @@
+{
+  "schema": 1,
+  "updated": "2026-12-09T14:30:00Z",
+  "updatedBy": "setup",
+  "goatcounter": "",
+  "featured": "near",
+  "order": [
+    "btc",
+    "eth",
+    "bnb",
+    "sol",
+    "xrp",
+    "usdt",
+    "usdc",
+    "link",
+    "tron",
+    "hype",
+    "sui",
+    "near"
+  ],
+  "coins": {
+    "btc": {
+      "state": "show",
+      "version": "btc/",
+      "badge": "",
+      "tag": null,
+      "intro": null
+    },
+    "eth": {
+      "state": "show",
+      "version": "eth/",
+      "badge": "",
+      "tag": null,
+      "intro": null
+    },
+    "bnb": {
+      "state": "show",
+      "version": "bnb/",
+      "badge": "",
+      "tag": null,
+      "intro": null
+    },
+    "sol": {
+      "state": "show",
+      "version": "sol/",
+      "badge": "",
+      "tag": null,
+      "intro": null
+    },
+    "xrp": {
+      "state": "show",
+      "version": "xrp/",
+      "badge": "",
+      "tag": null,
+      "intro": null
+    },
+    "usdt": {
+      "state": "show",
+      "version": "usdt/",
+      "badge": "",
+      "tag": null,
+      "intro": null
+    },
+    "usdc": {
+      "state": "show",
+      "version": "usdc-v2/",
+      "badge": "",
+      "tag": null,
+      "intro": null
+    },
+    "link": {
+      "state": "show",
+      "version": "link-v3/",
+      "badge": "",
+      "tag": null,
+      "intro": null
+    },
+    "tron": {
+      "state": "show",
+      "version": "tron/",
+      "badge": "",
+      "tag": null,
+      "intro": null
+    },
+    "hype": {
+      "state": "show",
+      "version": "hyperliquid/",
+      "badge": "",
+      "tag": null,
+      "intro": null
+    },
+    "sui": {
+      "state": "show",
+      "version": "sui/",
+      "badge": "",
+      "tag": null,
+      "intro": null
+    },
+    "near": {
+      "state": "show",
+      "version": "near/",
+      "badge": "new",
+      "tag": null,
+      "intro": null
+    }
+  },
+  "notice": {
+    "on": false,
+    "kind": "info",
+    "vi": "",
+    "en": "",
+    "until": ""
+  }
+}
