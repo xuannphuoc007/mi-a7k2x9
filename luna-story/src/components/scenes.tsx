@@ -268,7 +268,7 @@ function Swap({ t, lang }: P) {
       <Ground />
       <rect x={210} y={110} width={180} height={230} rx={22} fill={NAVY} />
       <rect x={228} y={128} width={144} height={60} rx={10} fill="#22396f" />
-      <Label x={300} y={168} text={L(lang, "Máy đổi", "Swap")} size={28} color={YEL} />
+      <Label x={300} y={168} text={L(lang, "Quầy đổi", "Swap")} size={28} color={YEL} />
       <circle cx={262} cy={230} r={16} fill={ORG} />
       <circle cx={338} cy={230} r={16} fill={BLUE} />
       <rect x={240} y={276} width={120} height={36} rx={8} fill="#22396f" />
@@ -278,10 +278,10 @@ function Swap({ t, lang }: P) {
       {a > 0.4 && a < 0.55 && <path d="M200 150 q 8 -26 14 -8 q 6 -22 12 0" fill={ORG} stroke={RED} strokeWidth={3} />}
       {/* lane 2: LUNA in from the right, UST out on the left */}
       {b < 0.45 ? <Coin x={lane(b / 0.45, 550, 386)} y={290} r={30} kind="luna" /> : <Coin x={lane((b - 0.45) / 0.55, 214, 50)} y={290} r={30} kind="ust" />}
-      <Label x={110} y={92} text={L(lang, "UST bị huỷ →", "UST destroyed →")} size={24} color={RED} />
-      <Label x={490} y={92} text={L(lang, "→ LUNA mới", "→ new LUNA")} size={24} color="#7a5600" />
+      <Label x={110} y={92} text={L(lang, "UST bị xoá →", "UST wiped out →")} size={24} color={RED} />
+      <Label x={490} y={92} text={L(lang, "→ LUNA mới tạo", "→ new LUNA")} size={24} color="#7a5600" />
       <Label x={110} y={400} text={L(lang, "← UST mới", "← new UST")} size={24} color={DBLUE} />
-      <Label x={490} y={400} text={L(lang, "← LUNA bị huỷ", "← LUNA destroyed")} size={24} color={RED} />
+      <Label x={490} y={400} text={L(lang, "← LUNA bị xoá", "← LUNA wiped out")} size={24} color={RED} />
     </g>
   );
 }
@@ -298,7 +298,7 @@ function Cheap({ q, lang }: P) {
       <Arrow x1={130} y1={90} x2={220} y2={90} o={smooth(seg(q, 0.1, 0.35))} />
       <g opacity={smooth(seg(q, 0.15, 0.4))}>
         <rect x={232} y={50} width={136} height={80} rx={16} fill={NAVY} />
-        <Label x={300} y={100} text={L(lang, "Máy đổi", "Swap")} size={26} color={YEL} />
+        <Label x={300} y={100} text={L(lang, "Quầy đổi", "Swap")} size={26} color={YEL} />
       </g>
       <Arrow x1={380} y1={90} x2={470} y2={90} o={smooth(seg(q, 0.25, 0.5))} />
       <g opacity={smooth(seg(q, 0.3, 0.55))}>
@@ -308,7 +308,7 @@ function Cheap({ q, lang }: P) {
       <Tag x={300} y={194} text={lang === "vi" ? "+0,02 $ lời" : "+$0.02 profit"} fill="#d9f2e3" color={GREEN} stroke={GREEN} size={26} />
       <Ground />
       <Seesaw y={318} len={360} deg={deg} left={<Coin x={0} y={-34} r={30} kind="ust" />} right={<Coin x={0} y={-34} r={30} kind="luna" />} />
-      <Label x={300} y={410} text={k > 0.9 ? L(lang, "UST về lại 1 đô", "UST back at $1") : L(lang, "UST bị huỷ bớt…", "UST being destroyed…")} size={24} color={k > 0.9 ? GREEN : NAVY} />
+      <Label x={300} y={410} text={k > 0.9 ? L(lang, "UST về lại 1 đô", "UST back at $1") : L(lang, "UST bị xoá bớt…", "UST being wiped out…")} size={24} color={k > 0.9 ? GREEN : NAVY} />
     </g>
   );
 }
@@ -412,7 +412,7 @@ function JarScene({ q, lang }: P) {
       <g>
         <rect x={500} y={60} width={70} height={150} rx={14} fill="#fff" stroke={NAVY} strokeWidth={4} />
         <rect x={506} y={66 + 138 * (1 - res)} width={58} height={138 * res} rx={9} fill={res < 0.3 ? RED : GREEN} />
-        <Label x={536} y={44} text={L(lang, "quỹ bù", "top-up")} size={22} />
+        <Label x={536} y={44} text={L(lang, "quỹ trả lãi", "interest fund")} size={22} />
       </g>
     </g>
   );
@@ -460,7 +460,7 @@ function BtcScene({ q, lang }: P) {
       <rect x={380} y={lerp(372, 72, k)} width={130} height={lerp(0, 300, k)} rx={12} fill={BLUE} stroke={NAVY} strokeWidth={4} />
       <rect x={290} y={372 - 60 * k} width={60} height={60 * k} rx={8} fill={BTC} stroke={NAVY} strokeWidth={4} />
       <Label x={445} y={56} text={lang === "vi" ? "UST ≈ 18 tỷ $" : "UST ≈ $18B"} size={28} color={DBLUE} o={k} />
-      <Label x={320} y={404} text={L(lang, "cùng thước đo", "same scale")} size={22} o={k} />
+      <Label x={320} y={404} text={L(lang, "so cùng một thước", "drawn to scale")} size={22} o={k} />
     </g>
   );
 }
@@ -480,10 +480,10 @@ function Hand({ q, t, lang }: P) {
         <Tag x={0} y={96} text={lang === "vi" ? "≈ 20 tr $" : "≈ $20M"} fill={YEL} size={22} />
       </g>
       <g opacity={smooth(seg(q, 0, 0.3))}>
-        <rect x={360} y={30} width={220} height={82} rx={20} fill={PAPER} stroke={NAVY} strokeWidth={3} />
-        <Label x={470} y={68} text={L(lang, "\"Công thức", "\"The formula")} size={24} />
-        <Label x={470} y={98} text={L(lang, "tự sửa giá!\"", "fixed it!\"")} size={24} />
-        {q > 0.8 && <line x1={376} y1={48} x2={566} y2={100} stroke={RED} strokeWidth={6} strokeLinecap="round" />}
+        <rect x={344} y={30} width={240} height={82} rx={20} fill={PAPER} stroke={NAVY} strokeWidth={3} />
+        <Label x={470} y={68} text={L(lang, "\"UST tự", "\"UST fixed")} size={24} />
+        <Label x={470} y={98} text={L(lang, "hồi phục!\"", "itself!\"")} size={24} />
+        {q > 0.8 && <line x1={362} y1={48} x2={570} y2={100} stroke={RED} strokeWidth={6} strokeLinecap="round" />}
       </g>
       <Label x={110} y={52} text={L(lang, "5/2021", "May 2021")} size={28} color={RED} />
     </g>
@@ -689,7 +689,7 @@ function Run({ q, lang }: P) {
         </g>
       ))}
       <Portrait x={px} y={py - 40} size={62} />
-      <Tag x={300} y={376} text={L(lang, "Truy nã đỏ · Interpol", "Interpol red notice")} fill="#ffe3dc" color={RED} stroke={RED} size={24} />
+      <Tag x={300} y={376} text={L(lang, "Bị truy nã quốc tế", "Wanted worldwide")} fill="#ffe3dc" color={RED} stroke={RED} size={24} />
     </g>
   );
 }
