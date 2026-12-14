@@ -83,6 +83,10 @@
       tag: { vi: 'Két thủng', en: 'The Leaking Vault' },
       intro: { vi: 'Sàn Bitcoin lớn nhất thế giới bị rút trộm suốt gần 3 năm mà không ai hay: 850.000 BTC biến mất, 200.000 BTC tìm lại, phiên toà, cáo buộc của Mỹ và hơn 12 năm chờ trả tiền.', en: 'The biggest Bitcoin exchange was drained for nearly three years unnoticed: 850,000 BTC gone, 200,000 found, the trial, the US charges and 12+ years of waiting to be repaid.' },
       versions: [{ path: 'mtgox/', label: { vi: 'Vụ sụp đổ Mt. Gox', en: 'The Mt. Gox Collapse' } }] },
+    { id: 'luna', kind: 'event', cover: here('covers/luna.jpg'), name: 'Terra / Luna', sym: '2022', logo: img('luna.png'), color: '#172852',
+      tag: { vi: 'Cái bập bênh gãy đôi', en: 'The Seesaw That Snapped' },
+      intro: { vi: 'Đồng UST hứa luôn bằng 1 đô mà không giữ đô thật, được đỡ bằng đồng LUNA: lãi 19,5%, tuần sụp đổ tháng 5/2022, 40 tỷ đô bốc hơi, chuỗi domino, Do Kwon bỏ trốn và án 15 năm.', en: 'UST promised $1 without holding real dollars, propped up by LUNA: the 19.5% interest, the May 2022 crash, $40 billion gone, the dominoes, Do Kwon on the run and his 15-year sentence.' },
+      versions: [{ path: 'luna/', label: { vi: 'Terra / Luna', en: 'Terra / Luna' } }] },
   ]
   COINS.forEach(function (c) { if (c.kind !== 'event') c.kind = 'coin' })
 
