@@ -1,0 +1,42 @@
+@import "tailwindcss";
+
+@theme {
+  --color-paper: #fbf6ec;
+  --color-ink: #2a1e10;
+  --color-gox: #f39a1e;
+  --font-sans: "Be Vietnam Pro", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+html { background: var(--color-paper); color: var(--color-ink); -webkit-font-smoothing: antialiased; }
+body { font-family: var(--font-sans); background: var(--color-paper); overflow-x: hidden; }
+::selection { background: #ffd79a; color: var(--color-ink); }
+.tnum { font-variant-numeric: tabular-nums lining-nums; }
+.mono { font-family: var(--font-mono); }
+
+/* ledger paper: faint ruled lines and a red margin line on wide screens */
+.ruled {
+  background-image: repeating-linear-gradient(to bottom, transparent 0 33px, rgba(42,30,16,.06) 33px 34px);
+}
+@media (min-width: 900px) {
+  .ruled { background-image: linear-gradient(to right, transparent calc(4.5vw - 22px), rgba(168,48,28,.18) calc(4.5vw - 22px) calc(4.5vw - 20px), transparent calc(4.5vw - 20px)), repeating-linear-gradient(to bottom, transparent 0 39px, rgba(42,30,16,.06) 39px 40px); }
+}
+
+/* the riveted steel plate holding each drawing */
+.plate {
+  border-radius: 14px;
+  border: 3px solid #3d4147;
+  box-shadow: 0 1px 0 rgba(42,30,16,.06), 0 22px 44px -28px rgba(30,20,8,.55);
+}
+.rivet { width: 9px; height: 9px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #e9ecef, #6b7077 70%); }
+
+/* "nobody counted" bar */
+.hatch { background: repeating-linear-gradient(135deg, #f39a1e 0 6px, rgba(243,154,30,.35) 6px 12px); }
+
+.cue { animation: cue 1.6s ease-in-out infinite; }
+@keyframes cue { 0%,100% { transform: translateY(0); } 50% { transform: translateY(6px); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .cue { animation: none; }
+  .transition-\[width\] { transition: none; }
+}

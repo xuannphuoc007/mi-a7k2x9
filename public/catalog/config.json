@@ -16,7 +16,8 @@
     "hype",
     "sui",
     "near",
-    "ton"
+    "ton",
+    "mtgox"
   ],
   "coins": {
     "btc": {
@@ -107,6 +108,13 @@
       "state": "hidden",
       "version": "ton/",
       "badge": "",
+      "tag": null,
+      "intro": null
+    },
+    "mtgox": {
+      "state": "show",
+      "version": "mtgox/",
+      "badge": "new",
       "tag": null,
       "intro": null
     }

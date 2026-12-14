@@ -9,6 +9,9 @@
  * but the page still opens | closed = the page shows a "temporarily hidden" screen), which version to show, order,
  * a "New" badge, text overrides, the featured issue on the hub and a site-wide notice. No visits are counted.
  * On the admin page (an element with id="catalog-admin") nothing is mounted; the data is exposed as window.CATALOG.
+ *
+ * Two tabs: "Coin" (one explainer per coin) and "Sự kiện lớn" / "Big events" (stories about one event, e.g. Mt. Gox).
+ * Each entry's kind ('coin' by default, or 'event') decides its tab; issue numbers count within a tab.
  */
 (function () {
   if (window.__cryptoCatalog) return
@@ -76,6 +79,16 @@
       tag: { vi: 'Tiền đi bằng tin nhắn', en: 'Money by Message' },
       intro: { vi: 'Mạng tiền nằm ngay trong Telegram: ứng dụng nhỏ, game bấm nhận thưởng, hai kiểu ví, dòng ghi chú khi nạp sàn, đổi tên Toncoin thành Gram, Durov và rủi ro.', en: 'The money network inside Telegram: mini apps, tap games, two kinds of wallet, the exchange memo, Toncoin renamed Gram, Durov and the risks.' },
       versions: [{ path: 'ton/', label: { vi: 'Câu chuyện TON', en: 'The TON story' } }] },
+    { id: 'mtgox', kind: 'event', cover: here('covers/mtgox.jpg'), name: 'Mt. Gox', sym: '2014', logo: img('mtgox.png'), wide: true, color: '#f39a1e',
+      tag: { vi: 'Két thủng', en: 'The Leaking Vault' },
+      intro: { vi: 'Sàn Bitcoin lớn nhất thế giới bị rút trộm suốt gần 3 năm mà không ai hay: 850.000 BTC biến mất, 200.000 BTC tìm lại, phiên toà, cáo buộc của Mỹ và hơn 12 năm chờ trả tiền.', en: 'The biggest Bitcoin exchange was drained for nearly three years unnoticed: 850,000 BTC gone, 200,000 found, the trial, the US charges and 12+ years of waiting to be repaid.' },
+      versions: [{ path: 'mtgox/', label: { vi: 'Vụ sụp đổ Mt. Gox', en: 'The Mt. Gox Collapse' } }] },
+  ]
+  COINS.forEach(function (c) { if (c.kind !== 'event') c.kind = 'coin' })
+
+  var TABS = [
+    { id: 'coin', vi: 'Coin', en: 'Coins' },
+    { id: 'event', vi: 'Sự kiện lớn', en: 'Big events' },
   ]
 
   var DEFAULT_ORDER = COINS.map(function (c) { return c.id })
@@ -112,6 +125,9 @@
 
   var T = {
     btn: { vi: 'Coin khác', en: 'Other coins' },
+    btnEv: { vi: 'Bài khác', en: 'More stories' },
+    subEv: { vi: 'Những biến cố lớn của thị trường crypto, kể lại dạng cuộn cho người mới.', en: 'The big events of the crypto market, told as scroll-through stories for beginners.' },
+    empty: { vi: 'Chưa có bài nào trong mục này.', en: 'No stories in this section yet.' },
     kicker: { vi: 'Thư viện crypto', en: 'Crypto library' },
     title: { vi: 'Chọn một câu chuyện', en: 'Pick a story' },
     sub: { vi: 'Mỗi coin là một bài giải thích dạng cuộn, viết cho người mới.', en: 'Each coin is a scroll-through explainer written for beginners.' },
@@ -131,7 +147,7 @@
     closedT: { vi: 'Bài này đang tạm ẩn để cập nhật.', en: 'This story is hidden for now while it is updated.' },
     closedP: { vi: 'Bạn có thể đọc các bài khác trong thư viện trong lúc chờ.', en: 'You can read the other stories in the library meanwhile.' },
     dismiss: { vi: 'Ẩn thông báo', en: 'Dismiss' },
-    hubSub: { vi: 'Các bài giải thích crypto dạng cuộn cho người mới: mỗi coin một câu chuyện, một hình ảnh riêng.', en: 'Scroll-through crypto explainers for beginners: one story and one look for each coin.' },
+    hubSub: { vi: 'Các bài giải thích crypto dạng cuộn cho người mới: mỗi coin, mỗi sự kiện lớn là một câu chuyện với hình ảnh riêng.', en: 'Scroll-through crypto explainers for beginners: one story and one look for each coin and each big event.' },
   }
 
   var FONTS = ["@font-face{font-family:'CatSerif';font-style:normal;font-weight:800;font-display:swap;src:url(FONTS/fraunces-vietnamese-800-normal.woff2) format('woff2');unicode-range:U+0102-0103,U+0110-0111,U+0128-0129,U+0168-0169,U+01A0-01A1,U+01AF-01B0,U+0300-0301,U+0303-0304,U+0308-0309,U+0323,U+0329,U+1EA0-1EF9,U+20AB}", "@font-face{font-family:'CatSerif';font-style:normal;font-weight:800;font-display:swap;src:url(FONTS/fraunces-latin-ext-800-normal.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}", "@font-face{font-family:'CatSerif';font-style:normal;font-weight:800;font-display:swap;src:url(FONTS/fraunces-latin-800-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}", "@font-face{font-family:'CatSans';font-style:normal;font-weight:500;font-display:swap;src:url(FONTS/be-vietnam-pro-vietnamese-500-normal.woff2) format('woff2');unicode-range:U+0102-0103,U+0110-0111,U+0128-0129,U+0168-0169,U+01A0-01A1,U+01AF-01B0,U+0300-0301,U+0303-0304,U+0308-0309,U+0323,U+0329,U+1EA0-1EF9,U+20AB}", "@font-face{font-family:'CatSans';font-style:normal;font-weight:500;font-display:swap;src:url(FONTS/be-vietnam-pro-latin-ext-500-normal.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}", "@font-face{font-family:'CatSans';font-style:normal;font-weight:500;font-display:swap;src:url(FONTS/be-vietnam-pro-latin-500-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}", "@font-face{font-family:'CatSans';font-style:normal;font-weight:700;font-display:swap;src:url(FONTS/be-vietnam-pro-vietnamese-700-normal.woff2) format('woff2');unicode-range:U+0102-0103,U+0110-0111,U+0128-0129,U+0168-0169,U+01A0-01A1,U+01AF-01B0,U+0300-0301,U+0303-0304,U+0308-0309,U+0323,U+0329,U+1EA0-1EF9,U+20AB}", "@font-face{font-family:'CatSans';font-style:normal;font-weight:700;font-display:swap;src:url(FONTS/be-vietnam-pro-latin-ext-700-normal.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}", "@font-face{font-family:'CatSans';font-style:normal;font-weight:700;font-display:swap;src:url(FONTS/be-vietnam-pro-latin-700-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}", "@font-face{font-family:'CatSans';font-style:normal;font-weight:800;font-display:swap;src:url(FONTS/be-vietnam-pro-vietnamese-800-normal.woff2) format('woff2');unicode-range:U+0102-0103,U+0110-0111,U+0128-0129,U+0168-0169,U+01A0-01A1,U+01AF-01B0,U+0300-0301,U+0303-0304,U+0308-0309,U+0323,U+0329,U+1EA0-1EF9,U+20AB}", "@font-face{font-family:'CatSans';font-style:normal;font-weight:800;font-display:swap;src:url(FONTS/be-vietnam-pro-latin-ext-800-normal.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}", "@font-face{font-family:'CatSans';font-style:normal;font-weight:800;font-display:swap;src:url(FONTS/be-vietnam-pro-latin-800-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}"]
@@ -159,9 +175,18 @@
   var mainHref = function (c) { return new URL(c.main, ROOT).href }
   var tagOf = function (c) { return (c.tagX && c.tagX[lang]) || tr(c.tag) }
   var introOf = function (c) { return (c.introX && c.introX[lang]) || tr(c.intro) }
-  var issueNo = function (c) { return COINS.indexOf(c) + 1 }
+  var issueNo = function (c) { return COINS.filter(function (x) { return x.kind === c.kind }).indexOf(c) + 1 }
+  var tabName = function (id) { var t = TABS.filter(function (x) { return x.id === id })[0]; return t ? t[lang] : '' }
+  var inTab = function (id) { return LIST.filter(function (c) { return c.kind === id }) }
+  /** the tab strip; counts show how many stories each tab holds */
+  function tabsHTML(active, cls) {
+    return '<div class="' + cls + '" role="tablist">' + TABS.map(function (t) {
+      return '<button role="tab" data-tab="' + t.id + '" aria-selected="' + (t.id === active) + '" class="' + (t.id === active ? 'on' : '') + '">' + esc(t[lang]) + ' <b>' + inTab(t.id).length + '</b></button>'
+    }).join('') + '</div>'
+  }
 
   function logoHTML(c, size) {
+    if (c.logo && c.wide) return '<img class="lg wide" src="' + c.logo + '" alt="" height="' + size + '" style="height:' + size + 'px;width:auto">'
     if (c.logo) return '<img class="lg" src="' + c.logo + '" alt="" width="' + size + '" height="' + size + '">'
     return '<span class="lg txt" style="width:' + size + 'px;height:' + size + 'px;background:' + c.color + '">' + esc(c.sym) + '</span>'
   }
@@ -195,6 +220,7 @@
     '.who{display:flex;align-items:center;gap:8px;font:700 13px/1.2 CatSans,system-ui,sans-serif;color:#4a4d55}',
     '.who i{font-style:normal;color:#8a8d95}',
     '.lg{border-radius:50%;object-fit:contain;flex:none;background:#fff}',
+    '.lg.wide{border-radius:0;background:transparent}',
     '.lg.txt{display:grid;place-items:center;color:#fff;font:800 9px/1 CatSans,system-ui,sans-serif}',
     '.mt{font:800 21px/1.1 CatSerif,Georgia,"Times New Roman",serif;letter-spacing:-.01em;color:#16181d}',
     '.in{font:500 13.5px/1.45 CatSans,system-ui,sans-serif;color:#3d4048;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}',
@@ -233,6 +259,11 @@
     '.ctl{margin-left:auto;display:flex;gap:8px;align-items:center;flex:none}',
     '.lang{display:flex;border:1.5px solid #16181d}.lang button{border:0;background:transparent;padding:6px 9px;font:800 12px/1 CatSans,system-ui,sans-serif;cursor:pointer;color:#16181d}.lang button.on{background:#16181d;color:#fff}',
     '.x{width:38px;height:38px;border:1.5px solid #16181d;background:transparent;font:700 18px/1 CatSans,system-ui,sans-serif;cursor:pointer;color:#16181d}',
+    '.tabs{display:flex;gap:4px;padding:0 22px;border-bottom:1px solid rgba(22,24,29,.18);flex:none}',
+    '.tabs button{border:0;background:transparent;padding:13px 12px 10px;margin-bottom:-1px;font:800 14.5px/1 CatSans,system-ui,sans-serif;color:#5c5f67;border-bottom:3px solid transparent;cursor:pointer}',
+    '.tabs button.on{color:#16181d;border-bottom-color:#16181d}.tabs button:focus-visible{outline:2px solid #3b82f6;outline-offset:-2px}',
+    '.tabs b{display:inline-block;margin-left:4px;min-width:20px;padding:3px 5px;background:rgba(22,24,29,.1);font-size:11.5px;font-weight:800}.tabs button.on b{background:#16181d;color:#fff}',
+    '.none{grid-column:1/-1;font:500 15px/1.5 CatSans,system-ui,sans-serif;color:#5c5f67}',
     '.list{overflow-y:auto;padding:22px;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(220px,100%),1fr));gap:26px 20px;align-content:start}',
     '.foot{padding:14px 22px 18px;border-top:1px solid rgba(22,24,29,.15)}',
     '.all{display:block;text-align:center;padding:13px;background:#16181d;color:#fff;text-decoration:none;font:800 14px/1 CatSans,system-ui,sans-serif}',
@@ -244,7 +275,7 @@
     '.closed h1{margin:10px 0 0;font:800 clamp(34px,6vw,64px)/1.02 CatSerif,Georgia,serif;letter-spacing:-.02em}',
     '.closed p{margin:12px 0 26px;font:500 17px/1.5 CatSans,system-ui,sans-serif;color:#3d4048}',
     '.closed .list{padding:0;overflow:visible}',
-    '@media (max-width:640px){.toast{left:96px;right:10px;transform:none;max-width:none;bottom:10px;padding:10px}.fab{left:10px;bottom:10px;padding:5px 7px}.fab .lbl{display:none}.list{padding:16px;grid-template-columns:1fr 1fr;gap:20px 14px}.mt{font-size:17px}.in{display:none}.top{padding:16px}}',
+    '@media (max-width:640px){.tabs{padding:0 12px}.toast{left:96px;right:10px;transform:none;max-width:none;bottom:10px;padding:10px}.fab{left:10px;bottom:10px;padding:5px 7px}.fab .lbl{display:none}.list{padding:16px;grid-template-columns:1fr 1fr;gap:20px 14px}.mt{font-size:17px}.in{display:none}.top{padding:16px}}',
     '@media (prefers-reduced-motion:reduce){.panel,.shade,.shot{transition:none}}',
   ].join('')
 
@@ -258,24 +289,32 @@
     root.innerHTML = '<style>' + CSS + '</style>'
     root.appendChild(wrap)
     var opened = false
+    var me = null
+    COINS.forEach(function (c) { if (c.id === curCoin) me = c })
+    var tab = me ? me.kind : 'coin'
 
     function render() {
       var others = LIST.filter(function (c) { return c.id !== curCoin })
+      var shown = inTab(tab)
       var mini = others.slice(-3).map(function (c) { return '<img src="' + c.cover + '" alt="">' }).join('')
       wrap.className = opened ? 'open' : ''
       wrap.innerHTML =
-        '<button class="fab" aria-haspopup="dialog" aria-expanded="' + opened + '"><span class="mini" aria-hidden="true">' + mini + '</span><span class="lbl">' + esc(tr(T.btn)) + '</span></button>' +
+        '<button class="fab" aria-haspopup="dialog" aria-expanded="' + opened + '"><span class="mini" aria-hidden="true">' + mini + '</span><span class="lbl">' + esc(tr(me && me.kind === 'event' ? T.btnEv : T.btn)) + '</span></button>' +
         '<div class="shade"></div>' +
         '<aside class="panel" role="dialog" aria-modal="true" aria-label="' + esc(tr(T.kicker)) + '"' + (opened ? '' : ' inert') + '>' +
-          '<div class="top"><div><div class="k">' + esc(tr(T.kicker)) + ' · ' + LIST.length + ' ' + esc(tr(T.issues)) + '</div><h2>' + esc(tr(T.title)) + '</h2><p>' + esc(tr(T.sub)) + '</p></div>' +
+          '<div class="top"><div><div class="k">' + esc(tr(T.kicker)) + ' · ' + LIST.length + ' ' + esc(tr(T.issues)) + '</div><h2>' + esc(tr(T.title)) + '</h2><p>' + esc(tr(tab === 'event' ? T.subEv : T.sub)) + '</p></div>' +
           '<div class="ctl"><div class="lang" role="group" aria-label="Language"><button data-l="vi" class="' + (lang === 'vi' ? 'on' : '') + '">VI</button><button data-l="en" class="' + (lang === 'en' ? 'on' : '') + '">EN</button></div>' +
           '<button class="x" aria-label="' + esc(tr(T.close)) + '">✕</button></div></div>' +
-          '<div class="list">' + LIST.map(function (c) { return '<div>' + coverHTML(c, false) + '</div>' }).join('') + '</div>' +
+          tabsHTML(tab, 'tabs') +
+          '<div class="list" role="tabpanel">' + (shown.length ? shown.map(function (c) { return '<div>' + coverHTML(c, false) + '</div>' }).join('') : '<p class="none">' + esc(tr(T.empty)) + '</p>') + '</div>' +
           '<div class="foot"><a class="all" href="' + HERE.href + '">' + esc(tr(T.all)) + '</a></div>' +
         '</aside>'
       wrap.querySelector('.fab').onclick = function () { set(true) }
       wrap.querySelector('.shade').onclick = function () { set(false) }
       wrap.querySelector('.x').onclick = function () { set(false) }
+      wrap.querySelectorAll('.tabs button').forEach(function (b) {
+        b.onclick = function () { tab = b.getAttribute('data-tab'); render(); var f = wrap.querySelector('.tabs button.on'); if (f) f.focus() }
+      })
       wrap.querySelectorAll('.lang button').forEach(function (b) {
         b.onclick = function () { lang = b.getAttribute('data-l'); try { localStorage.setItem(LKEY, lang) } catch (e) {} render(); var f = wrap.querySelector('.lang button.on'); if (f) f.focus() }
       })
@@ -332,13 +371,19 @@
     var style = document.createElement('style')
     style.textContent = CARD_CSS + TOAST_CSS
     document.head.appendChild(style)
+    var htab = /^#(events?|su-kien)/.test(location.hash) ? 'event' : 'coin'
     function render() {
       document.documentElement.lang = lang
+      var shown = inTab(htab)
       var feat = LIST.filter(function (c) { return CFG && c.id === CFG.featured })[0] || LIST[LIST.length - 1]
       el.innerHTML =
         (feat ? '<section class="feat"><div class="lbl">' + esc(tr(CFG && CFG.featured === feat.id ? T.featured : T.newest)) + '</div>' + coverHTML(feat, true) + '</section>' : '') +
-        '<h2 class="sec">' + esc(tr(T.allIssues)) + ' <span>' + LIST.length + '</span></h2>' +
-        '<div class="grid">' + LIST.map(function (c) { return '<div>' + coverHTML(c, false) + '</div>' }).join('') + '</div>'
+        tabsHTML(htab, 'htabs') +
+        '<h2 class="sec">' + esc(tabName(htab)) + ' <span>' + shown.length + '</span></h2>' +
+        '<div class="grid" role="tabpanel">' + (shown.length ? shown.map(function (c) { return '<div>' + coverHTML(c, false) + '</div>' }).join('') : '<p>' + esc(tr(T.empty)) + '</p>') + '</div>'
+      el.querySelectorAll('.htabs button').forEach(function (b) {
+        b.onclick = function () { htab = b.getAttribute('data-tab'); try { history.replaceState(null, '', htab === 'event' ? '#su-kien' : location.pathname) } catch (e) {} render(); var f = el.querySelector('.htabs button.on'); if (f) f.focus() }
+      })
       document.querySelectorAll('[data-hub-lang]').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-hub-lang') === lang) })
       document.querySelectorAll('[data-t]').forEach(function (n) { var k = n.getAttribute('data-t'); if (T[k]) n.textContent = tr(T[k]) })
       document.title = tr(T.kicker) + ' — ' + (lang === 'vi' ? 'các bài giải thích' : 'explainers')
@@ -359,7 +404,7 @@
       else mountWidget()
     })
   }
-  window.CATALOG = { coins: COINS, root: ROOT.href, here: HERE.href, applyConfig: applyConfig, loadFonts: loadFonts }
+  window.CATALOG = { coins: COINS, tabs: TABS, root: ROOT.href, here: HERE.href, applyConfig: applyConfig, loadFonts: loadFonts }
   // Wait for the page (and its React hydration) to settle before adding anything to <body>.
   function later() { setTimeout(start, 400) }
   if (document.readyState === 'complete') later()

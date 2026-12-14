@@ -54,7 +54,8 @@
   }
   var b64e = function (str) { var b = new TextEncoder().encode(str); var s = ''; b.forEach(function (x) { s += String.fromCharCode(x) }); return btoa(s) }
   var b64d = function (b64) { var s = atob(b64.replace(/\n/g, '')); var a = new Uint8Array(s.length); for (var i = 0; i < s.length; i++) a[i] = s.charCodeAt(i); return new TextDecoder().decode(a) }
-  function logo(c) { return c.logo ? '<img class="lg" src="' + c.logo + '" alt="">' : '<span class="lg txt" style="background:' + c.color + '">' + esc(c.sym) + '</span>' }
+  function logo(c) { return c.logo ? '<img class="lg" src="' + c.logo + '" alt=""' + (c.wide ? ' style="width:auto;height:18px;border-radius:0;background:transparent"' : '') + '>' : '<span class="lg txt" style="background:' + c.color + '">' + esc(c.sym) + '</span>' }
+  function tabPill(c) { return '<span class="pill' + (c.kind === 'event' ? ' warn' : '') + '">' + (c.kind === 'event' ? 'Tab Sự kiện lớn' : 'Tab Coin') + '</span>' }
   function coinById(id) { for (var i = 0; i < COINS.length; i++) if (COINS[i].id === id) return COINS[i]; return null }
   function allPaths(c) { return c.versions.map(function (v) { return v.path }).concat(c.also || []) }
   function coinOfPath(p) {
@@ -188,7 +189,7 @@
     var c = state.cfg
     var n = { show: 0, hidden: 0, closed: 0 }
     COINS.forEach(function (x) { n[c.coins[x.id].state]++ })
-    return '<div class="grid4">' + kpi('Đang hiện', n.show, 'bài trong menu Coin khác') + kpi('Ẩn khỏi menu', n.hidden, 'vẫn mở được bằng link') + kpi('Đóng hẳn', n.closed, 'hiện màn "tạm ẩn"') + kpi('Bài nổi bật', esc((coinById(c.featured) || {}).name || 'Bài mới nhất'), 'đầu trang tổng hợp') + '</div>'
+    return '<div class="grid4">' + kpi('Đang hiện', n.show, 'bài trong menu (2 tab)') + kpi('Ẩn khỏi menu', n.hidden, 'vẫn mở được bằng link') + kpi('Đóng hẳn', n.closed, 'hiện màn "tạm ẩn"') + kpi('Bài nổi bật', esc((coinById(c.featured) || {}).name || 'Bài mới nhất'), 'đầu trang tổng hợp') + '</div>'
   }
 
   function renderStories() {
@@ -203,7 +204,7 @@
         var vers = allPaths(c)
         var row = '<tr class="' + (changed ? 'chg' : '') + '" data-id="' + id + '">' +
           '<td><div class="row" style="flex-wrap:nowrap;gap:4px"><button class="small" data-move="-1" aria-label="Lên"' + (i === 0 ? ' disabled' : '') + '>↑</button><button class="small" data-move="1" aria-label="Xuống"' + (i === d.order.length - 1 ? ' disabled' : '') + '>↓</button></div></td>' +
-          '<td><div class="coin">' + logo(c) + '<div><b>' + esc(c.name) + ' <span>' + esc(c.sym) + '</span></b><span>' + esc((o.tag && o.tag.vi) || c.tag.vi) + '</span></div></div></td>' +
+          '<td><div class="coin">' + logo(c) + '<div><b>' + esc(c.name) + ' <span>' + esc(c.sym) + '</span></b><span>' + esc((o.tag && o.tag.vi) || c.tag.vi) + '</span> ' + tabPill(c) + '</div></div></td>' +
           '<td><a href="' + SITE_ROOT + o.version + '" target="_blank" rel="noreferrer"><img class="thumb" src="' + c.cover + '" alt="Mở ' + esc(c.name) + '"></a></td>' +
           '<td><div class="seg">' + ['show', 'hidden', 'closed'].map(function (st) { return '<button data-state="' + st + '" class="' + (o.state === st ? 'on ' + st : '') + '">' + STATE_VI[st] + '</button>' }).join('') + '</div></td>' +
           '<td>' + (vers.length > 1 ? '<select data-version aria-label="Phiên bản">' + vers.map(function (v) { return '<option value="' + v + '"' + (o.version === v ? ' selected' : '') + '>' + v.replace(/\/$/, '') + '</option>' }).join('') + '</select>' : '<span class="muted">' + o.version.replace(/\/$/, '') + '</span>') + '</td>' +
