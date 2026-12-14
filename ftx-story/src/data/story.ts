@@ -37,7 +37,11 @@ export type Text = {
 /** the strip under the top bar: FTT's price ($) and how much customer money had gone through the pipe ($ billions). null = not known to the public */
 export type Hud = { when: { vi: string; en: string }; ftt: number | null; drained: number | null };
 export type Screen = { scene: SceneKey; tone: Tone; flow: 0 | 1; hud: Hud; vi: Text; en: Text };
-export type Chapter = { vi: string; en: string; screens: Screen[] };
+/** code = the floor shown on the elevator display; room = the floor's name stencilled on the wall */
+export type Chapter = { vi: string; en: string; code: string; room: { vi: string; en: string }; screens: Screen[] };
+
+/** every stop the elevator passes, top to bottom (R = roof, used by the cover) */
+export const STOPS = ["R", "6", "5", "4", "3", "2", "1", "B1", "B2", "B3"];
 
 const W = (vi: string, en: string) => ({ vi, en });
 
@@ -117,6 +121,8 @@ export const chapters: Chapter[] = [
   {
     vi: "Hai toà nhà, một ông chủ",
     en: "Two buildings, one owner",
+    code: "6",
+    room: { vi: "Sảnh kính", en: "Glass lobby" },
     screens: [
       {
         scene: "exchange",
@@ -201,6 +207,8 @@ export const chapters: Chapter[] = [
   {
     vi: "Mặt tiền hào nhoáng",
     en: "The shining shopfront",
+    code: "5",
+    room: { vi: "Sân khấu", en: "The stage" },
     screens: [
       {
         scene: "valuation",
@@ -287,6 +295,8 @@ export const chapters: Chapter[] = [
   {
     vi: "Ống ngầm",
     en: "The hidden pipe",
+    code: "4",
+    room: { vi: "Phòng máy", en: "Server room" },
     screens: [
       {
         scene: "allowNeg",
@@ -371,6 +381,8 @@ export const chapters: Chapter[] = [
   {
     vi: "Tiền tự in: FTT",
     en: "Self-printed money: FTT",
+    code: "3",
+    room: { vi: "Xưởng in FTT", en: "FTT print room" },
     screens: [
       {
         scene: "ftt",
@@ -455,6 +467,8 @@ export const chapters: Chapter[] = [
   {
     vi: "9 ngày tháng 11",
     en: "Nine days in November",
+    code: "2",
+    room: { vi: "Giếng trời", en: "The atrium" },
     screens: [
       {
         scene: "nov2",
@@ -537,6 +551,8 @@ export const chapters: Chapter[] = [
   {
     vi: "Mặt tiền sập",
     en: "The shopfront falls",
+    code: "B1",
+    room: { vi: "Hầm két", en: "The vault" },
     screens: [
       {
         scene: "bankrupt",
@@ -619,6 +635,8 @@ export const chapters: Chapter[] = [
   {
     vi: "Ra toà",
     en: "In court",
+    code: "B2",
+    room: { vi: "Phòng hồ sơ", en: "Evidence room" },
     screens: [
       {
         scene: "arrest",
@@ -701,6 +719,8 @@ export const chapters: Chapter[] = [
   {
     vi: "Trả lại tiền, và bài học",
     en: "Paying back, and the lesson",
+    code: "B3",
+    room: { vi: "Phòng chia tiền", en: "Payout room" },
     screens: [
       {
         scene: "payback",

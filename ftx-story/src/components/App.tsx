@@ -1,27 +1,37 @@
 "use client";
 /**
- * Scroll engine: one fixed stage. Each screen owns a stretch of scroll = HOLD + MOVE viewport heights.
- * During HOLD the screen stands still (text never moves) while its scene plays with progress p.
- * During MOVE the plank tips: the current screen tilts away and the next one swings in.
- * Only the current (and, while moving, the next) screen is drawn.
+ * Elevator engine. The page is one tall building; scrolling rides an elevator down it.
+ * Every screen is a stop of HOLD viewport heights (nothing moves, you read). Between two screens on the same
+ * floor there is a short SAME stretch (the wall sign swaps). Between floors there is a longer RIDE stretch:
+ * the doors close, the display counts down the floors, the doors open on the next floor.
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { I18nProvider } from "@/lib/i18n";
-import { chapters } from "@/data/story";
+import { chapters, STOPS } from "@/data/story";
 import { useReducedMotion } from "@/hooks/useMedia";
 import TopBar from "./TopBar";
-import Rail from "./Rail";
 import Stage from "./Stage";
 import Footer from "./Footer";
 
 export const HOLD = 1.0;
-export const MOVE = 0.5;
+export const SAME = 0.5;
+export const RIDE = 1.1;
 
-export type Flat = { ci: number; si: number }; // chapter index, screen index (ci = -1 for the cover)
+export type Flat = { ci: number; si: number }; // chapter index, screen index (ci = -1 for the cover, on the roof)
 export const FLAT: Flat[] = [{ ci: -1, si: 0 }, ...chapters.flatMap((c, ci) => c.screens.map((_, si) => ({ ci, si })))];
 export const chapterStart = (ci: number) => FLAT.findIndex((f) => f.ci === ci);
+/** gap after stop i (in viewport heights) */
+const GAP: number[] = FLAT.map((f, i): number => (i === FLAT.length - 1 ? 0 : FLAT[i + 1].ci !== f.ci ? RIDE : SAME));
+/** where each stop starts (in viewport heights) */
+export const START = FLAT.map((_, i) => GAP.slice(0, i).reduce((a: number, g: number) => a + HOLD + g, 0));
+/** the elevator's position in STOPS for stop i */
+export const stopPos = (i: number) => {
+  const f = FLAT[i];
+  return f.ci < 0 ? 0 : STOPS.indexOf(chapters[f.ci].code);
+};
 
-export type ScrollState = { i: number; p: number; t: number; prog: number };
+/** i = stop, p = 0..1 reading progress, t = 0..1 progress of the move to the next stop, ride = that move changes floor */
+export type ScrollState = { i: number; p: number; t: number; ride: boolean; prog: number };
 
 function useStableVh() {
   const [vh, setVh] = useState(800);
@@ -30,7 +40,6 @@ function useStableVh() {
     let h = window.innerHeight;
     setVh(h);
     const on = () => {
-      // ignore the small height changes caused by the phone's address bar showing/hiding
       if (window.innerWidth !== w || Math.abs(window.innerHeight - h) > 160) {
         w = window.innerWidth;
         h = window.innerHeight;
@@ -46,28 +55,24 @@ function useStableVh() {
 function Inner() {
   const vh = useStableVh();
   const reduced = useReducedMotion();
-  const step = vh * (HOLD + MOVE);
-  const hold = vh * HOLD;
   const n = FLAT.length;
-  const spacer = (n - 1) * step + hold + vh;
-  const [st, setSt] = useState<ScrollState>({ i: 0, p: 0, t: 0, prog: 0 });
+  const endVh = START[n - 1] + HOLD;
+  const spacer = (endVh + 1) * vh;
+  const [st, setSt] = useState<ScrollState>({ i: 0, p: 0, t: 0, ride: false, prog: 0 });
   const raf = useRef(0);
 
   useEffect(() => {
     const calc = () => {
       raf.current = 0;
-      const y = Math.max(0, window.scrollY);
-      let i = Math.min(n - 1, Math.floor(y / step));
-      const local = y - i * step;
-      let p = Math.min(1, local / hold);
-      let t = i < n - 1 ? Math.min(1, Math.max(0, (local - hold) / (step - hold))) : 0;
-      if (t >= 1) {
-        i = Math.min(n - 1, i + 1);
-        p = 0;
-        t = 0;
-      }
-      const prog = Math.min(1, y / ((n - 1) * step));
-      setSt((s) => (s.i === i && Math.abs(s.p - p) < 0.002 && Math.abs(s.t - t) < 0.002 && Math.abs(s.prog - prog) < 0.001 ? s : { i, p, t, prog }));
+      const y = Math.max(0, window.scrollY) / vh;
+      let i = 0;
+      while (i < n - 1 && START[i + 1] <= y) i++;
+      const local = y - START[i];
+      const p = Math.min(1, local / HOLD);
+      const t = i < n - 1 ? Math.min(1, Math.max(0, (local - HOLD) / GAP[i])) : 0;
+      const ride = i < n - 1 && GAP[i] === RIDE;
+      const prog = Math.min(1, y / START[n - 1]);
+      setSt((s) => (s.i === i && Math.abs(s.p - p) < 0.002 && Math.abs(s.t - t) < 0.002 && Math.abs(s.prog - prog) < 0.001 ? s : { i, p, t, ride, prog }));
     };
     const on = () => {
       if (!raf.current) raf.current = requestAnimationFrame(calc);
@@ -78,18 +83,14 @@ function Inner() {
       window.removeEventListener("scroll", on);
       if (raf.current) cancelAnimationFrame(raf.current);
     };
-  }, [step, hold, n]);
+  }, [vh, n]);
 
-  const go = useCallback(
-    (idx: number) => window.scrollTo({ top: Math.max(0, idx * step + 2), behavior: reduced ? "auto" : "smooth" }),
-    [step, reduced]
-  );
+  const go = useCallback((idx: number) => window.scrollTo({ top: Math.max(0, START[idx] * vh + 2), behavior: reduced ? "auto" : "smooth" }), [vh, reduced]);
 
-  // keyboard: arrows / page keys jump a whole screen
   useEffect(() => {
     const on = (e: KeyboardEvent) => {
       if (e.target instanceof HTMLElement && /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
-      if (window.scrollY > (n - 1) * step + hold) return;
+      if (window.scrollY > endVh * vh) return;
       if (["ArrowDown", "PageDown", " "].includes(e.key)) {
         e.preventDefault();
         go(Math.min(n - 1, st.i + 1));
@@ -100,16 +101,15 @@ function Inner() {
     };
     window.addEventListener("keydown", on);
     return () => window.removeEventListener("keydown", on);
-  }, [go, st.i, st.p, st.t, n, step, hold]);
+  }, [go, st.i, st.p, st.t, n, vh, endVh]);
 
   const ci = FLAT[st.i].ci;
-  const stage = useMemo(() => <Stage st={st} reduced={reduced} />, [st, reduced]);
+  const stage = useMemo(() => <Stage st={st} reduced={reduced} go={go} />, [st, reduced, go]);
 
   return (
     <>
-      <TopBar ci={ci} idx={st.i} prog={st.prog} go={go} />
+      <TopBar ci={ci} go={go} />
       {stage}
-      <Rail prog={st.prog} ci={ci} go={go} />
       <div aria-hidden style={{ height: spacer }} />
       <Footer go={go} />
     </>

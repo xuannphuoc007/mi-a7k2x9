@@ -1,10 +1,12 @@
 import type { Metadata, Viewport } from "next";
-import "@fontsource/be-vietnam-pro/400.css";
-import "@fontsource/be-vietnam-pro/500.css";
-import "@fontsource/be-vietnam-pro/600.css";
-import "@fontsource/be-vietnam-pro/700.css";
-import "@fontsource/be-vietnam-pro/800.css";
-import "@fontsource/be-vietnam-pro/900.css";
+import "@fontsource/archivo/vietnamese-400.css";
+import "@fontsource/archivo/latin-400.css";
+import "@fontsource/archivo/vietnamese-600.css";
+import "@fontsource/archivo/latin-600.css";
+import "@fontsource/archivo/vietnamese-800.css";
+import "@fontsource/archivo/latin-800.css";
+import "@fontsource/archivo/vietnamese-900.css";
+import "@fontsource/archivo/latin-900.css";
 import "@fontsource/ibm-plex-mono/vietnamese-500.css";
 import "@fontsource/ibm-plex-mono/latin-500.css";
 import "@fontsource/ibm-plex-mono/vietnamese-600.css";
