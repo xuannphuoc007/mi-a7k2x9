@@ -91,6 +91,10 @@
       tag: { vi: 'Cửa sau', en: 'The Back Door' },
       intro: { vi: 'Sàn lớn thứ hai thế giới và quỹ Alameda chung một chủ: ống ngầm 8 tỷ đô tiền khách, đồng FTT tự in, 9 ngày sụp đổ tháng 11/2022, án 25 năm cho SBF và 5 đợt trả tiền "120% mà vẫn thiệt".', en: 'The world\'s second-biggest exchange and Alameda under one owner: an $8 billion back door for customer money, the self-printed FTT, nine days in November 2022, SBF\'s 25 years and the "120% but still short" payouts.' },
       versions: [{ path: 'ftx/', label: { vi: 'Vụ sụp đổ FTX', en: 'The FTX Collapse' } }] },
+    { id: 'bybit', kind: 'event', cover: here('covers/bybit.jpg'), name: 'Bybit', sym: '2025', logo: img('bybit.png'), wide: true, color: '#f7a600',
+      tag: { vi: 'Màn hình nói dối', en: 'The Lying Screen' },
+      intro: { vi: 'Vụ trộm tiền số lớn nhất lịch sử: một tệp tải về, một trang web bị cài mã độc, ba người ký thấy đúng mà ký sai, 1,5 tỷ USD ETH mất trong vài phút, 72 giờ sàn không đóng cửa và 10 ngày hacker Triều Tiên rửa tiền.', en: 'The largest crypto theft on record: one download, a tampered website, three signers who saw the right order and signed the wrong one, $1.5 billion of ETH gone in minutes, 72 hours with the doors open and ten days of North Korean laundering.' },
+      versions: [{ path: 'bybit/', label: { vi: 'Vụ hack Bybit 2025', en: 'The 2025 Bybit Hack' } }] },
   ]
   COINS.forEach(function (c) { if (c.kind !== 'event') c.kind = 'coin' })
 

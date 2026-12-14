@@ -1,0 +1,31 @@
+@import "tailwindcss";
+
+:root {
+  --cream: #fff9ec;
+  --ink: #17181e;
+  --orange: #f7a600;
+  --mono: "JetBrains Mono", ui-monospace, monospace;
+}
+html { background: var(--cream); }
+body {
+  margin: 0;
+  background: var(--cream);
+  color: var(--ink);
+  font-family: "Be Vietnam Pro", system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+.mono { font-family: var(--mono); }
+.tnum { font-variant-numeric: tabular-nums; }
+.scan {
+  background-image: repeating-linear-gradient(0deg, rgba(247, 166, 0, 0.045) 0 1px, transparent 1px 4px);
+}
+.dots {
+  background-image: radial-gradient(rgba(23, 24, 30, 0.08) 1px, transparent 1.2px);
+  background-size: 18px 18px;
+}
+@keyframes blink { 50% { opacity: 0.25; } }
+.blink { animation: blink 1.2s steps(2) infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .blink { animation: none; }
+}
