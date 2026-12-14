@@ -387,7 +387,7 @@ function Valuation({ q, lang }: P) {
       <g opacity={k} transform="translate(430 60)">
         <rect x={0} y={0} width={140} height={84} rx={8} fill="#fff" stroke={INK} strokeWidth={3} />
         <image href={asset("/ftx-logo.png")} x={20} y={12} width={100} height={32} />
-        <Label x={70} y={72} text={L(lang, "định giá", "valuation")} size={20} color={DSTEEL} />
+        <Label x={70} y={72} text={L(lang, "giá trị", "worth")} size={20} color={DSTEEL} />
       </g>
       <Arrow x1={210} y1={250} x2={262} y2={150} color={GOLD} w={6} o={k} />
     </g>
@@ -655,7 +655,7 @@ function Bankrupt({ q, lang }: P) {
       <g transform="rotate(-3 220 220)">
         <rect x={70} y={40} width={300} height={350} fill="#fff" stroke={INK} strokeWidth={4} />
         <Label x={220} y={86} text={L(lang, "ĐƠN PHÁ SẢN", "BANKRUPTCY PETITION")} size={22} />
-        <Label x={220} y={116} text={L(lang, "Chương 11 · Delaware, Mỹ", "Chapter 11 · Delaware, US")} size={18} color={DSTEEL} weight={700} />
+        <Label x={220} y={116} text={L(lang, "nộp cho toà án Mỹ", "filed with a US court")} size={18} color={DSTEEL} weight={700} />
         <rect x={110} y={140} width={220} height={58} rx={4} fill="#f1f3f5" stroke={INK} strokeWidth={2} />
         <image href={asset("/ftx-logo.png")} x={165} y={150} width={110} height={36} />
         {[220, 244, 268, 292, 316].map((y, i) => (
@@ -674,7 +674,7 @@ function Bankrupt({ q, lang }: P) {
         <Label x={485} y={160} text={L(lang, "\"Tôi từ chức\"", "\"I resign\"")} size={22} />
       </g>
       <g opacity={smooth(seg(q, 0.6, 0.95))}>
-        <Label x={485} y={290} text={L(lang, "Người tiếp quản:", "Taken over by:")} size={20} color={DSTEEL} weight={700} />
+        <Label x={485} y={290} text={L(lang, "Người vào xử lý:", "Taken over by:")} size={20} color={DSTEEL} weight={700} />
         <Label x={485} y={320} text="John J. Ray III" size={22} />
       </g>
     </g>
@@ -684,7 +684,7 @@ function Bankrupt({ q, lang }: P) {
 function Hole({ q, lang }: P) {
   const parts = [
     { v: 8, c: RED, vi: "khách gửi tiền", en: "depositors" },
-    { v: 1.7, c: GOLD, vi: "người góp vốn", en: "investors" },
+    { v: 1.7, c: GOLD, vi: "người bỏ vốn", en: "investors" },
     { v: 1.3, c: DSTEEL, vi: "bên cho vay", en: "lenders" },
   ];
   let acc = 0;
@@ -766,12 +766,12 @@ function Verdict({ q, lang }: P) {
           <path d={`M${56 + i * 76} 72 L${68 + i * 76} 86 L${90 + i * 76} 58`} fill="none" stroke="#fff" strokeWidth={6} strokeLinecap="round" strokeLinejoin="round" />
         </g>
       ))}
-      <Label x={300} y={146} text={L(lang, "7/7 cáo buộc: có tội", "7 of 7 counts: guilty")} size={26} o={k} />
-      <Label x={40} y={214} text={L(lang, "Công tố đề nghị", "Prosecutors asked")} size={22} anchor="start" color={DSTEEL} />
+      <Label x={300} y={146} text={L(lang, "7/7 tội danh: có tội", "7 of 7 charges: guilty")} size={26} o={k} />
+      <Label x={40} y={214} text={L(lang, "Bên buộc tội xin", "Prosecutors asked")} size={22} anchor="start" color={DSTEEL} />
       <rect x={40} y={226} width={500 * bar} height={40} fill="#e1e5ea" stroke={INK} strokeWidth={3} />
       <rect x={40 + 400 * bar} y={226} width={100 * bar} height={40} fill="#c3c9d0" />
       <Label x={540} y={214} text={L(lang, "40–50 năm", "40–50 yrs")} size={22} anchor="end" o={bar} />
-      <Label x={40} y={314} text={L(lang, "Thẩm phán tuyên", "The judge gave")} size={22} anchor="start" color={DSTEEL} />
+      <Label x={40} y={314} text={L(lang, "Thẩm phán phạt", "The judge gave")} size={22} anchor="start" color={DSTEEL} />
       <rect x={40} y={326} width={250 * bar} height={40} fill={RED} stroke={INK} strokeWidth={3} />
       <Label x={300} y={356} text={L(lang, "25 năm", "25 years")} size={26} anchor="start" color={RED} o={bar} />
       <Label x={300} y={404} text={L(lang, "+ nộp lại 11 tỷ $", "+ forfeit $11B")} size={22} o={bar} />
@@ -791,8 +791,8 @@ function Appeal({ q, lang }: P) {
           <Label x={X(y)} y={y === 2026 ? 290 : 262} text={String(y)} size={22} />
         </g>
       ))}
-      <Tag x={X(2024) + 20} y={170} text={L(lang, "tuyên án", "sentenced")} size={18} fill={PAPER} anchor="start" />
-      <Tag x={X(2026)} y={120} text={L(lang, "6/2026: kháng cáo thua", "Jun 2026: appeal lost")} size={20} fill={RED} color="#fff" anchor="start" o={seg(q, 0.25, 0.5)} />
+      <Tag x={X(2024) + 20} y={170} text={L(lang, "bị phạt", "sentenced")} size={18} fill={PAPER} anchor="start" />
+      <Tag x={X(2026)} y={120} text={L(lang, "6/2026: xin xử lại, thua", "Jun 2026: appeal lost")} size={20} fill={RED} color="#fff" anchor="start" o={seg(q, 0.25, 0.5)} />
       <line x1={X(2026)} x2={X(2026)} y1={130} y2={208} stroke={RED} strokeWidth={3} opacity={seg(q, 0.25, 0.5)} />
       <Tag x={X(2044)} y={170} text={L(lang, "sớm nhất ra tù", "earliest release")} size={18} fill="#d3efdd" color={GREEN} stroke={GREEN} anchor="end" o={seg(q, 0.7, 1)} />
       <g opacity={seg(q, 0.45, 0.8)}>
