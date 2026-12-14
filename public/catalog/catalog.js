@@ -87,6 +87,10 @@
       tag: { vi: 'Cái bập bênh gãy đôi', en: 'The Seesaw That Snapped' },
       intro: { vi: 'Đồng UST hứa luôn bằng 1 đô mà không giữ đô thật, được đỡ bằng đồng LUNA: lãi 19,5%, tuần sụp đổ tháng 5/2022, 40 tỷ đô bốc hơi, chuỗi domino, Do Kwon bỏ trốn và án 15 năm.', en: 'UST promised $1 without holding real dollars, propped up by LUNA: the 19.5% interest, the May 2022 crash, $40 billion gone, the dominoes, Do Kwon on the run and his 15-year sentence.' },
       versions: [{ path: 'luna/', label: { vi: 'Terra / Luna', en: 'Terra / Luna' } }] },
+    { id: 'ftx', kind: 'event', cover: here('covers/ftx.jpg'), name: 'FTX', sym: '2022', logo: img('ftx.png'), wide: true, color: '#02a6c2',
+      tag: { vi: 'Cửa sau', en: 'The Back Door' },
+      intro: { vi: 'Sàn lớn thứ hai thế giới và quỹ Alameda chung một chủ: ống ngầm 8 tỷ đô tiền khách, đồng FTT tự in, 9 ngày sụp đổ tháng 11/2022, án 25 năm cho SBF và 5 đợt trả tiền "120% mà vẫn thiệt".', en: 'The world\'s second-biggest exchange and Alameda under one owner: an $8 billion back door for customer money, the self-printed FTT, nine days in November 2022, SBF\'s 25 years and the "120% but still short" payouts.' },
+      versions: [{ path: 'ftx/', label: { vi: 'Vụ sụp đổ FTX', en: 'The FTX Collapse' } }] },
   ]
   COINS.forEach(function (c) { if (c.kind !== 'event') c.kind = 'coin' })
 
