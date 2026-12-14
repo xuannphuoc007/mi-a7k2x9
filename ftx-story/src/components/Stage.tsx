@@ -273,27 +273,23 @@ export default function Stage({ st, reduced, go }: { st: ScrollState; reduced: b
   const hf = FLAT[hudIdx];
   const hud: Hud = hf.ci >= 0 ? chapters[hf.ci].screens[hf.si].hud : { when: { vi: "", en: "" }, ftt: 40, drained: null };
   const ci = FLAT[showIdx].ci;
-  const shake = !reduced && close > 0.97 ? Math.sin(t * 90) * 1.5 : 0;
+  const shake = 0;
 
   return (
     <>
       <Shaft pos={pos} code={code} dir={dir} hud={hud} ci={ci} go={go} lang={lang} />
       <Strip code={code} dir={dir} hud={hud} lang={lang} />
       <div className="fixed bottom-0 left-0 right-0 top-[94px] z-10 overflow-hidden bg-[#0b2a33] md:left-[128px] md:top-[52px]" aria-live="polite">
-        {fadeNext > 0 ? (
-          <>
-            <div className="absolute inset-0" style={{ opacity: 1 }}>
-              <StopView idx={i} p={p} active={false} />
+        {/* stable keys: a stop keeps the same component while it is on screen, so its entry animation never replays */}
+        {(fadeNext > 0 ? [i, i + 1] : [showIdx]).map((idx) => {
+          const incoming = fadeNext > 0 && idx === i + 1;
+          const style: React.CSSProperties = incoming ? (reduced ? { opacity: fadeNext } : { clipPath: `inset(${(1 - fadeNext) * 100}% 0 0 0)` }) : {};
+          return (
+            <div key={idx} className="absolute inset-0" style={{ ...style, zIndex: incoming ? 2 : 1 }}>
+              <StopView idx={idx} p={idx === i ? p : 0} active={idx === showIdx || incoming} />
             </div>
-            <div className="absolute inset-0" style={reduced ? { opacity: fadeNext } : { clipPath: `inset(${(1 - fadeNext) * 100}% 0 0 0)` }}>
-              <StopView idx={i + 1} p={0} active />
-            </div>
-          </>
-        ) : (
-          <div className="absolute inset-0">
-            <StopView idx={showIdx} p={showIdx === i ? p : 0} active />
-          </div>
-        )}
+          );
+        })}
         <Doors close={close} code={code} shake={shake} />
       </div>
     </>

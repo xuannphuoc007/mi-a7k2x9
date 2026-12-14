@@ -281,48 +281,70 @@ function Portrait({ x, y, size }: { x: number; y: number; size: number }) {
 /* ───────────── chapter 1: two buildings, one owner ───────────── */
 
 function Exchange({ q, t, lang }: P) {
-  const k = smooth(seg(q, 0.05, 0.8));
+  const k = smooth(seg(q, 0.05, 0.7));
   const drop = (i: number) => {
-    const s = seg((t * 0.6 + i / 3) % 1, 0, 1);
-    return { x: 150 + (i - 1) * 30, y: lerp(150, 320, s), o: s < 0.92 ? 1 : 0 };
+    const s = (t * 0.55 + i / 3) % 1;
+    return { y: lerp(262, 410, s), o: s < 0.9 ? 1 : 0 };
   };
   return (
     <g>
-      <Street />
-      <Vault level={0.35 + k * 0.5} />
-      <Shop />
-      <Office />
-      <rect x={250} y={258} width={140} height={150} fill={SOIL} opacity={0.45} />
+      {/* back wall with the sign */}
+      <rect x={0} y={0} width={600} height={300} fill="#e3f4f7" />
+      <rect x={40} y={24} width={200} height={54} rx={6} fill="#fff" stroke={INK} strokeWidth={4} />
+      <image href={asset("/ftx-logo.png")} x={75} y={32} width={130} height={42} />
+      {/* screen on the wall: the balance */}
+      <g opacity={k}>
+        <rect x={360} y={100} width={210} height={110} rx={8} fill={INK} />
+        <Label x={465} y={136} text={L(lang, "Số dư của bạn", "Your balance")} size={20} color="#9fc3cb" weight={700} />
+        <Label x={465} y={180} text={L(lang, "3.000 USDT", "3,000 USDT")} size={30} color="#bdeef6" />
+      </g>
+      {/* the counter */}
+      <rect x={150} y={230} width={440} height={34} fill={TEAL} stroke={INK} strokeWidth={4} />
+      <rect x={170} y={264} width={400} height={60} fill="#c6eef5" stroke={INK} strokeWidth={4} />
+      {/* the chute down to the floor below */}
+      <rect x={300} y={252} width={44} height={170} fill="#efe7da" stroke={INK} strokeWidth={4} />
       {[0, 1, 2].map((i) => {
         const c = drop(i);
-        return <Coin key={i} x={c.x} y={c.y} r={11} kind={i === 1 ? "btc" : "usdt"} o={c.o * k} />;
+        return <Coin key={i} x={322} y={c.y} r={12} kind={i === 1 ? "btc" : "usdt"} o={c.o * k} />;
       })}
-      <Tag x={145} y={44} text={L(lang, "Số dư trên app", "Balance in the app")} fill={PAPER} size={22} />
-      <Arrow x1={145} y1={56} x2={145} y2={76} />
-      <Tag x={420} y={330} text={L(lang, "Két thật ở đây", "The real vault")} fill="#efe7da" size={22} o={k} />
-      <Arrow x1={330} y1={330} x2={250} y2={330} o={k} />
-      <Label x={470} y={100} text={L(lang, "(chưa nói tới)", "(more on this later)")} size={20} color={DSTEEL} weight={700} o={0.9} />
+      <Ha x={80} y={220} s={1.35} />
+      <Coin x={150} y={214} r={13} kind="usdt" o={1 - k * 0.6} />
+      <Tag x={465} y={62} text={L(lang, "Bạn thấy: con số", "You see: a number")} size={20} fill={PAPER} o={k} />
+      <Tag x={460} y={372} text={L(lang, "Tiền thật: xuống két ↓", "Real money: to the vault ↓")} size={20} fill="#efe7da" o={k} />
     </g>
   );
 }
 
 function Twins({ q, lang }: P) {
-  const k = smooth(seg(q, 0.1, 0.8));
+  const k = smooth(seg(q, 0.1, 0.7));
+  const k2 = smooth(seg(q, 0.45, 0.9));
+  const plate = (x: number, fill: string, logo: React.ReactNode, a: string, b: string) => (
+    <g>
+      <rect x={x} y={232} width={220} height={150} rx={8} fill={fill} stroke={INK} strokeWidth={4} />
+      {logo}
+      <Label x={x + 110} y={330} text={a} size={22} />
+      <Label x={x + 110} y={362} text={b} size={b.length > 16 ? 17 : 20} color={DSTEEL} weight={700} />
+    </g>
+  );
   return (
     <g>
-      <Street />
-      <Vault level={0.85} />
-      <Shop />
-      <Office />
-      <Pipe flow={0} o={0.18 + k * 0.17} />
-      <g opacity={k} transform={`translate(0 ${(1 - k) * -20})`}>
-        <path d="M145 76 V40 H470 V116" fill="none" stroke={INK} strokeWidth={4} strokeDasharray="8 7" />
-        <rect x={210} y={14} width={190} height={50} rx={8} fill={INK} />
-        <Label x={305} y={48} text={L(lang, "Chủ: SBF", "Owner: SBF")} size={26} color="#fff" />
+      <Portrait x={300} y={78} size={116} />
+      <Label x={300} y={170} text="SBF" size={24} />
+      <path d="M300 178 V200 H150 V232 M300 200 H450 V232" fill="none" stroke={INK} strokeWidth={5} opacity={k} />
+      {plate(40, "#ffffff", <image href={asset("/ftx-logo.png")} x={85} y={250} width={130} height={42} />, L(lang, "Sàn · 2019", "Exchange · 2019"), L(lang, "giữ tiền khách", "holds customers' money"))}
+      {plate(340, "#e1e5ea", (
+        <g>
+          <image href={asset("/alameda-mark.png")} x={372} y={250} width={40} height={40} />
+          <text x={420} y={280} fontSize={24} fontWeight={800} fill={INK}>Alameda</text>
+        </g>
+      ), L(lang, "Quỹ · 2017", "Trading firm · 2017"), L(lang, "SBF nắm 90%", "SBF owns 90%"))}
+      {/* the "wall" between them, which turns out to have a hole */}
+      <g opacity={k2}>
+        <line x1={300} y1={240} x2={300} y2={384} stroke={RED} strokeWidth={5} strokeDasharray="10 8" />
+        <circle cx={300} cy={306} r={20} fill="#fff" stroke={RED} strokeWidth={4} />
+        <Label x={300} y={315} text="?" size={26} color={RED} />
       </g>
-      <Tag x={145} y={232} text={L(lang, "sàn · 2019", "exchange · 2019")} size={20} />
-      <Tag x={470} y={232} text={L(lang, "quỹ · 2017", "trading firm · 2017")} size={20} fill="#e1e5ea" />
-      <Label x={470} y={300} text={L(lang, "90% của SBF", "90% SBF's")} size={26} color={INK} o={k} />
+      <Label x={300} y={412} text={L(lang, "bức tường ngăn hai bên có thật không?", "is there really a wall between them?")} size={20} color={RED} o={k2} />
     </g>
   );
 }
@@ -624,25 +646,36 @@ function Nov8({ q, lang }: P) {
 /* ───────────── chapter 6: the shopfront falls ───────────── */
 
 function Bankrupt({ q, lang }: P) {
-  const k = smooth(seg(q, 0.1, 0.8));
-  const signY = lerp(0, 128, k);
+  const k = smooth(seg(q, 0.05, 0.5));
+  const stamp = smooth(seg(q, 0.45, 0.7));
+  const sc = lerp(1.6, 1, stamp);
   return (
     <g>
-      <Street />
-      <Vault level={0.25} />
-      <Pipe flow={1} o={0.6} />
-      <Shop sign={false} open={0} />
-      <Office />
-      {/* the sign being lowered */}
-      <line x1={145} y1={0} x2={145} y2={90 + signY} stroke={INK} strokeWidth={3} />
-      <g transform={`translate(0 ${signY}) rotate(${k * 8} 145 108)`}>
-        <rect x={63} y={90} width={164} height={38} rx={4} fill="#fff" stroke={INK} strokeWidth={3} />
-        <image href={asset("/ftx-logo.png")} x={95} y={94} width={100} height={32} />
+      {/* the filing */}
+      <g transform="rotate(-3 220 220)">
+        <rect x={70} y={40} width={300} height={350} fill="#fff" stroke={INK} strokeWidth={4} />
+        <Label x={220} y={86} text={L(lang, "ĐƠN PHÁ SẢN", "BANKRUPTCY PETITION")} size={22} />
+        <Label x={220} y={116} text={L(lang, "Chương 11 · Delaware, Mỹ", "Chapter 11 · Delaware, US")} size={18} color={DSTEEL} weight={700} />
+        <rect x={110} y={140} width={220} height={58} rx={4} fill="#f1f3f5" stroke={INK} strokeWidth={2} />
+        <image href={asset("/ftx-logo.png")} x={165} y={150} width={110} height={36} />
+        {[220, 244, 268, 292, 316].map((y, i) => (
+          <rect key={y} x={100} y={y} width={i === 4 ? 140 : 240} height={8} rx={4} fill="#d8dde2" opacity={k} />
+        ))}
       </g>
-      <g opacity={smooth(seg(q, 0.55, 0.9))} transform="rotate(-10 450 70)">
-        <rect x={360} y={18} width={190} height={88} rx={6} fill="#fff" stroke={RED} strokeWidth={5} />
-        <Label x={455} y={58} text={L(lang, "PHÁ SẢN", "BANKRUPT")} size={30} color={RED} />
-        <Label x={455} y={92} text="11/11/2022" size={22} color={RED} />
+      <g opacity={stamp} transform={`translate(220 300) rotate(-14) scale(${sc}) translate(-220 -300)`}>
+        <rect x={120} y={262} width={200} height={84} rx={8} fill="none" stroke={RED} strokeWidth={6} />
+        <Label x={220} y={300} text={L(lang, "PHÁ SẢN", "BANKRUPT")} size={30} color={RED} />
+        <Label x={220} y={332} text="11/11/2022" size={22} color={RED} />
+      </g>
+      {/* SBF's resignation note */}
+      <g transform="rotate(5 480 150)" opacity={smooth(seg(q, 0.25, 0.55))}>
+        <rect x={400} y={80} width={170} height={130} fill="#fff3c4" stroke={INK} strokeWidth={3} />
+        <Label x={485} y={124} text={L(lang, "SBF:", "SBF:")} size={22} />
+        <Label x={485} y={160} text={L(lang, "\"Tôi từ chức\"", "\"I resign\"")} size={22} />
+      </g>
+      <g opacity={smooth(seg(q, 0.6, 0.95))}>
+        <Label x={485} y={290} text={L(lang, "Người tiếp quản:", "Taken over by:")} size={20} color={DSTEEL} weight={700} />
+        <Label x={485} y={320} text="John J. Ray III" size={22} />
       </g>
     </g>
   );
@@ -830,30 +863,31 @@ function Gap({ q, lang }: P) {
   );
 }
 
-function Lesson({ q, t, lang }: P) {
-  const k = smooth(seg(q, 0.1, 0.7));
+function Lesson({ q, lang }: P) {
+  const qs = [
+    L(lang, "Tiền khách có để riêng không?", "Is customers' money kept apart?"),
+    L(lang, "Có công bố số tiền đang giữ?", "Does it publish what it holds?"),
+    L(lang, "Chủ sàn có quỹ riêng giao dịch ở đây?", "Does the owner run a fund on it?"),
+  ];
   return (
     <g>
-      <Street />
-      <Shop />
-      <Office />
-      <Vault level={0.9} lock />
-      {/* the pipe, cut and capped */}
-      <g opacity={1 - k * 0.85}>
-        <Pipe flow={0} />
+      <Label x={40} y={52} text={L(lang, "Trước khi gửi tiền, hỏi 3 câu:", "Before you deposit, ask:")} size={24} anchor="start" />
+      {qs.map((t, i) => {
+        const k = smooth(seg(q, 0.1 + i * 0.2, 0.35 + i * 0.2));
+        const y = 100 + i * 86;
+        return (
+          <g key={i}>
+            <rect x={40} y={y} width={520} height={68} rx={8} fill="#fff" stroke={INK} strokeWidth={3} />
+            <rect x={58} y={y + 16} width={36} height={36} rx={6} fill={k > 0.5 ? GREEN : "#fff"} stroke={INK} strokeWidth={3} />
+            <path d={`M${66} ${y + 34} L${74} ${y + 43} L${88} ${y + 24}`} fill="none" stroke="#fff" strokeWidth={5} strokeLinecap="round" strokeLinejoin="round" opacity={k} />
+            <Label x={110} y={y + 42} text={t} size={21} anchor="start" />
+          </g>
+        );
+      })}
+      <g opacity={smooth(seg(q, 0.75, 1))}>
+        <rect x={40} y={360} width={520} height={50} rx={8} fill="#d3efdd" stroke={GREEN} strokeWidth={3} />
+        <Label x={300} y={393} text={L(lang, "Không giao dịch? Rút về ví mình tự giữ.", "Not trading? Move coins to your own wallet.")} size={20} color={GREEN} />
       </g>
-      <g opacity={k}>
-        <rect x={232} y={322} width={26} height={36} fill={GREEN} stroke={INK} strokeWidth={4} />
-        <path d="M300 300 L340 380 M340 300 L300 380" stroke={RED} strokeWidth={8} strokeLinecap="round" />
-        <Tag x={250} y={410} text={L(lang, "két riêng của khách", "customers' own vault")} size={20} fill="#d3efdd" color={GREEN} stroke={GREEN} anchor="start" />
-      </g>
-      <g opacity={smooth(seg(q, 0.45, 0.9))} transform={`translate(470 ${342 + Math.sin(t * 1.5) * 3})`}>
-        <rect x={-60} y={-34} width={120} height={70} rx={10} fill={INK} />
-        <rect x={20} y={-12} width={40} height={26} rx={6} fill={SKY} />
-        <circle cx={34} cy={1} r={5} fill={INK} />
-        <Label x={-12} y={8} text={L(lang, "ví", "wallet")} size={20} color="#fff" />
-      </g>
-      <Label x={470} y={292} text={L(lang, "ví tự giữ", "self-custody")} size={20} color={INK} o={smooth(seg(q, 0.45, 0.9))} />
     </g>
   );
 }
@@ -868,19 +902,6 @@ const MAP: Record<SceneKey, (p: P) => React.ReactElement> = {
   arrest: Arrest, verdict: Verdict, appeal: Appeal,
   payback: Payback, gap: Gap, lesson: Lesson,
 };
-
-/** the cover: the whole story in one picture. Scrolling peels the shopfront away and the pipe starts to run. */
-export function CoverScene({ k, t, lang }: { k: number; t: number; lang: Lang }) {
-  const open = smooth(seg(k, 0, 0.6));
-  const flow = smooth(seg(k, 0.2, 0.8));
-  return (
-    <svg viewBox="0 0 600 420" className="h-full w-full" role="img" aria-label={lang === "vi" ? "Mặt tiền sàn FTX, két tiền khách và ống ngầm sang Alameda" : "FTX's shopfront, the customers' vault and the hidden pipe to Alameda"}>
-      <Cutaway open={open} flow={Math.max(flow, 0.0001)} level={lerp(1, 0.4, flow)} t={t} />
-      <Tag x={145} y={44} text={L(lang, "Mặt tiền", "Shopfront")} size={22} fill={PAPER} />
-      <Tag x={470} y={84} text={L(lang, "Cửa sau", "Back door")} size={22} fill={RED} color="#fff" o={0.35 + flow * 0.65} />
-    </svg>
-  );
-}
 
 function SceneInner({ k, q, lang, reduced, active }: { k: SceneKey; q: number; lang: Lang; reduced: boolean; active: boolean; tone: Tone }) {
   const t = useClock(active, reduced);
