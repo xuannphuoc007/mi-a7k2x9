@@ -18,6 +18,7 @@ export type Widget =
   | { kind: "duo"; items: { title: W; text: W; tone: Tone; icon: Icon }[] }
   | { kind: "questions"; items: { icon: Icon; text: W }[] }
   | { kind: "freeze"; items: { label: W; value: W; tone: Tone }[]; caption: W }
+  | { kind: "route" }
   | { kind: "verdict"; cols: { name: string; tone: Tone; good: W; bad: W }[]; both: W };
 
 export type PlaceKey = "world" | "globe" | "hk" | "panama" | "ny" | "dc" | "seoul" | "svb" | "abudhabi" | "atlantic";
@@ -49,7 +50,13 @@ export type Radar = {
 
 export type Copy = { big: string; head: string; line: string; note?: string };
 export type Screen = { radar: Radar; vi: Copy; en: Copy; widget: Widget; link?: { href: string; label: W } };
-export type Chapter = { title: W; date: W; who: "usdt" | "usdc" | "both"; ticker: W[]; screens: Screen[] };
+export type Q = "enough" | "where" | "freeze";
+export const QUESTIONS: Record<Q, { text: W; color: string; icon: Icon }> = {
+  enough: { text: W("Có đủ tiền không?", "Is there enough money?"), color: "#ff8a1f", icon: "eye" },
+  where: { text: W("Tiền gửi ở đâu?", "Where is the money kept?"), color: "#ff3b30", icon: "bank" },
+  freeze: { text: W("Ai có quyền khoá tiền?", "Who can freeze it?"), color: "#3d95dc", icon: "lock" },
+};
+export type Chapter = { title: W; date: W; who: "usdt" | "usdc" | "both"; ticker: W[]; screens: Screen[]; short: W; year: string; q?: Q; bridge?: W };
 
 export const ui = {
   vi: {
@@ -122,6 +129,7 @@ export const cover = {
 export const chapters: Chapter[] = [
   {
     title: W("Trước cơn bão", "Before the storms"),
+    short: W("Mở đầu", "Opening"), year: "",
     date: W("2014 – 2026", "2014 – 2026"),
     who: "both",
     ticker: [W("Trời quang: USDT 1,00 · USDC 1,00", "Clear skies: USDT 1.00 · USDC 1.00"), W("Bản tin gồm 8 cơn bão, 2018–2026", "Tonight: 8 storms, 2018–2026")],
@@ -146,21 +154,16 @@ export const chapters: Chapter[] = [
       },
       {
         radar: { at: "globe", zoom: 0.85, all: true },
-        vi: { big: "3 câu hỏi", head: "Cơn bão nào cũng thổi vào một trong ba chỗ này.", line: "Bản tin đi qua 8 năm, từ 2018 đến 2026. Mỗi cơn bão làm lộ ra một chỗ yếu của lời hứa 1 đổi 1." },
-        en: { big: "3 questions", head: "Every storm hits one of these three weak spots.", line: "The bulletin covers eight years, 2018 to 2026. Each storm exposed one weak spot in the one-for-one promise." },
-        widget: {
-          kind: "questions",
-          items: [
-            { icon: "eye", text: W("Công ty có thật sự giữ đủ tiền không?", "Does the company really hold enough money?") },
-            { icon: "bank", text: W("Tiền đó gửi ở đâu, có an toàn không?", "Where is that money kept, and is it safe?") },
-            { icon: "lock", text: W("Ai có quyền khoá tiền của bạn?", "Who can freeze your money?") },
-          ],
-        },
+        vi: { big: "8 cơn bão", head: "Lộ trình của bản tin này.", line: "Ta đi lần lượt từ 2018 đến 2026. Mỗi cơn bão chạm vào một trong ba câu hỏi: có đủ tiền không, tiền gửi ở đâu, ai có quyền khoá tiền." },
+        en: { big: "8 storms", head: "Tonight’s route.", line: "We go in order from 2018 to 2026. Each storm hits one of three questions: is there enough money, where is it kept, who can freeze it." },
+        widget: { kind: "route" },
       },
     ],
   },
   {
     title: W("Gió giật: USDT rớt 0,92", "Gusts: USDT falls to 0.92"),
+    short: W("USDT 0,92", "USDT 0.92"), year: "2018", q: "enough",
+    bridge: W("Mọi chuyện bắt đầu ở Hồng Kông, nơi đặt sàn Bitfinex, công ty chị em của Tether.", "It starts in Hong Kong, home of Bitfinex, Tether’s sister company."),
     date: W("Tháng 10/2018", "October 2018"),
     who: "usdt",
     ticker: [W("USDT chạm 0,92 đô, thấp nhất 18 tháng", "USDT touches $0.92, an 18-month low"), W("Bitcoin ở Bitfinex đắt hơn sàn khác", "Bitcoin on Bitfinex costs more than elsewhere")],
@@ -200,6 +203,8 @@ export const chapters: Chapter[] = [
   },
   {
     title: W("Bão Bitfinex: lỗ hổng 850 triệu", "Storm Bitfinex: an $850m hole"),
+    short: W("Lỗ 850 triệu", "$850m hole"), year: "2019", q: "enough",
+    bridge: W("Tin đồn tháng 10/2018 không phải vô cớ. Năm 2019, New York công bố chuyện thật đằng sau.", "The October 2018 rumours weren’t baseless. In 2019 New York revealed what was really going on."),
     date: W("2018 – 2019", "2018 – 2019"),
     who: "usdt",
     ticker: [W("New York: Bitfinex lấy ít nhất 700 triệu đô từ quỹ của Tether", "New York: Bitfinex took at least $700m from Tether’s reserves"), W("Bitfinex gọi cáo buộc là “sai sự thật”", "Bitfinex calls the claims “false”")],
@@ -245,6 +250,8 @@ export const chapters: Chapter[] = [
   },
   {
     title: W("Mưa phiếu phạt", "A hail of fines"),
+    short: W("Án phạt", "Fines"), year: "2021", q: "enough",
+    bridge: W("Sau khi bị phanh phui, các cơ quan Mỹ tính sổ với Tether.", "Once it was exposed, US authorities settled the score with Tether."),
     date: W("Năm 2021", "2021"),
     who: "usdt",
     ticker: [W("Tether, Bitfinex nộp 18,5 triệu đô cho New York", "Tether, Bitfinex pay New York $18.5m"), W("CFTC phạt Tether 41 triệu đô", "CFTC fines Tether $41m")],
@@ -283,6 +290,8 @@ export const chapters: Chapter[] = [
   },
   {
     title: W("Bão Terra", "Storm Terra"),
+    short: W("Terra", "Terra"), year: "2022", q: "enough",
+    bridge: W("Một năm sau án phạt, lời hứa của Tether bị thử thật sự: người ta ồ ạt đòi tiền.", "A year after the fines, Tether’s promise was truly tested: people rushed to cash out."),
     date: W("Tháng 5/2022", "May 2022"),
     who: "usdt",
     ticker: [W("UST của Terra sụp, USDT chạm 0,95 đô", "Terra’s UST collapses, USDT touches $0.95"), W("Tether: hơn 10 tỷ đô đã được trả lại", "Tether: over $10bn paid out")],
@@ -317,6 +326,8 @@ export const chapters: Chapter[] = [
   },
   {
     title: W("Đợt sương giá đầu tiên", "The first frost"),
+    short: W("Khoá ví", "First freeze"), year: "2022", q: "freeze",
+    bridge: W("Cũng năm 2022, một kiểu bão mới xuất hiện: tiền không thiếu, mà bị khoá. Nhân vật chính giờ là Circle.", "Also in 2022 a new kind of storm appeared: not missing money but frozen money. Now Circle takes centre stage."),
     date: W("Tháng 8/2022", "August 2022"),
     who: "usdc",
     ticker: [W("Mỹ trừng phạt Tornado Cash", "US sanctions Tornado Cash"), W("Circle khoá USDC ở các địa chỉ bị cấm", "Circle freezes USDC at banned addresses")],
@@ -362,6 +373,8 @@ export const chapters: Chapter[] = [
   },
   {
     title: W("Bão SVB", "Storm SVB"),
+    short: W("SVB", "SVB"), year: "2023", q: "where",
+    bridge: W("Circle minh bạch hơn Tether, nhưng tiền dự trữ vẫn phải gửi ở ngân hàng. Và ngân hàng có thể sập.", "Circle is more open than Tether, but its reserves still sit in banks. And banks can fail."),
     date: W("Tháng 3/2023", "March 2023"),
     who: "usdc",
     ticker: [W("Ngân hàng SVB bị đóng cửa", "SVB bank shut down"), W("3,3 tỷ đô của USDC kẹt ở SVB", "$3.3bn of USDC reserves stuck at SVB"), W("USDT không có tiền ở SVB", "Tether: no exposure to SVB")],
@@ -401,6 +414,8 @@ export const chapters: Chapter[] = [
   },
   {
     title: W("Đợt rét đầu 2026", "The early-2026 cold snap"),
+    short: W("Khoá nhầm", "Freeze rows"), year: "2026", q: "freeze",
+    bridge: W("Ba năm sau, quyền khoá tiền của Circle bị chê từ cả hai phía: khoá nhầm, rồi lại không khoá.", "Three years on, Circle’s freeze power drew fire from both sides: wrong freezes, then no freeze."),
     date: W("Tháng 3–4/2026", "March–April 2026"),
     who: "usdc",
     ticker: [W("Circle khoá 16 ví, mở lại 1", "Circle freezes 16 wallets, unfreezes 1"), W("232 triệu USDC bị trộm đi qua cầu của Circle", "232m stolen USDC crossed Circle’s bridge")],
@@ -445,6 +460,8 @@ export const chapters: Chapter[] = [
   },
   {
     title: W("Đêm Binance và sau bão", "The Binance night, and after"),
+    short: W("Binance", "Binance"), year: "2026", q: "freeze",
+    bridge: W("Rồi đêm 29/10/2026, nút khoá được dùng ở quy mô lớn nhất từ trước tới nay.", "Then on the night of 29 October 2026, the freeze button was used on the biggest scale ever."),
     date: W("Tháng 10/2026", "October 2026"),
     who: "both",
     ticker: [W("Binance mất khoảng 6,3 tỷ đô", "Binance loses about $6.3bn"), W("Tether khoá ≈ 1,57 tỷ USDT · Circle khoá ≈ 823 triệu USDC", "Tether freezes ≈ 1.57bn USDT · Circle ≈ 823m USDC")],

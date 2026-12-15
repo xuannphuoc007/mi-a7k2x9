@@ -1,6 +1,6 @@
 "use client";
 /** Between chapters: a red BREAKING slab sweeps across, names the next bulletin, then sweeps away. */
-import { chapters, ui } from "@/data/story";
+import { chapters, ui, QUESTIONS } from "@/data/story";
 import { useI18n } from "@/lib/i18n";
 import { asset } from "@/lib/asset";
 import { Ico } from "./Widgets";
@@ -45,7 +45,16 @@ export default function Bumper({ t, ci, reduced }: { t: number; ci: number; redu
             {ui[lang].bulletin} {nn(ci + 1)} / {nn(chapters.length)}
           </div>
           <div className="cond mt-1 text-[54px] font-black uppercase leading-[1.02] text-white drop-shadow-[0_4px_0_rgba(11,29,77,0.35)] md:text-[110px]">{ch.title[lang]}</div>
-          <div className="mono mt-4 inline-block rounded-[4px] bg-white px-3 py-1 text-[15px] font-bold text-[#0b1d4d] md:text-[18px]">{ch.date[lang]}</div>
+          <div className="mt-4 flex flex-wrap items-center gap-2">
+            <span className="mono inline-block rounded-[4px] bg-white px-3 py-1 text-[15px] font-bold text-[#0b1d4d] md:text-[18px]">{ch.date[lang]}</span>
+            {ch.q && (
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-[#0b1d4d] px-3 py-1 text-[14px] font-extrabold text-white md:text-[16px]">
+                <Ico k={QUESTIONS[ch.q].icon} size={16} color={QUESTIONS[ch.q].color} />
+                {QUESTIONS[ch.q].text[lang]}
+              </span>
+            )}
+          </div>
+          {ch.bridge && <p className="m-0 mt-4 max-w-[760px] text-[17px] font-semibold leading-snug text-white md:text-[22px]">{ch.bridge[lang]}</p>}
         </div>
       </div>
     </div>

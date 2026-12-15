@@ -1,9 +1,9 @@
 "use client";
 import { useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
-import { chapters, cover, ui } from "@/data/story";
+import { chapters, cover, ui, QUESTIONS } from "@/data/story";
 import { useI18n } from "@/lib/i18n";
 import { asset } from "@/lib/asset";
-import WidgetView, { TONE } from "./Widgets";
+import WidgetView, { TONE, Ico } from "./Widgets";
 import { TOP_H, TICK_H, accentOf, type Geo } from "@/lib/layout";
 
 const nn = (n: number) => String(n).padStart(2, "0");
@@ -134,6 +134,22 @@ export default function Bulletin({ geo, ci, si, alpha, shift, reduced }: { geo: 
         className={`flex flex-col text-[#0b1d4d] ${m ? (geo.compact ? "gap-2 px-[18px] pb-11 pt-3" : "gap-2.5 px-[18px] pb-12 pt-3.5") : "gap-3 px-6 pb-6 pt-5"}`}
         style={{ animation: reduced ? undefined : "rise .5s ease-out both" }}
       >
+        {(si === 0 && ch.bridge) || ch.q ? (
+          <div className="flex flex-col gap-1.5">
+            {si === 0 && ch.bridge && (
+              <p className={`m-0 border-l-0 font-semibold italic leading-snug text-[#56658a] ${m ? "text-[13.5px]" : "text-[15px]"}`}>
+                <span className="not-italic">↪ </span>
+                {ch.bridge[lang]}
+              </p>
+            )}
+            {ch.q && (
+              <span className="inline-flex items-center gap-1.5 self-start rounded-full px-2.5 py-[3px] text-[12px] font-extrabold text-white" style={{ background: QUESTIONS[ch.q].color }}>
+                <Ico k={QUESTIONS[ch.q].icon} size={13} />
+                {QUESTIONS[ch.q].text[lang]}
+              </span>
+            )}
+          </div>
+        ) : null}
         <div className={`cond font-black uppercase leading-[1.02] tnum ${m ? (geo.compact ? "text-[36px]" : "text-[42px]") : "text-[60px]"}`} style={{ color: accent }}>
           {c.big}
         </div>

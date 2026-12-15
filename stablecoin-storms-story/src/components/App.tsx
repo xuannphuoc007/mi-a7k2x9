@@ -13,6 +13,7 @@ import TopBar from "./TopBar";
 import Ticker from "./Ticker";
 import Bulletin, { CoverCard } from "./Bulletin";
 import Bumper from "./Bumper";
+import Timeline from "./Timeline";
 import Footer from "./Footer";
 import { TOP_H, TICK_H, type Geo } from "@/lib/layout";
 
@@ -215,6 +216,7 @@ function Inner() {
       ) : (
         <Bulletin key={`${shown.ci}-${shown.si}`} geo={geo} ci={shown.ci} si={shown.si} alpha={cardAlpha} shift={cardShift} reduced={reduced} />
       )}
+      {shown.ci >= 0 && <Timeline geo={geo} ci={shown.ci} go={go} />}
       {st.bump && moving && <Bumper t={st.t} ci={nxt.ci} reduced={reduced} />}
       <TopBar ci={ci} go={go} prog={st.prog} />
       <Ticker items={ticker} breaking={st.bump && moving} />

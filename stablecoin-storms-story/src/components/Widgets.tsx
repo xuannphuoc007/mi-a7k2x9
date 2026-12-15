@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import type { Icon, L, Tone, Widget } from "@/data/story";
-import { ui } from "@/data/story";
+import { ui, chapters, QUESTIONS } from "@/data/story";
 import { asset } from "@/lib/asset";
 
 export const TONE: Record<Tone, { fg: string; bg: string; grad: string; text: string }> = {
@@ -282,6 +282,31 @@ export default function WidgetView({ w, lang, reduced }: { w: Widget; lang: L; r
           </div>
           <div className="mt-1.5 text-[13px] font-semibold text-[#3d4b6e]">{w.caption[lang]}</div>
         </div>
+      );
+    case "route":
+      return (
+        <ol className="m-0 flex list-none flex-col gap-1 p-0">
+          {chapters.map((c, i) =>
+            !c.q ? null : (
+              <li key={i} className="grid grid-cols-[22px_42px_1fr_auto] items-center gap-2 rounded-[8px] bg-[#f2f5fb] px-2 py-1.5">
+                <span className="cond text-[15px] font-black text-[#ff3b30]">{i}</span>
+                <span className="mono text-[11.5px] font-bold text-[#56658a]">{c.year}</span>
+                <span className="min-w-0 truncate text-[13.5px] font-bold leading-tight text-[#0b1d4d]">{c.title[lang]}</span>
+                <span className="flex h-[22px] w-[22px] items-center justify-center rounded-full text-white" style={{ background: QUESTIONS[c.q].color }} title={QUESTIONS[c.q].text[lang]}>
+                  <Ico k={QUESTIONS[c.q].icon} size={13} />
+                </span>
+              </li>
+            ),
+          )}
+          <li className="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-[11.5px] font-bold text-[#3d4b6e]">
+            {(Object.keys(QUESTIONS) as (keyof typeof QUESTIONS)[]).map((k) => (
+              <span key={k} className="flex items-center gap-1">
+                <span className="inline-block h-2.5 w-2.5 rounded-full" style={{ background: QUESTIONS[k].color }} />
+                {QUESTIONS[k].text[lang]}
+              </span>
+            ))}
+          </li>
+        </ol>
       );
     case "verdict":
       return (
