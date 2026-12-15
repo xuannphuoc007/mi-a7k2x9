@@ -166,9 +166,9 @@
     dismiss: { vi: 'Ẩn thông báo', en: 'Dismiss' },
     sub2: { vi: 'Hai loại bài: tìm hiểu từng đồng coin, và kể lại những vụ sụp đổ, vụ hack lớn. Tất cả viết cho người mới.', en: 'Two kinds of story: one explainer per coin, and the big collapses and hacks retold. All written for beginners.' },
     coinsK: { vi: 'Từng đồng coin', en: 'One coin at a time' },
-    coinsD: { vi: 'Mỗi bài trả lời: coin này là gì, dùng để làm gì, ai đứng sau và rủi ro ở đâu.', en: 'Each answers: what the coin is, what it is for, who is behind it and where the risks are.' },
+    coinsD: { vi: 'Mỗi đồng coin là gì, dùng làm gì, rủi ro ở đâu.', en: 'What each coin is, what it is for, where the risks are.' },
     eventsK: { vi: 'Sự kiện lớn', en: 'Big events' },
-    eventsD: { vi: 'Những vụ sụp đổ và vụ hack chấn động thị trường, kể lại từng bước. Xếp theo thời gian.', en: 'The collapses and hacks that shook the market, retold step by step. In date order.' },
+    eventsD: { vi: 'Những vụ sụp đổ, vụ hack lớn, kể lại từng bước.', en: 'The big collapses and hacks, retold step by step.' },
     seeCoins: { vi: 'Xem {n} bài coin ↓', en: 'See {n} coin stories ↓' },
     seeEvents: { vi: 'Xem {n} sự kiện ↓', en: 'See {n} big events ↓' },
     timeline: { vi: 'Dòng thời gian', en: 'Timeline' },
@@ -219,11 +219,18 @@
 
   /** one section: kicker, title + count, one line of explanation, then a plain grid of covers */
   function sectionHTML(id, k, list, desc) {
-    return '<section class="sec3" id="' + id + '">' +
-      '<header class="sh3"><h2>' + esc(tr(k)) + '<span>' + list.length + '</span></h2><p>' + esc(tr(desc)) + '</p></header>' +
+    return '<section class="sec3">' +
+      '<header class="sh3" id="' + id + '"><h2>' + esc(tr(k)) + '<span>' + list.length + '</span></h2><p>' + esc(tr(desc)) + '</p></header>' +
       '<div class="grid3">' + (list.length ? list.map(function (c) { return '<div>' + coverHTML(c, false) + '</div>' }).join('') : '<p class="none">' + esc(tr(T.empty)) + '</p>') + '</div></section>'
   }
   /** a quiet table of contents: both sections are on the page, this only says so and jumps */
+  /** coins and big events side by side, same width, same header, same cards: neither one comes first */
+  function splitHTML(pre) {
+    return '<div class="split">' +
+      sectionHTML(pre + 'coin', T.coinsK, inTab('coin'), T.coinsD) +
+      sectionHTML(pre + 'event', T.eventsK, eventsByYear(), T.eventsD) +
+    '</div>'
+  }
   function navHTML(pre) {
     return '<nav class="toc" aria-label="' + esc(tr(T.kicker)) + '">' +
       '<a href="#' + pre + 'event" data-go="' + pre + 'event">' + esc(tr(T.eventsK)) + ' <span>' + inTab('event').length + '</span></a>' +
@@ -280,12 +287,18 @@
   ].join('')
 
   var SEC_CSS = [
-    '.sec3{scroll-margin-top:12px}',
+    '.sh3{scroll-margin-top:12px}',
     '.sh3{display:flex;align-items:baseline;justify-content:space-between;gap:8px 24px;flex-wrap:wrap;border-bottom:1px solid rgba(22,24,29,.16);padding-bottom:12px;margin-bottom:22px}',
     '.sh3 h2{margin:0;font:800 clamp(24px,2.6vw,32px)/1.1 CatSerif,Georgia,serif;letter-spacing:-.01em;color:#16181d}',
     '.sh3 h2 span{margin-left:10px;font:700 14px/1 CatSans,system-ui,sans-serif;color:#8a8d95;letter-spacing:0}',
     '.sh3 p{margin:0;font:500 14.5px/1.5 CatSans,system-ui,sans-serif;color:#5c5f67;max-width:56ch}',
     '.grid3{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(240px,100%),1fr));gap:32px 24px}',
+    '.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto auto;grid-auto-flow:column;gap:0 clamp(20px,3vw,44px);align-items:start}',
+    '.split .sec3{display:contents}',
+    '.split .sh3{align-self:stretch}',
+    '.split .sh3{display:block}.split .sh3 p{margin-top:6px}',
+    '.split .grid3{grid-template-columns:repeat(auto-fill,minmax(min(220px,100%),1fr));gap:28px 20px}',
+    '@media (max-width:640px){.split{gap:0 12px}.split .grid3{grid-template-columns:1fr;gap:20px}.split .sh3 h2{font-size:19px}.split .sh3 h2 span{margin-left:5px;font-size:12px}.split .sh3 p{font-size:13px}.split .mt{font-size:16px}.split .who{font-size:11.5px;gap:5px}.split .in{display:none}}',
     '.toc{display:flex;gap:6px 22px;flex-wrap:wrap}',
     '.toc a{font:700 14.5px/1 CatSans,system-ui,sans-serif;color:#16181d;text-decoration:none;padding:6px 0;border-bottom:2px solid transparent}',
     '.toc a:hover{border-bottom-color:#16181d}.toc a span{margin-left:4px;color:#8a8d95;font-weight:700}',
@@ -294,8 +307,7 @@
   var HUB_CSS = [
     '.hubtoc{padding:16px 0;border-bottom:1px solid rgba(22,24,29,.16)}',
     '.feat{padding:clamp(26px,4vw,44px) 0;border-bottom:1px solid rgba(22,24,29,.16)}',
-    '.hub .sec3{padding-top:clamp(34px,5vw,56px)}',
-    '.hub .sec3:last-child{padding-bottom:56px}',
+    '.hub .split{padding:clamp(30px,4.5vw,52px) 0 56px}',
   ].join('')
 
   var TOAST_CSS = [
@@ -316,7 +328,7 @@
     '.shade{position:fixed;inset:0;z-index:2147483001;background:rgba(12,14,20,.45);opacity:0;pointer-events:none;transition:opacity .2s}',
     '.panel{position:fixed;top:0;left:0;bottom:0;z-index:2147483002;width:min(780px,100vw);background:#f6f1e7;color:#16181d;transform:translateX(-102%);transition:transform .28s cubic-bezier(.2,.8,.2,1);display:flex;flex-direction:column;box-shadow:10px 0 40px rgba(10,12,20,.3)}',
     '.open .shade{opacity:1;pointer-events:auto}.open .panel{transform:none}',
-    '.top{display:flex;align-items:flex-start;gap:12px;padding:20px 22px 14px}',
+    '.top{display:flex;align-items:flex-start;gap:12px;padding:20px 22px 16px;border-bottom:1px solid rgba(22,24,29,.16)}',
     '.k{font:800 11.5px/1 CatSans,system-ui,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:#7a5a1e}',
     '.top h2{margin:8px 0 0;font:800 clamp(26px,4vw,36px)/1.02 CatSerif,Georgia,serif;letter-spacing:-.015em}',
     '.top p{margin:8px 0 0;font:500 14px/1.45 CatSans,system-ui,sans-serif;color:#4a4d55;max-width:44ch}',
@@ -326,9 +338,9 @@
     '.none{grid-column:1/-1;font:500 15px/1.5 CatSans,system-ui,sans-serif;color:#5c5f67}',
     '.scroll{overflow-y:auto;flex:1;padding:6px 22px 26px}',
     '.panel .toc{padding:12px 22px;border-bottom:1px solid rgba(22,24,29,.16);flex:none}',
-    '.panel .sec3{padding-top:22px}',
+    '.panel .split{padding-top:20px}',
     '.panel .sh3{margin-bottom:16px;padding-bottom:10px}.panel .sh3 h2{font-size:24px}.panel .sh3 p{font-size:13.5px}',
-    '.panel .grid3{grid-template-columns:repeat(auto-fill,minmax(min(200px,100%),1fr));gap:24px 18px}',
+    '.panel .split .grid3{grid-template-columns:1fr;gap:22px}',
     SEC_CSS,
     '.lbl b{margin-left:6px;background:rgba(255,255,255,.18);padding:3px 5px;font-size:11px;border-radius:3px}',
     '.foot{padding:14px 22px 18px;border-top:1px solid rgba(22,24,29,.15)}',
@@ -341,7 +353,7 @@
     '.closed h1{margin:10px 0 0;font:800 clamp(34px,6vw,64px)/1.02 CatSerif,Georgia,serif;letter-spacing:-.02em}',
     '.closed p{margin:12px 0 26px;font:500 17px/1.5 CatSans,system-ui,sans-serif;color:#3d4048}',
     '.closed .list{padding:0;overflow:visible}',
-    '@media (max-width:640px){.scroll{padding:4px 16px 22px}.panel .toc{padding:10px 16px}.panel .grid3{grid-template-columns:1fr 1fr;gap:20px 14px}.toast{left:10px;bottom:62px;right:10px;transform:none;max-width:none;bottom:10px;padding:10px}.fab{left:10px;bottom:10px;padding:5px 10px 5px 6px;font-size:13px;gap:6px}.mini{width:52px}.mini img{width:34px;height:22px}.mini img:nth-child(2){left:9px}.mini img:nth-child(3){left:18px}.mt{font-size:17px}.in{display:none}.top{padding:16px}}',
+    '@media (max-width:640px){.scroll{padding:4px 16px 22px}.panel .toc{padding:10px 16px}.toast{left:10px;bottom:62px;right:10px;transform:none;max-width:none;bottom:10px;padding:10px}.fab{left:10px;bottom:10px;padding:5px 10px 5px 6px;font-size:13px;gap:6px}.mini{width:52px}.mini img{width:34px;height:22px}.mini img:nth-child(2){left:9px}.mini img:nth-child(3){left:18px}.mt{font-size:17px}.in{display:none}.top{padding:16px}}',
     '@media (prefers-reduced-motion:reduce){.panel,.shade,.shot{transition:none}}',
   ].join('')
 
@@ -366,8 +378,6 @@
       // the thumbnails on the button mix both kinds, so it is clear there is more than coins
       var pick = ev.filter(function (c) { return c.id !== curCoin }).slice(-2).concat(co.filter(function (c) { return c.id !== curCoin }).slice(-1))
       var mini = pick.map(function (c) { return '<img src="' + c.cover + '" alt="">' }).join('')
-      var evSec = sectionHTML('cc-event', T.eventsK, ev, T.eventsD)
-      var coSec = sectionHTML('cc-coin', T.coinsK, co, T.coinsD)
       wrap.className = opened ? 'open' : ''
       wrap.innerHTML =
         '<button class="fab" aria-haspopup="dialog" aria-expanded="' + opened + '"><span class="mini" aria-hidden="true">' + mini + '</span><span class="lbl">' + esc(tr(T.btn)) + '<b>' + others.length + '</b></span></button>' +
@@ -376,8 +386,7 @@
           '<div class="top"><div><div class="k">' + esc(tr(T.kicker)) + ' · ' + LIST.length + ' ' + esc(tr(T.issues)) + '</div><h2>' + esc(tr(T.title)) + '</h2><p>' + esc(tr(T.sub2)) + '</p></div>' +
           '<div class="ctl"><div class="lang" role="group" aria-label="Language"><button data-l="vi" class="' + (lang === 'vi' ? 'on' : '') + '">VI</button><button data-l="en" class="' + (lang === 'en' ? 'on' : '') + '">EN</button></div>' +
           '<button class="x" aria-label="' + esc(tr(T.close)) + '">✕</button></div></div>' +
-          navHTML('cc-') +
-          '<div class="scroll">' + evSec + coSec + '</div>' +
+          '<div class="scroll">' + splitHTML('cc-') + '</div>' +
           '<div class="foot"><a class="all" href="' + HERE.href + '">' + esc(tr(T.all)) + '</a></div>' +
         '</aside>'
       wrap.querySelector('.fab').onclick = function () { set(true) }
@@ -389,8 +398,6 @@
       wrap.querySelectorAll('.lang button').forEach(function (b) {
         b.onclick = function () { lang = b.getAttribute('data-l'); try { localStorage.setItem(LKEY, lang) } catch (e) {} render(); var f = wrap.querySelector('.lang button.on'); if (f) f.focus() }
       })
-      // big events always come first (few, and easy to miss otherwise); on an event page, bring the current one into view
-      if (opened && evFirst) { var cur = wrap.querySelector('.cv.on'); if (cur) cur.scrollIntoView({ block: 'nearest' }) }
     }
     function set(v) {
       opened = v
@@ -451,11 +458,8 @@
       var feat = LIST.filter(function (c) { return CFG && c.id === CFG.featured })[0] || LIST[LIST.length - 1]
       var ev = eventsByYear()
       el.innerHTML =
-        '<div class="hubtoc">' + navHTML('') + '</div>' +
         (feat ? '<section class="feat"><div class="lbl">' + esc(tr(CFG && CFG.featured === feat.id ? T.featured : T.newest)) + '</div>' + coverHTML(feat, true) + '</section>' : '') +
-        sectionHTML('su-kien', T.eventsK, ev, T.eventsD) +
-        sectionHTML('coin', T.coinsK, co, T.coinsD)
-      el.querySelectorAll('[data-go]').forEach(function (a) { a.setAttribute('href', '#' + (a.getAttribute('data-go') === 'event' ? 'su-kien' : 'coin')); a.removeAttribute('data-go') })
+        splitHTML('').replace('id="event"', 'id="su-kien"')
       document.querySelectorAll('[data-hub-lang]').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-hub-lang') === lang) })
       document.querySelectorAll('[data-t]').forEach(function (n) { var k = n.getAttribute('data-t'); if (T[k]) n.textContent = tr(T[k]) })
       document.title = tr(T.kicker) + ' — ' + (lang === 'vi' ? 'các bài giải thích' : 'explainers')
