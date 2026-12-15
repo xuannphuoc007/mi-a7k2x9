@@ -10,8 +10,9 @@
  * a "New" badge, text overrides, the featured issue on the hub and a site-wide notice. No visits are counted.
  * On the admin page (an element with id="catalog-admin") nothing is mounted; the data is exposed as window.CATALOG.
  *
- * Two tabs: "Coin" (one explainer per coin) and "Sự kiện lớn" / "Big events" (stories about one event, e.g. Mt. Gox).
- * Each entry's kind ('coin' by default, or 'event') decides its tab; issue numbers count within a tab.
+ * Two sections, always both on screen (no tabs, readers rarely clicked the second one): "Coin" (one explainer per coin)
+ * and "Sự kiện lớn" / "Big events" (stories about one event, e.g. Mt. Gox), shown as a dark timeline band by year.
+ * Each entry's kind ('coin' by default, or 'event') decides its section; issue numbers count within a section.
  */
 (function () {
   if (window.__cryptoCatalog) return
@@ -140,7 +141,7 @@
   }
 
   var T = {
-    btn: { vi: 'Coin khác', en: 'Other coins' },
+    btn: { vi: 'Bài khác', en: 'More stories' },
     btnEv: { vi: 'Bài khác', en: 'More stories' },
     subEv: { vi: 'Những biến cố lớn của thị trường crypto, kể lại dạng cuộn cho người mới.', en: 'The big events of the crypto market, told as scroll-through stories for beginners.' },
     empty: { vi: 'Chưa có bài nào trong mục này.', en: 'No stories in this section yet.' },
@@ -163,6 +164,15 @@
     closedT: { vi: 'Bài này đang tạm ẩn để cập nhật.', en: 'This story is hidden for now while it is updated.' },
     closedP: { vi: 'Bạn có thể đọc các bài khác trong thư viện trong lúc chờ.', en: 'You can read the other stories in the library meanwhile.' },
     dismiss: { vi: 'Ẩn thông báo', en: 'Dismiss' },
+    sub2: { vi: 'Hai loại bài: tìm hiểu từng đồng coin, và kể lại những vụ sụp đổ, vụ hack lớn. Tất cả viết cho người mới.', en: 'Two kinds of story: one explainer per coin, and the big collapses and hacks retold. All written for beginners.' },
+    coinsK: { vi: 'Từng đồng coin', en: 'One coin at a time' },
+    coinsD: { vi: 'Mỗi bài trả lời: coin này là gì, dùng để làm gì, ai đứng sau và rủi ro ở đâu.', en: 'Each answers: what the coin is, what it is for, who is behind it and where the risks are.' },
+    eventsK: { vi: 'Sự kiện lớn', en: 'Big events' },
+    eventsD: { vi: 'Những vụ sụp đổ và vụ hack chấn động thị trường, kể lại từng bước như một vụ án.', en: 'The collapses and hacks that shook the market, retold step by step like a case file.' },
+    seeCoins: { vi: 'Xem {n} bài coin ↓', en: 'See {n} coin stories ↓' },
+    seeEvents: { vi: 'Xem {n} sự kiện ↓', en: 'See {n} big events ↓' },
+    timeline: { vi: 'Dòng thời gian', en: 'Timeline' },
+    swipe: { vi: 'Vuốt ngang để xem hết →', en: 'Swipe for more →' },
     hubSub: { vi: 'Các bài giải thích crypto dạng cuộn cho người mới: mỗi coin, mỗi sự kiện lớn là một câu chuyện với hình ảnh riêng.', en: 'Scroll-through crypto explainers for beginners: one story and one look for each coin and each big event.' },
   }
 
@@ -199,6 +209,39 @@
     return '<div class="' + cls + '" role="tablist">' + TABS.map(function (t) {
       return '<button role="tab" data-tab="' + t.id + '" aria-selected="' + (t.id === active) + '" class="' + (t.id === active ? 'on' : '') + '">' + esc(t[lang]) + ' <b>' + inTab(t.id).length + '</b></button>'
     }).join('') + '</div>'
+  }
+
+  /** events in date order (the year is in sym), coins in menu order */
+  var eventsByYear = function () {
+    return inTab('event').map(function (c, i) { return [parseInt(c.sym, 10) || 0, i, c] }).sort(function (a, b) { return a[0] - b[0] || a[1] - b[1] }).map(function (x) { return x[2] })
+  }
+  var fill = function (o, n) { return tr(o).replace('{n}', n) }
+
+  /** the big-events section: a dark band, one column per story, with the year on a timeline above each cover */
+  function bandHTML(id) {
+    var ev = eventsByYear()
+    if (!ev.length) return ''
+    var last = null
+    return '<section class="band"' + (id ? ' id="' + id + '"' : '') + '>' +
+      '<div class="bhd"><div><div class="bk">' + esc(tr(T.eventsK)) + ' <span>' + ev.length + '</span></div><p>' + esc(tr(T.eventsD)) + '</p></div><div class="bt">' + esc(tr(T.timeline)) + ' ' + esc(ev[0].sym) + ' → ' + esc(ev[ev.length - 1].sym) + '<span class="sw">' + esc(tr(T.swipe)) + '</span></div></div>' +
+      '<div class="tl">' + ev.map(function (c) {
+        var y = c.sym === last ? '' : c.sym
+        last = c.sym
+        return '<div class="ti"><div class="yr"><b>' + esc(y) + '</b></div>' + coverHTML(c, false) + '</div>'
+      }).join('') + '</div></section>'
+  }
+
+  /** a small fan of three covers */
+  var fanHTML = function (list) { return '<span class="fan" aria-hidden="true">' + list.slice(0, 3).map(function (c) { return '<img src="' + c.cover + '" alt="">' }).join('') + '</span>' }
+
+  /** the two doors at the top of the library: coins, big events */
+  function doorsHTML() {
+    var co = inTab('coin')
+    var ev = eventsByYear()
+    return '<nav class="doors" aria-label="' + esc(tr(T.kicker)) + '">' +
+      '<a class="door" href="#coin">' + fanHTML(co) + '<span class="dk">' + esc(tr(T.coinsK)) + ' <b>' + co.length + '</b></span><span class="dd">' + esc(tr(T.coinsD)) + '</span><span class="dl">' + co.map(function (c) { return esc(c.sym) }).join(' · ') + '</span><span class="dg">' + esc(fill(T.seeCoins, co.length)) + '</span></a>' +
+      '<a class="door dark" href="#su-kien">' + fanHTML(ev.slice().reverse()) + '<span class="dk">' + esc(tr(T.eventsK)) + ' <b>' + ev.length + '</b></span><span class="dd">' + esc(tr(T.eventsD)) + '</span><span class="dl">' + ev.map(function (c) { return esc(c.name) + ' ' + esc(c.sym) }).join(' · ') + '</span><span class="dg">' + esc(fill(T.seeEvents, ev.length)) + '</span></a>' +
+    '</nav>'
   }
 
   function logoHTML(c, size) {
@@ -250,6 +293,49 @@
     '@media (max-width:720px){.cv.big{grid-template-columns:1fr}}',
   ].join('')
 
+  var BAND_CSS = [
+    '.band{background:#16130f;color:#f4ecdd;background-image:radial-gradient(rgba(255,240,210,.05) 1px,transparent 1.2px);background-size:8px 8px}',
+    '.bhd{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap}',
+    '.bk{font:800 clamp(24px,3vw,34px)/1.05 CatSerif,Georgia,serif;letter-spacing:-.01em;color:#fff}',
+    '.bk span{display:inline-block;vertical-align:middle;margin-left:6px;background:#e0322c;color:#fff;font:800 13px/1 CatSans,system-ui,sans-serif;padding:5px 7px}',
+    '.bhd p{margin:8px 0 0;font:500 15px/1.5 CatSans,system-ui,sans-serif;color:#d7cbb6;max-width:52ch}',
+    '.bt{font:800 11.5px/1 CatSans,system-ui,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:#e3b25a}.bt .sw{display:none;margin-top:8px;letter-spacing:.04em;text-transform:none;font-size:13px;color:#d7cbb6}',
+    '.tl{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(196px,1fr);gap:20px;overflow-x:auto;padding:4px 2px 18px;scroll-snap-type:x mandatory}',
+    '.ti{scroll-snap-align:start;position:relative}',
+    '.yr{position:relative;height:40px;margin-bottom:10px;border-bottom:2px solid rgba(244,236,221,.25)}',
+    '.ti:not(:last-child) .yr{margin-right:-20px}',
+    '@media (max-width:900px){.bt .sw{display:block}}',
+    '.yr b{position:absolute;left:0;bottom:-1px;transform:translateY(50%);background:#e3b25a;color:#16130f;font:800 13px/1 CatSans,system-ui,sans-serif;padding:5px 8px;letter-spacing:.04em}',
+    '.yr b:empty{display:none}',
+    '.band .cv{color:#f4ecdd}.band .mt{color:#fff}.band .in{color:#cdbfa8}.band .who{color:#e2d6c2}.band .who i{color:#a8997f}',
+    '.band .shot{border-color:rgba(255,255,255,.12);box-shadow:0 14px 28px -14px rgba(0,0,0,.8)}',
+    '.band .no{background:#e0322c}',
+    '.band .lg{background:#fff}.band .lg.wide{background:#fff;padding:2px 4px;border-radius:2px}',
+  ].join('')
+
+  var HUB_CSS = [
+    '.doors{display:grid;grid-template-columns:1fr 1fr;gap:clamp(14px,2vw,24px);padding:clamp(20px,3vw,32px) 0;border-bottom:1px solid rgba(22,24,29,.2)}',
+    '.door{position:relative;display:flex;flex-direction:column;gap:8px;padding:22px 22px 20px;min-height:250px;text-decoration:none;color:#16181d;background:#fffaf0;border:2px solid #16181d;box-shadow:6px 6px 0 #16181d;transition:transform .15s,box-shadow .15s}',
+    '.door:hover,.door:focus-visible{transform:translate(-2px,-2px);box-shadow:8px 8px 0 #16181d}',
+    '.door.dark{background:#16130f;color:#f4ecdd;border-color:#16130f;box-shadow:6px 6px 0 #e0322c}.door.dark:hover{box-shadow:8px 8px 0 #e0322c}',
+    '.fan{position:relative;display:block;height:92px;margin-bottom:6px}',
+    '.fan img{position:absolute;top:6px;width:132px;height:82px;object-fit:cover;border:2px solid #fff;box-shadow:0 6px 14px rgba(0,0,0,.3)}',
+    '.fan img:nth-child(1){left:0;transform:rotate(-6deg)}.fan img:nth-child(2){left:78px;transform:rotate(2deg);z-index:1}.fan img:nth-child(3){left:156px;transform:rotate(7deg)}',
+    '.dk{font:800 clamp(28px,3.4vw,44px)/1 CatSerif,Georgia,serif;letter-spacing:-.015em}',
+    '.dk b{display:inline-block;vertical-align:middle;margin-left:6px;background:#16181d;color:#fff;font:800 14px/1 CatSans,system-ui,sans-serif;padding:5px 7px}.dark .dk b{background:#e0322c}',
+    '.dd{font:500 clamp(15px,1.3vw,17px)/1.45 CatSans,system-ui,sans-serif;color:#3d4048;max-width:44ch}.dark .dd{color:#d7cbb6}',
+    '.dl{font:700 12.5px/1.5 CatSans,system-ui,sans-serif;color:#7a5a1e;letter-spacing:.02em}.dark .dl{color:#e3b25a}',
+    '.dg{margin-top:auto;align-self:flex-start;font:800 14px/1 CatSans,system-ui,sans-serif;background:#16181d;color:#fff;padding:11px 14px}.dark .dg{background:#e0322c}',
+    '.bleed{margin:0 calc(-1 * clamp(16px,4vw,40px))}',
+    '.hubband{padding:clamp(26px,4vw,44px) clamp(16px,4vw,40px) clamp(16px,2vw,24px);scroll-margin-top:10px}',
+    '.hubband .tl{grid-auto-columns:minmax(200px,1fr);gap:22px}.hubband .ti:not(:last-child) .yr{margin-right:-22px}',
+    '.sec2{display:flex;align-items:center;gap:10px;margin:0;padding-top:clamp(26px,4vw,44px);font:800 clamp(26px,3vw,36px)/1.05 CatSerif,Georgia,serif;letter-spacing:-.01em}',
+    '.sec2 span{background:#16181d;color:#fff;font:800 13px/1 CatSans,system-ui,sans-serif;padding:5px 7px}',
+    '.sd{margin:8px 0 22px;font:500 15.5px/1.5 CatSans,system-ui,sans-serif;color:#3d4048;max-width:60ch}',
+    '#coin{scroll-margin-top:10px}',
+    '@media (max-width:720px){.doors{grid-template-columns:1fr}.door{min-height:0}.fan img{width:104px;height:65px}.fan img:nth-child(2){left:62px}.fan img:nth-child(3){left:124px}.fan{height:78px}.hubband .tl{grid-auto-columns:minmax(200px,78%)}}',
+  ].join('')
+
   var TOAST_CSS = [
     '.toast{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:2147483000;display:flex;gap:12px;align-items:flex-start;max-width:min(560px,calc(100vw - 120px));padding:12px 14px;background:#fffdf6;color:#16181d;border:2px solid #16181d;box-shadow:0 10px 30px rgba(10,12,20,.25);font:600 14px/1.45 CatSans,system-ui,sans-serif}',
     '.toast.warn{background:#fff3df;border-color:#9a6500}.toast b{display:block;font-weight:800;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#7a5a1e;margin-bottom:2px}',
@@ -275,12 +361,16 @@
     '.ctl{margin-left:auto;display:flex;gap:8px;align-items:center;flex:none}',
     '.lang{display:flex;border:1.5px solid #16181d}.lang button{border:0;background:transparent;padding:6px 9px;font:800 12px/1 CatSans,system-ui,sans-serif;cursor:pointer;color:#16181d}.lang button.on{background:#16181d;color:#fff}',
     '.x{width:38px;height:38px;border:1.5px solid #16181d;background:transparent;font:700 18px/1 CatSans,system-ui,sans-serif;cursor:pointer;color:#16181d}',
-    '.tabs{display:flex;gap:4px;padding:0 22px;border-bottom:1px solid rgba(22,24,29,.18);flex:none}',
-    '.tabs button{border:0;background:transparent;padding:13px 12px 10px;margin-bottom:-1px;font:800 14.5px/1 CatSans,system-ui,sans-serif;color:#5c5f67;border-bottom:3px solid transparent;cursor:pointer}',
-    '.tabs button.on{color:#16181d;border-bottom-color:#16181d}.tabs button:focus-visible{outline:2px solid #3b82f6;outline-offset:-2px}',
-    '.tabs b{display:inline-block;margin-left:4px;min-width:20px;padding:3px 5px;background:rgba(22,24,29,.1);font-size:11.5px;font-weight:800}.tabs button.on b{background:#16181d;color:#fff}',
     '.none{grid-column:1/-1;font:500 15px/1.5 CatSans,system-ui,sans-serif;color:#5c5f67}',
-    '.list{overflow-y:auto;padding:22px;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(220px,100%),1fr));gap:26px 20px;align-content:start}',
+    '.scroll{overflow-y:auto;flex:1}',
+    '.jump{display:flex;gap:8px;padding:12px 22px;border-bottom:1px solid rgba(22,24,29,.18);flex:none;flex-wrap:wrap}',
+    '.jump a{display:inline-flex;align-items:center;gap:6px;text-decoration:none;font:800 13.5px/1 CatSans,system-ui,sans-serif;color:#16181d;border:1.5px solid #16181d;padding:8px 10px}',
+    '.jump a.ev{background:#16130f;color:#fff;border-color:#16130f}.jump a b{background:rgba(22,24,29,.12);padding:3px 5px;font-size:11.5px}.jump a.ev b{background:#e0322c;color:#fff}',
+    '.sh{padding:22px 22px 0}.sh .bk{font:800 24px/1.05 CatSerif,Georgia,serif;color:#16181d}.sh .bk span{display:inline-block;vertical-align:middle;margin-left:6px;background:#16181d;color:#fff;font:800 12px/1 CatSans,system-ui,sans-serif;padding:4px 6px}.sh p{margin:6px 0 0;font:500 14px/1.45 CatSans,system-ui,sans-serif;color:#4a4d55}',
+    '.list{padding:18px 22px 26px;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(220px,100%),1fr));gap:26px 20px;align-content:start}',
+    '.panel .band{padding:22px 22px 8px}.panel .tl{grid-auto-columns:minmax(190px,1fr)}.panel .bk{font-size:26px}.panel .bt .sw{display:block}',
+    BAND_CSS,
+    '.lbl b{margin-left:6px;background:#e0322c;padding:3px 5px;font-size:11px}',
     '.foot{padding:14px 22px 18px;border-top:1px solid rgba(22,24,29,.15)}',
     '.all{display:block;text-align:center;padding:13px;background:#16181d;color:#fff;text-decoration:none;font:800 14px/1 CatSans,system-ui,sans-serif}',
     '.all:hover{background:#2a2d35}',
@@ -291,7 +381,7 @@
     '.closed h1{margin:10px 0 0;font:800 clamp(34px,6vw,64px)/1.02 CatSerif,Georgia,serif;letter-spacing:-.02em}',
     '.closed p{margin:12px 0 26px;font:500 17px/1.5 CatSans,system-ui,sans-serif;color:#3d4048}',
     '.closed .list{padding:0;overflow:visible}',
-    '@media (max-width:640px){.tabs{padding:0 12px}.toast{left:96px;right:10px;transform:none;max-width:none;bottom:10px;padding:10px}.fab{left:10px;bottom:10px;padding:5px 7px}.fab .lbl{display:none}.list{padding:16px;grid-template-columns:1fr 1fr;gap:20px 14px}.mt{font-size:17px}.in{display:none}.top{padding:16px}}',
+    '@media (max-width:640px){.jump{padding:10px 12px}.sh{padding:18px 16px 0}.panel .band{padding:18px 16px 6px}.panel .tl{grid-auto-columns:minmax(160px,72%)}.toast{left:10px;bottom:62px;right:10px;transform:none;max-width:none;bottom:10px;padding:10px}.fab{left:10px;bottom:10px;padding:5px 10px 5px 6px;font-size:13px;gap:6px}.mini{width:52px}.mini img{width:34px;height:22px}.mini img:nth-child(2){left:9px}.mini img:nth-child(3){left:18px}.list{padding:14px 16px 22px;grid-template-columns:1fr 1fr;gap:20px 14px}.mt{font-size:17px}.in{display:none}.top{padding:16px}}',
     '@media (prefers-reduced-motion:reduce){.panel,.shade,.shot{transition:none}}',
   ].join('')
 
@@ -307,34 +397,41 @@
     var opened = false
     var me = null
     COINS.forEach(function (c) { if (c.id === curCoin) me = c })
-    var tab = me ? me.kind : 'coin'
+    var evFirst = !!(me && me.kind === 'event')
 
     function render() {
       var others = LIST.filter(function (c) { return c.id !== curCoin })
-      var shown = inTab(tab)
-      var mini = others.slice(-3).map(function (c) { return '<img src="' + c.cover + '" alt="">' }).join('')
+      var co = inTab('coin')
+      var ev = inTab('event')
+      // the thumbnails on the button mix both kinds, so it is clear there is more than coins
+      var pick = ev.filter(function (c) { return c.id !== curCoin }).slice(-2).concat(co.filter(function (c) { return c.id !== curCoin }).slice(-1))
+      var mini = pick.map(function (c) { return '<img src="' + c.cover + '" alt="">' }).join('')
+      var coinsSec = '<section id="cc-coin"><div class="sh"><div class="bk">' + esc(tr(T.coinsK)) + ' <span>' + co.length + '</span></div><p>' + esc(tr(T.coinsD)) + '</p></div>' +
+        '<div class="list">' + (co.length ? co.map(function (c) { return '<div>' + coverHTML(c, false) + '</div>' }).join('') : '<p class="none">' + esc(tr(T.empty)) + '</p>') + '</div></section>'
+      var evSec = bandHTML('cc-event')
       wrap.className = opened ? 'open' : ''
       wrap.innerHTML =
-        '<button class="fab" aria-haspopup="dialog" aria-expanded="' + opened + '"><span class="mini" aria-hidden="true">' + mini + '</span><span class="lbl">' + esc(tr(me && me.kind === 'event' ? T.btnEv : T.btn)) + '</span></button>' +
+        '<button class="fab" aria-haspopup="dialog" aria-expanded="' + opened + '"><span class="mini" aria-hidden="true">' + mini + '</span><span class="lbl">' + esc(tr(T.btn)) + '<b>' + others.length + '</b></span></button>' +
         '<div class="shade"></div>' +
         '<aside class="panel" role="dialog" aria-modal="true" aria-label="' + esc(tr(T.kicker)) + '"' + (opened ? '' : ' inert') + '>' +
-          '<div class="top"><div><div class="k">' + esc(tr(T.kicker)) + ' · ' + LIST.length + ' ' + esc(tr(T.issues)) + '</div><h2>' + esc(tr(T.title)) + '</h2><p>' + esc(tr(tab === 'event' ? T.subEv : T.sub)) + '</p></div>' +
+          '<div class="top"><div><div class="k">' + esc(tr(T.kicker)) + ' · ' + LIST.length + ' ' + esc(tr(T.issues)) + '</div><h2>' + esc(tr(T.title)) + '</h2><p>' + esc(tr(T.sub2)) + '</p></div>' +
           '<div class="ctl"><div class="lang" role="group" aria-label="Language"><button data-l="vi" class="' + (lang === 'vi' ? 'on' : '') + '">VI</button><button data-l="en" class="' + (lang === 'en' ? 'on' : '') + '">EN</button></div>' +
           '<button class="x" aria-label="' + esc(tr(T.close)) + '">✕</button></div></div>' +
-          tabsHTML(tab, 'tabs') +
-          '<div class="list" role="tabpanel">' + (shown.length ? shown.map(function (c) { return '<div>' + coverHTML(c, false) + '</div>' }).join('') : '<p class="none">' + esc(tr(T.empty)) + '</p>') + '</div>' +
+          '<div class="jump"><a href="#cc-coin" data-go="cc-coin">' + esc(tr(T.coinsK)) + ' <b>' + co.length + '</b></a><a class="ev" href="#cc-event" data-go="cc-event">' + esc(tr(T.eventsK)) + ' <b>' + ev.length + '</b></a></div>' +
+          '<div class="scroll">' + evSec + coinsSec + '</div>' +
           '<div class="foot"><a class="all" href="' + HERE.href + '">' + esc(tr(T.all)) + '</a></div>' +
         '</aside>'
       wrap.querySelector('.fab').onclick = function () { set(true) }
       wrap.querySelector('.shade').onclick = function () { set(false) }
       wrap.querySelector('.x').onclick = function () { set(false) }
-      wrap.querySelectorAll('.tabs button').forEach(function (b) {
-        b.onclick = function () { tab = b.getAttribute('data-tab'); render(); var f = wrap.querySelector('.tabs button.on'); if (f) f.focus() }
+      wrap.querySelectorAll('[data-go]').forEach(function (a) {
+        a.onclick = function (e) { e.preventDefault(); var t = wrap.querySelector('#' + a.getAttribute('data-go')); if (t) t.scrollIntoView({ block: 'start', behavior: 'smooth' }) }
       })
       wrap.querySelectorAll('.lang button').forEach(function (b) {
         b.onclick = function () { lang = b.getAttribute('data-l'); try { localStorage.setItem(LKEY, lang) } catch (e) {} render(); var f = wrap.querySelector('.lang button.on'); if (f) f.focus() }
       })
-      if (opened) { var cur = wrap.querySelector('.cv.on'); if (cur) cur.scrollIntoView({ block: 'center' }) }
+      // keep the list at the top (the events band comes first); only slide the timeline to the story being read
+      if (opened && evFirst) { var cur = wrap.querySelector('.band .cv.on'); var tl = wrap.querySelector('.band .tl'); if (cur && tl) tl.scrollLeft = Math.max(0, cur.parentNode.offsetLeft - tl.offsetLeft - 20) }
     }
     function set(v) {
       opened = v
@@ -385,24 +482,25 @@
   function mountHub(el) {
     loadFonts()
     var style = document.createElement('style')
-    style.textContent = CARD_CSS + TOAST_CSS
     document.head.appendChild(style)
-    var htab = /^#(events?|su-kien)/.test(location.hash) ? 'event' : 'coin'
+    style.textContent = CARD_CSS + TOAST_CSS + BAND_CSS + HUB_CSS
+    var first = true
     function render() {
       document.documentElement.lang = lang
-      var shown = inTab(htab)
+      var co = inTab('coin')
       var feat = LIST.filter(function (c) { return CFG && c.id === CFG.featured })[0] || LIST[LIST.length - 1]
       el.innerHTML =
+        doorsHTML() +
         (feat ? '<section class="feat"><div class="lbl">' + esc(tr(CFG && CFG.featured === feat.id ? T.featured : T.newest)) + '</div>' + coverHTML(feat, true) + '</section>' : '') +
-        tabsHTML(htab, 'htabs') +
-        '<h2 class="sec">' + esc(tabName(htab)) + ' <span>' + shown.length + '</span></h2>' +
-        '<div class="grid" role="tabpanel">' + (shown.length ? shown.map(function (c) { return '<div>' + coverHTML(c, false) + '</div>' }).join('') : '<p>' + esc(tr(T.empty)) + '</p>') + '</div>'
-      el.querySelectorAll('.htabs button').forEach(function (b) {
-        b.onclick = function () { htab = b.getAttribute('data-tab'); try { history.replaceState(null, '', htab === 'event' ? '#su-kien' : location.pathname) } catch (e) {} render(); var f = el.querySelector('.htabs button.on'); if (f) f.focus() }
-      })
+        '<div class="bleed">' + bandHTML('su-kien').replace('<section class="band"', '<section class="band hubband"') + '</div>' +
+        '<section id="coin"><h2 class="sec2">' + esc(tr(T.coinsK)) + ' <span>' + co.length + '</span></h2><p class="sd">' + esc(tr(T.coinsD)) + '</p>' +
+        '<div class="grid">' + (co.length ? co.map(function (c) { return '<div>' + coverHTML(c, false) + '</div>' }).join('') : '<p>' + esc(tr(T.empty)) + '</p>') + '</div></section>'
       document.querySelectorAll('[data-hub-lang]').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-hub-lang') === lang) })
       document.querySelectorAll('[data-t]').forEach(function (n) { var k = n.getAttribute('data-t'); if (T[k]) n.textContent = tr(T[k]) })
       document.title = tr(T.kicker) + ' — ' + (lang === 'vi' ? 'các bài giải thích' : 'explainers')
+      // old links to the events tab (#su-kien, #events) now land on the events band
+      if (first && /^#(events?|su-kien)/.test(location.hash)) { var t = document.getElementById('su-kien'); if (t) setTimeout(function () { t.scrollIntoView({ block: 'start' }) }, 50) }
+      first = false
     }
     document.querySelectorAll('[data-hub-lang]').forEach(function (b) {
       b.addEventListener('click', function () { lang = b.getAttribute('data-hub-lang'); try { localStorage.setItem(LKEY, lang) } catch (e) {} render() })
