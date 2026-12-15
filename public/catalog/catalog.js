@@ -1,9 +1,9 @@
 /*
- * Crypto explainer catalogue: one shared "Other coins" menu linking every site in this repo, laid out like a rack of
- * magazine covers (a real screenshot of each site's cover, its metaphor title and a short intro).
+ * Crypto explainer catalogue: one shared "More stories" menu linking every site in this repo, laid out as a plain list:
+ * one row per story (logo tile in the story's colour, name + symbol or year, metaphor title, one line of intro).
  * Add <script src="/mi-a7k2x9/catalog/catalog.js" defer></script> to a page and a "Coin khác" button appears;
  * on the catalogue page itself (an element with id="catalog-hub") it renders the full newsstand.
- * Cover images live in covers/ (960×600 JPEG). Fonts are self-hosted in fonts/ under private family names.
+ * Cover screenshots in covers/ (960×600 JPEG) are used by the admin page only. Fonts are self-hosted in fonts/.
  *
  * Admin settings come from config.json (edited from /admin/): per-coin state (show | hidden = left out of the menu
  * but the page still opens | closed = the page shows a "temporarily hidden" screen), which version to show, order,
@@ -11,8 +11,8 @@
  * On the admin page (an element with id="catalog-admin") nothing is mounted; the data is exposed as window.CATALOG.
  *
  * Two sections, always both on screen (no tabs, readers rarely clicked the second one): "Coin" (one explainer per coin)
- * and "Sự kiện lớn" / "Big events" (stories about one event, e.g. Mt. Gox), shown as a dark timeline band by year.
- * Each entry's kind ('coin' by default, or 'event') decides its section; issue numbers count within a section.
+ * and "Sự kiện lớn" / "Big events" (stories about one event, e.g. Mt. Gox, listed by year). Side by side on wide
+ * screens, stacked on phones with a small jump line. Each entry's kind ('coin' by default, or 'event') decides its section.
  */
 (function () {
   if (window.__cryptoCatalog) return
@@ -148,13 +148,13 @@
     kicker: { vi: 'Thư viện crypto', en: 'Crypto library' },
     title: { vi: 'Chọn một câu chuyện', en: 'Pick a story' },
     sub: { vi: 'Mỗi coin là một bài giải thích dạng cuộn, viết cho người mới.', en: 'Each coin is a scroll-through explainer written for beginners.' },
-    issues: { vi: 'số', en: 'issues' },
+    issues: { vi: 'bài', en: 'stories' },
     issue: { vi: 'Số', en: 'No.' },
     here: { vi: 'Đang xem', en: 'Reading' },
     read: { vi: 'Đọc', en: 'Read' },
     readNow: { vi: 'Đọc ngay →', en: 'Read now →' },
     newest: { vi: 'Số mới nhất', en: 'Latest issue' },
-    featured: { vi: 'Số nổi bật', en: 'Featured issue' },
+    featured: { vi: 'Nổi bật', en: 'Featured' },
     allIssues: { vi: 'Tất cả các số', en: 'All issues' },
     all: { vi: 'Xem cả thư viện →', en: 'See the whole library →' },
     close: { vi: 'Đóng', en: 'Close' },
@@ -201,113 +201,89 @@
   var mainHref = function (c) { return new URL(c.main, ROOT).href }
   var tagOf = function (c) { return (c.tagX && c.tagX[lang]) || tr(c.tag) }
   var introOf = function (c) { return (c.introX && c.introX[lang]) || tr(c.intro) }
-  var issueNo = function (c) { return COINS.filter(function (x) { return x.kind === c.kind }).indexOf(c) + 1 }
-  var tabName = function (id) { var t = TABS.filter(function (x) { return x.id === id })[0]; return t ? t[lang] : '' }
+    var tabName = function (id) { var t = TABS.filter(function (x) { return x.id === id })[0]; return t ? t[lang] : '' }
   var inTab = function (id) { return LIST.filter(function (c) { return c.kind === id }) }
-  /** the tab strip; counts show how many stories each tab holds */
-  function tabsHTML(active, cls) {
-    return '<div class="' + cls + '" role="tablist">' + TABS.map(function (t) {
-      return '<button role="tab" data-tab="' + t.id + '" aria-selected="' + (t.id === active) + '" class="' + (t.id === active ? 'on' : '') + '">' + esc(t[lang]) + ' <b>' + inTab(t.id).length + '</b></button>'
-    }).join('') + '</div>'
-  }
-
   /** events in date order (the year is in sym), coins in menu order */
   var eventsByYear = function () {
     return inTab('event').map(function (c, i) { return [parseInt(c.sym, 10) || 0, i, c] }).sort(function (a, b) { return a[0] - b[0] || a[1] - b[1] }).map(function (x) { return x[2] })
   }
-  var fill = function (o, n) { return tr(o).replace('{n}', n) }
 
-  /** one section: kicker, title + count, one line of explanation, then a plain grid of covers */
-  function sectionHTML(id, k, list, desc) {
-    return '<section class="sec3">' +
-      '<header class="sh3" id="' + id + '"><h2>' + esc(tr(k)) + '<span>' + list.length + '</span></h2><p>' + esc(tr(desc)) + '</p></header>' +
-      '<div class="grid3">' + (list.length ? list.map(function (c) { return '<div>' + coverHTML(c, false) + '</div>' }).join('') : '<p class="none">' + esc(tr(T.empty)) + '</p>') + '</div></section>'
+  function logoHTML(c) {
+    if (c.logo && c.wide) return '<img class="lg wide" src="' + c.logo + '" alt="">'
+    if (c.logo) return '<img class="lg" src="' + c.logo + '" alt="">'
+    return '<span class="lg txt" style="background:' + c.color + '">' + esc(c.sym) + '</span>'
   }
-  /** a quiet table of contents: both sections are on the page, this only says so and jumps */
-  /** coins and big events side by side, same width, same header, same cards: neither one comes first */
-  function splitHTML(pre) {
-    return '<div class="split">' +
+
+  /** one story = one row: logo tile in the coin's colour, name + year/symbol, metaphor title, one line of intro */
+  function rowHTML(c) {
+    var on = c.id === curCoin
+    var feat = !!(CFG && CFG.featured === c.id)
+    var pill = on ? '<b class="pill on">' + esc(tr(T.here)) + '</b>' : feat ? '<b class="pill ft">' + esc(tr(T.featured)) + '</b>' : c.badge === 'new' ? '<b class="pill nw">' + esc(tr(T.isNew)) + '</b>' : ''
+    return '<a class="row' + (on ? ' on' : '') + '" href="' + mainHref(c) + '" style="--c:' + c.color + '"' + (on ? ' aria-current="page"' : '') + '>' +
+      '<span class="tile" aria-hidden="true">' + logoHTML(c) + '</span>' +
+      '<span class="txt"><span class="nm">' + esc(c.name) + (c.sym !== c.name ? ' <i>' + esc(c.sym) + '</i>' : '') + pill + '</span>' +
+        '<span class="mt">' + esc(tagOf(c)) + '</span>' +
+        '<span class="in">' + esc(introOf(c)) + '</span></span>' +
+      '<span class="arr" aria-hidden="true">→</span></a>'
+  }
+
+  /** one section: title + count, one line of explanation, then the rows */
+  function sectionHTML(id, k, list, desc) {
+    return '<section class="sec">' +
+      '<header class="sh" id="' + id + '"><h2>' + esc(tr(k)) + ' <span class="ct">' + list.length + '</span></h2><p>' + esc(tr(desc)) + '</p></header>' +
+      '<div class="list">' + (list.length ? list.map(rowHTML).join('') : '<p class="none">' + esc(tr(T.empty)) + '</p>') + '</div></section>'
+  }
+  /** coins and big events side by side on wide screens (same weight, neither comes first), stacked on phones */
+  function colsHTML(pre, evId) {
+    return '<div class="cols">' +
       sectionHTML(pre + 'coin', T.coinsK, inTab('coin'), T.coinsD) +
-      sectionHTML(pre + 'event', T.eventsK, eventsByYear(), T.eventsD) +
+      sectionHTML(evId || pre + 'event', T.eventsK, eventsByYear(), T.eventsD) +
     '</div>'
   }
-  function navHTML(pre) {
+  /** a small jump line, mostly for phones where the two sections are stacked */
+  function tocHTML(pre, evId) {
     return '<nav class="toc" aria-label="' + esc(tr(T.kicker)) + '">' +
-      '<a href="#' + pre + 'event" data-go="' + pre + 'event">' + esc(tr(T.eventsK)) + ' <span>' + inTab('event').length + '</span></a>' +
-      '<a href="#' + pre + 'coin" data-go="' + pre + 'coin">' + esc(tr(T.coinsK)) + ' <span>' + inTab('coin').length + '</span></a></nav>'
+      '<a href="#' + pre + 'coin" data-go="' + pre + 'coin">' + esc(tr(T.coinsK)) + ' <span>' + inTab('coin').length + '</span></a>' +
+      '<a href="#' + (evId || pre + 'event') + '" data-go="' + (evId || pre + 'event') + '">' + esc(tr(T.eventsK)) + ' <span>' + inTab('event').length + '</span></a></nav>'
   }
 
-  function logoHTML(c, size) {
-    if (c.logo && c.wide) return '<img class="lg wide" src="' + c.logo + '" alt="" height="' + size + '" style="height:' + size + 'px;width:auto">'
-    if (c.logo) return '<img class="lg" src="' + c.logo + '" alt="" width="' + size + '" height="' + size + '">'
-    return '<span class="lg txt" style="width:' + size + 'px;height:' + size + 'px;background:' + c.color + '">' + esc(c.sym) + '</span>'
-  }
-
-  /** one magazine cover: screenshot, issue number, logo + name, metaphor title, intro */
-  function coverHTML(c, big) {
-    var on = c.id === curCoin
-    return '<a class="cv' + (on ? ' on' : '') + (big ? ' big' : '') + '" data-id="' + c.id + '" href="' + mainHref(c) + '" style="--c:' + c.color + '"' + (on ? ' aria-current="page"' : '') + '>' +
-      '<span class="shot"><img src="' + c.cover + '" alt="" loading="lazy" width="960" height="600">' +
-        '<span class="no">' + esc(tr(T.issue)) + ' ' + pad(issueNo(c)) + '</span>' +
-        (on ? '<span class="here">' + esc(tr(T.here)) + '</span>' : c.badge === 'new' ? '<span class="here nw">' + esc(tr(T.isNew)) + '</span>' : '') +
-      '</span>' +
-      '<span class="meta"><span class="who">' + logoHTML(c, big ? 30 : 22) + '<span>' + esc(c.name) + ' <i>' + esc(c.sym) + '</i></span></span>' +
-        '<span class="mt">' + esc(tagOf(c)) + '</span>' +
-        '<span class="in">' + esc(introOf(c)) + '</span>' +
-        (big ? '<span class="go">' + esc(tr(T.readNow)) + '</span>' : '') +
-      '</span></a>'
-  }
-
-  var CARD_CSS = [
-    '.cv{display:flex;flex-direction:column;gap:10px;text-decoration:none;color:#16181d;border-radius:4px;outline-offset:4px}',
-    '.shot{position:relative;display:block;aspect-ratio:16/10;overflow:hidden;background:#e9e3d6;border:1px solid rgba(22,24,29,.12);border-radius:6px;box-shadow:0 10px 24px -18px rgba(40,30,10,.45);transition:transform .2s ease,box-shadow .2s ease}',
-    '.shot img{display:block;width:100%;height:100%;object-fit:cover}',
-    '.shot:after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;background:var(--c)}',
-    '.cv:hover .shot,.cv:focus-visible .shot{transform:translateY(-3px);box-shadow:0 1px 0 rgba(22,24,29,.06),0 18px 30px -18px rgba(40,30,10,.5)}',
-    '.no{display:none;position:absolute;right:8px;top:8px;background:#16181d;color:#fff;font:800 11px/1 CatSans,system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;padding:5px 7px}',
-    '.here{position:absolute;left:0;top:12px;background:var(--c);color:#fff;font:800 11px/1 CatSans,system-ui,sans-serif;letter-spacing:.1em;text-transform:uppercase;padding:6px 10px 6px 8px;text-shadow:0 1px 1px rgba(0,0,0,.35)}',
-    '.cv.on .shot{outline:3px solid var(--c);outline-offset:3px}',
-    '.here.nw{background:#16181d;color:#fff;text-shadow:none}.here.nw:before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:#00ec97;margin-right:6px;vertical-align:1px}',
-    '.meta{display:flex;flex-direction:column;gap:4px}',
-    '.who{display:flex;align-items:center;gap:8px;font:700 13px/1.2 CatSans,system-ui,sans-serif;color:#4a4d55}',
-    '.who i{font-style:normal;color:#8a8d95}',
-    '.lg{border-radius:50%;object-fit:contain;flex:none;background:#fff}',
-    '.lg.wide{border-radius:0;background:transparent}',
-    '.lg.txt{display:grid;place-items:center;color:#fff;font:800 9px/1 CatSans,system-ui,sans-serif}',
-    '.mt{font:800 21px/1.1 CatSerif,Georgia,"Times New Roman",serif;letter-spacing:-.01em;color:#16181d}',
-    '.in{font:500 13.5px/1.45 CatSans,system-ui,sans-serif;color:#3d4048;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}',
-    '.vers{display:flex;flex-wrap:wrap;gap:6px;margin-top:-2px}.vers a{font:700 12px/1 CatSans,system-ui,sans-serif;color:#16181d;border:1px solid rgba(22,24,29,.25);padding:6px 8px;text-decoration:none}',
-    '.cv.big{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:clamp(18px,3vw,40px);align-items:center}',
-    '.cv.big .mt{font-size:clamp(30px,4vw,54px);line-height:1.02}',
-    '.cv.big .in{font-size:clamp(15px,1.3vw,18px);-webkit-line-clamp:5}',
-    '.cv.big .who{font-size:15px}',
-    '.go{margin-top:10px;align-self:flex-start;background:#16181d;color:#fff;font:800 14px/1 CatSans,system-ui,sans-serif;padding:12px 16px}',
-    '.cv.big:hover .go{background:var(--c)}',
-    '@media (max-width:720px){.cv.big{grid-template-columns:1fr}}',
-  ].join('')
-
-  var SEC_CSS = [
-    '.sh3{scroll-margin-top:12px}',
-    '.sh3{display:flex;align-items:baseline;justify-content:space-between;gap:8px 24px;flex-wrap:wrap;border-bottom:1px solid rgba(22,24,29,.16);padding-bottom:12px;margin-bottom:22px}',
-    '.sh3 h2{margin:0;font:800 clamp(24px,2.6vw,32px)/1.1 CatSerif,Georgia,serif;letter-spacing:-.01em;color:#16181d}',
-    '.sh3 h2 span{margin-left:10px;font:700 14px/1 CatSans,system-ui,sans-serif;color:#8a8d95;letter-spacing:0}',
-    '.sh3 p{margin:0;font:500 14.5px/1.5 CatSans,system-ui,sans-serif;color:#5c5f67;max-width:56ch}',
-    '.grid3{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(240px,100%),1fr));gap:32px 24px}',
-    '.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto auto;grid-auto-flow:column;gap:0 clamp(20px,3vw,44px);align-items:start}',
-    '.split .sec3{display:contents}',
-    '.split .sh3{align-self:stretch}',
-    '.split .sh3{display:block}.split .sh3 p{margin-top:6px}',
-    '.split .grid3{grid-template-columns:repeat(auto-fill,minmax(min(220px,100%),1fr));gap:28px 20px}',
-    '@media (max-width:640px){.split{gap:0 12px}.split .grid3{grid-template-columns:1fr;gap:20px}.split .sh3 h2{font-size:19px}.split .sh3 h2 span{margin-left:5px;font-size:12px}.split .sh3 p{font-size:13px}.split .mt{font-size:16px}.split .who{font-size:11.5px;gap:5px}.split .in{display:none}}',
-    '.toc{display:flex;gap:6px 22px;flex-wrap:wrap}',
-    '.toc a{font:700 14.5px/1 CatSans,system-ui,sans-serif;color:#16181d;text-decoration:none;padding:6px 0;border-bottom:2px solid transparent}',
-    '.toc a:hover{border-bottom-color:#16181d}.toc a span{margin-left:4px;color:#8a8d95;font-weight:700}',
+  var LIST_CSS = [
+    '.cols{display:grid;grid-template-columns:minmax(0,1fr);gap:44px}',
+    '.sh{scroll-margin-top:16px;border-bottom:2px solid #16181d;padding-bottom:12px}',
+    '.sh h2{margin:0;display:flex;align-items:center;gap:10px;font:800 clamp(24px,2.6vw,30px)/1.1 CatSerif,Georgia,serif;letter-spacing:-.01em;color:#16181d}',
+    '.ct{font:800 13px/1 CatSans,system-ui,sans-serif;background:#16181d;color:#fff;padding:5px 8px;border-radius:99px;letter-spacing:0}',
+    '.sh p{margin:6px 0 0;font:500 14.5px/1.5 CatSans,system-ui,sans-serif;color:#5c5f67}',
+    '.list{display:flex;flex-direction:column}',
+    '.row{display:grid;grid-template-columns:64px minmax(0,1fr) 18px;gap:16px;align-items:center;padding:16px 10px;border-bottom:1px solid rgba(22,24,29,.12);text-decoration:none;color:#16181d;transition:background .15s}',
+    '.row:hover{background:#fffbf3}',
+    '.row:focus-visible{background:#fffbf3;outline:2px solid #3b82f6;outline-offset:-2px}',
+    '.row.on{background:#fffbf3;box-shadow:inset 4px 0 0 var(--c)}',
+    '.tile{width:64px;height:64px;border-radius:16px;display:grid;place-items:center;background:#fff;background:color-mix(in srgb,var(--c) 15%,#fff);box-shadow:inset 0 0 0 1px rgba(22,24,29,.08)}',
+    '.lg{display:block;width:40px;height:40px;border-radius:50%;object-fit:contain}',
+    '.lg.wide{width:50px;height:30px;border-radius:0}',
+    '.lg.txt{display:grid;place-items:center;color:#fff;font:800 11px/1 CatSans,system-ui,sans-serif}',
+    '.txt{display:flex;flex-direction:column;gap:3px;min-width:0}',
+    '.nm{display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px;font:700 13.5px/1.2 CatSans,system-ui,sans-serif;color:#4a4d55}',
+    '.nm i{font-style:normal;color:#8a8d95}',
+    '.pill{font:800 10.5px/1 CatSans,system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;padding:4px 7px;border-radius:99px;background:#16181d;color:#fff}',
+    '.pill.nw:before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:#00ec97;margin-right:5px;vertical-align:1px}',
+    '.pill.ft{background:#7a5a1e}',
+    '.mt{font:800 21px/1.15 CatSerif,Georgia,"Times New Roman",serif;letter-spacing:-.01em;color:#16181d}',
+    '.in{font:500 14px/1.5 CatSans,system-ui,sans-serif;color:#4a4d55;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}',
+    '.arr{font:700 18px/1 CatSans,system-ui,sans-serif;color:#a3a6ad;transition:transform .15s,color .15s}',
+    '.row:hover .arr{color:#16181d;transform:translateX(3px)}',
+    '.none{font:500 15px/1.5 CatSans,system-ui,sans-serif;color:#5c5f67;padding:16px 0}',
+    '.toc{display:flex;gap:8px;flex-wrap:wrap}',
+    '.toc a{font:700 14px/1 CatSans,system-ui,sans-serif;color:#16181d;text-decoration:none;padding:9px 12px;border:1.5px solid rgba(22,24,29,.25);border-radius:99px;background:#fffbf3}',
+    '.toc a:hover{border-color:#16181d}.toc a span{margin-left:4px;color:#8a8d95}',
+    '@media (max-width:640px){.row{grid-template-columns:52px minmax(0,1fr) 14px;gap:12px;padding:14px 4px}.tile{width:52px;height:52px;border-radius:13px}.lg{width:32px;height:32px}.lg.wide{width:42px;height:26px}.mt{font-size:18px}.in{font-size:13.5px}}',
+    '@media (prefers-reduced-motion:reduce){.row,.arr{transition:none}}',
   ].join('')
 
   var HUB_CSS = [
-    '.hubtoc{padding:16px 0;border-bottom:1px solid rgba(22,24,29,.16)}',
-    '.feat{padding:clamp(26px,4vw,44px) 0;border-bottom:1px solid rgba(22,24,29,.16)}',
-    '.hub .split{padding:clamp(30px,4.5vw,52px) 0 56px}',
+    '.hub .toc{padding:18px 0 0}',
+    '.hub .cols{padding:clamp(26px,4vw,44px) 0 56px}',
+    '@media (min-width:900px){.hub .cols{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:56px}.hub .toc{display:none}}',
   ].join('')
 
   var TOAST_CSS = [
@@ -319,42 +295,41 @@
   var CSS = [
     ':host{all:initial}',
     '*{box-sizing:border-box}',
-    '.fab{position:fixed;left:16px;bottom:16px;z-index:2147483000;display:flex;align-items:center;gap:10px;padding:7px 14px 7px 8px;border:0;border-radius:10px;background:#16181d;color:#fff;font:800 14px/1 CatSans,system-ui,sans-serif;cursor:pointer;box-shadow:0 8px 24px rgba(10,12,20,.28)}',
+    '.fab{position:fixed;left:16px;bottom:16px;z-index:2147483000;display:flex;align-items:center;gap:10px;padding:7px 14px 7px 8px;border:0;border-radius:99px;background:#16181d;color:#fff;font:800 14px/1 CatSans,system-ui,sans-serif;cursor:pointer;box-shadow:0 8px 24px rgba(10,12,20,.28)}',
     '.fab:hover{background:#2a2d35}',
-    '.mini{position:relative;width:62px;height:30px;flex:none}',
-    '.mini img{position:absolute;top:2px;width:40px;height:25px;object-fit:cover;border:1.5px solid #fff;box-shadow:0 2px 5px rgba(0,0,0,.35)}',
-    '.mini img:nth-child(1){left:0;transform:rotate(-8deg)}.mini img:nth-child(2){left:11px;transform:rotate(-1deg)}.mini img:nth-child(3){left:22px;transform:rotate(7deg)}',
-    '.fab:focus-visible,.x:focus-visible,.lang button:focus-visible,.cv:focus-visible,.all:focus-visible{outline:2px solid #3b82f6;outline-offset:2px}',
+    '.mini{display:flex;flex:none}',
+    '.mini span{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:#fff;border:2px solid #16181d;margin-left:-8px}.mini span:first-child{margin-left:0}',
+    '.mini img{width:18px;height:18px;object-fit:contain;border-radius:50%}.mini .wide img{width:22px;border-radius:0}',
+    '.mini .txt{font:800 7px/1 CatSans,system-ui,sans-serif;color:#fff}',
+    '.lbl b{margin-left:6px;background:rgba(255,255,255,.18);padding:3px 6px;font-size:11px;border-radius:99px}',
+    '.fab:focus-visible,.x:focus-visible,.lang button:focus-visible,.all:focus-visible{outline:2px solid #3b82f6;outline-offset:2px}',
     '.shade{position:fixed;inset:0;z-index:2147483001;background:rgba(12,14,20,.45);opacity:0;pointer-events:none;transition:opacity .2s}',
-    '.panel{position:fixed;top:0;left:0;bottom:0;z-index:2147483002;width:min(780px,100vw);background:#f6f1e7;color:#16181d;transform:translateX(-102%);transition:transform .28s cubic-bezier(.2,.8,.2,1);display:flex;flex-direction:column;box-shadow:10px 0 40px rgba(10,12,20,.3)}',
+    '.panel{position:fixed;top:0;left:0;bottom:0;z-index:2147483002;width:min(860px,100vw);background:#f6f1e7;color:#16181d;transform:translateX(-102%);transition:transform .28s cubic-bezier(.2,.8,.2,1);display:flex;flex-direction:column;box-shadow:10px 0 40px rgba(10,12,20,.3)}',
     '.open .shade{opacity:1;pointer-events:auto}.open .panel{transform:none}',
-    '.top{display:flex;align-items:flex-start;gap:12px;padding:20px 22px 16px;border-bottom:1px solid rgba(22,24,29,.16)}',
+    '.top{display:flex;align-items:center;gap:12px;padding:18px 22px 14px;border-bottom:1px solid rgba(22,24,29,.16)}',
     '.k{font:800 11.5px/1 CatSans,system-ui,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:#7a5a1e}',
-    '.top h2{margin:8px 0 0;font:800 clamp(26px,4vw,36px)/1.02 CatSerif,Georgia,serif;letter-spacing:-.015em}',
-    '.top p{margin:8px 0 0;font:500 14px/1.45 CatSans,system-ui,sans-serif;color:#4a4d55;max-width:44ch}',
+    '.top h2{margin:6px 0 0;font:800 clamp(24px,3.4vw,32px)/1.05 CatSerif,Georgia,serif;letter-spacing:-.015em}',
     '.ctl{margin-left:auto;display:flex;gap:8px;align-items:center;flex:none}',
     '.lang{display:flex;border:1.5px solid #16181d}.lang button{border:0;background:transparent;padding:6px 9px;font:800 12px/1 CatSans,system-ui,sans-serif;cursor:pointer;color:#16181d}.lang button.on{background:#16181d;color:#fff}',
     '.x{width:38px;height:38px;border:1.5px solid #16181d;background:transparent;font:700 18px/1 CatSans,system-ui,sans-serif;cursor:pointer;color:#16181d}',
-    '.none{grid-column:1/-1;font:500 15px/1.5 CatSans,system-ui,sans-serif;color:#5c5f67}',
-    '.scroll{overflow-y:auto;flex:1;padding:6px 22px 26px}',
+    '.scroll{overflow-y:auto;flex:1;padding:22px 22px 26px}',
+    LIST_CSS,
     '.panel .toc{padding:12px 22px;border-bottom:1px solid rgba(22,24,29,.16);flex:none}',
-    '.panel .split{padding-top:20px}',
-    '.panel .sh3{margin-bottom:16px;padding-bottom:10px}.panel .sh3 h2{font-size:24px}.panel .sh3 p{font-size:13.5px}',
-    '.panel .split .grid3{grid-template-columns:1fr;gap:22px}',
-    SEC_CSS,
-    '.lbl b{margin-left:6px;background:rgba(255,255,255,.18);padding:3px 5px;font-size:11px;border-radius:3px}',
+    '.panel .sh h2{font-size:24px}.panel .sh p{font-size:13.5px}',
+    '.panel .row{grid-template-columns:52px minmax(0,1fr) 14px;gap:12px;padding:13px 6px}.panel .tile{width:52px;height:52px;border-radius:13px}.panel .lg{width:32px;height:32px}.panel .lg.wide{width:42px;height:26px}',
+    '.panel .mt{font-size:18px}.panel .in{display:none}',
+    '@media (min-width:760px){.panel .cols{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px}.panel .toc{display:none}}',
     '.foot{padding:14px 22px 18px;border-top:1px solid rgba(22,24,29,.15)}',
     '.all{display:block;text-align:center;padding:13px;background:#16181d;color:#fff;text-decoration:none;font:800 14px/1 CatSans,system-ui,sans-serif}',
     '.all:hover{background:#2a2d35}',
-    CARD_CSS,
     TOAST_CSS,
     '.closed{position:fixed;inset:0;z-index:2147482999;background:#f6f1e7;overflow-y:auto;color:#16181d}',
-    '.closed .in2{max-width:1000px;margin:0 auto;padding:clamp(28px,6vw,70px) 22px 90px}',
+    '.closed .in2{max-width:1100px;margin:0 auto;padding:clamp(28px,6vw,70px) 22px 90px}',
     '.closed h1{margin:10px 0 0;font:800 clamp(34px,6vw,64px)/1.02 CatSerif,Georgia,serif;letter-spacing:-.02em}',
     '.closed p{margin:12px 0 26px;font:500 17px/1.5 CatSans,system-ui,sans-serif;color:#3d4048}',
-    '.closed .list{padding:0;overflow:visible}',
-    '@media (max-width:640px){.scroll{padding:4px 16px 22px}.panel .toc{padding:10px 16px}.toast{left:10px;bottom:62px;right:10px;transform:none;max-width:none;bottom:10px;padding:10px}.fab{left:10px;bottom:10px;padding:5px 10px 5px 6px;font-size:13px;gap:6px}.mini{width:52px}.mini img{width:34px;height:22px}.mini img:nth-child(2){left:9px}.mini img:nth-child(3){left:18px}.mt{font-size:17px}.in{display:none}.top{padding:16px}}',
-    '@media (prefers-reduced-motion:reduce){.panel,.shade,.shot{transition:none}}',
+    '@media (min-width:900px){.closed .cols{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:48px}}',
+    '@media (max-width:640px){.scroll{padding:16px 16px 22px}.panel .toc{padding:10px 16px}.toast{left:10px;right:10px;transform:none;max-width:none;bottom:10px;padding:10px}.fab{left:10px;bottom:10px;padding:5px 12px 5px 6px;font-size:13px;gap:8px}.top{padding:14px 16px}}',
+    '@media (prefers-reduced-motion:reduce){.panel,.shade{transition:none}}',
   ].join('')
 
   function mountWidget() {
@@ -375,18 +350,19 @@
       var others = LIST.filter(function (c) { return c.id !== curCoin })
       var co = inTab('coin')
       var ev = eventsByYear()
-      // the thumbnails on the button mix both kinds, so it is clear there is more than coins
-      var pick = ev.filter(function (c) { return c.id !== curCoin }).slice(-2).concat(co.filter(function (c) { return c.id !== curCoin }).slice(-1))
-      var mini = pick.map(function (c) { return '<img src="' + c.cover + '" alt="">' }).join('')
+      // three logo bubbles on the button: two events and one coin, so it is clear there is more than coins
+      var round = function (c) { return c.id !== curCoin && c.logo && !c.wide }
+      var pick = ev.filter(round).slice(-2).concat(co.filter(round).slice(-1))
+      var mini = pick.map(function (c) { return '<span class="' + (c.wide ? 'wide' : '') + '" style="' + (c.logo ? '' : 'background:' + c.color) + '">' + (c.logo ? '<img src="' + c.logo + '" alt="">' : '<b class="txt">' + esc(c.sym) + '</b>') + '</span>' }).join('')
       wrap.className = opened ? 'open' : ''
       wrap.innerHTML =
         '<button class="fab" aria-haspopup="dialog" aria-expanded="' + opened + '"><span class="mini" aria-hidden="true">' + mini + '</span><span class="lbl">' + esc(tr(T.btn)) + '<b>' + others.length + '</b></span></button>' +
         '<div class="shade"></div>' +
         '<aside class="panel" role="dialog" aria-modal="true" aria-label="' + esc(tr(T.kicker)) + '"' + (opened ? '' : ' inert') + '>' +
-          '<div class="top"><div><div class="k">' + esc(tr(T.kicker)) + ' · ' + LIST.length + ' ' + esc(tr(T.issues)) + '</div><h2>' + esc(tr(T.title)) + '</h2><p>' + esc(tr(T.sub2)) + '</p></div>' +
+          '<div class="top"><div><div class="k">' + esc(tr(T.kicker)) + ' · ' + LIST.length + ' ' + esc(tr(T.issues)) + '</div><h2>' + esc(tr(T.title)) + '</h2></div>' +
           '<div class="ctl"><div class="lang" role="group" aria-label="Language"><button data-l="vi" class="' + (lang === 'vi' ? 'on' : '') + '">VI</button><button data-l="en" class="' + (lang === 'en' ? 'on' : '') + '">EN</button></div>' +
           '<button class="x" aria-label="' + esc(tr(T.close)) + '">✕</button></div></div>' +
-          '<div class="scroll">' + splitHTML('cc-') + '</div>' +
+          tocHTML('cc-') + '<div class="scroll">' + colsHTML('cc-') + '</div>' +
           '<div class="foot"><a class="all" href="' + HERE.href + '">' + esc(tr(T.all)) + '</a></div>' +
         '</aside>'
       wrap.querySelector('.fab').onclick = function () { set(true) }
@@ -422,8 +398,8 @@
     box.setAttribute('role', 'dialog')
     box.setAttribute('aria-modal', 'true')
     box.innerHTML = '<div class="in2"><div class="k">' + esc(tr(T.kicker)) + ' · ' + esc(tr(T.closedK)) + '</div><h1>' + esc(tr(T.closedT)) + '</h1><p>' + esc(tr(T.closedP)) + '</p>' +
-      '<div class="list">' + LIST.filter(function (c) { return c.id !== curCoin }).map(function (c) { return '<div>' + coverHTML(c, false) + '</div>' }).join('') + '</div>' +
-      '<p><a class="all" href="' + HERE.href + '">' + esc(tr(T.all)) + '</a></p></div>'
+      colsHTML('cl-') +
+      '<p style="margin-top:30px"><a class="all" href="' + HERE.href + '">' + esc(tr(T.all)) + '</a></p></div>'
     root.appendChild(box)
     document.documentElement.style.overflow = 'hidden'
   }
@@ -449,17 +425,15 @@
     loadFonts()
     var style = document.createElement('style')
     document.head.appendChild(style)
-    style.textContent = CARD_CSS + TOAST_CSS + SEC_CSS + HUB_CSS
+    style.textContent = LIST_CSS + TOAST_CSS + HUB_CSS
     el.classList.add('hub')
     var first = true
     function render() {
       document.documentElement.lang = lang
-      var co = inTab('coin')
-      var feat = LIST.filter(function (c) { return CFG && c.id === CFG.featured })[0] || LIST[LIST.length - 1]
-      var ev = eventsByYear()
-      el.innerHTML =
-        (feat ? '<section class="feat"><div class="lbl">' + esc(tr(CFG && CFG.featured === feat.id ? T.featured : T.newest)) + '</div>' + coverHTML(feat, true) + '</section>' : '') +
-        splitHTML('').replace('id="event"', 'id="su-kien"')
+      el.innerHTML = tocHTML('', 'su-kien') + colsHTML('', 'su-kien')
+      el.querySelectorAll('[data-go]').forEach(function (a) {
+        a.onclick = function (e) { e.preventDefault(); var t = document.getElementById(a.getAttribute('data-go')); if (t) t.scrollIntoView({ block: 'start', behavior: 'smooth' }) }
+      })
       document.querySelectorAll('[data-hub-lang]').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-hub-lang') === lang) })
       document.querySelectorAll('[data-t]').forEach(function (n) { var k = n.getAttribute('data-t'); if (T[k]) n.textContent = tr(T[k]) })
       document.title = tr(T.kicker) + ' — ' + (lang === 'vi' ? 'các bài giải thích' : 'explainers')

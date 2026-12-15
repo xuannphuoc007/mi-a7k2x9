@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Thư viện crypto — các bài giải thích</title>
-<meta name="description" content="Tổng hợp các bài giải thích crypto dạng cuộn cho người mới: Bitcoin, Ethereum, BNB, Solana, XRP, USDT, USDC, Chainlink, TRON, Hyperliquid, Sui, NEAR, TON và các sự kiện lớn như vụ sụp đổ Mt. Gox.">
+<meta name="description" content="Tổng hợp các bài giải thích crypto dạng cuộn cho người mới: Bitcoin, Ethereum, BNB, Solana, XRP, USDT, USDC, Chainlink, TRON, Hyperliquid, Sui, NEAR, TON và các sự kiện lớn: Mt. Gox, Terra/Luna, FTX, vụ hack Bybit, vụ hack Binance.">
 <link rel="icon" href="img/btc.svg">
 <style>
   * { box-sizing: border-box; }
@@ -14,22 +14,10 @@
   .langs { display: flex; border: 1.5px solid #16181d; }
   .langs button { border: 0; background: transparent; padding: 7px 11px; font: 800 12px/1 CatSans, system-ui, sans-serif; cursor: pointer; color: #16181d; }
   .langs button.on { background: #16181d; color: #fff; }
-  .mast { padding: clamp(22px, 4vw, 44px) 0 clamp(16px, 3vw, 26px); border-bottom: 2px solid #16181d; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 20px; align-items: end; }
-  .mast h1 { margin: 0; font: 800 clamp(48px, 10vw, 132px)/.9 CatSerif, Georgia, "Times New Roman", serif; letter-spacing: -.035em; }
-  .mast p { margin: 14px 0 0; font-size: clamp(16px, 1.5vw, 19px); line-height: 1.5; max-width: 52ch; color: #3d4048; font-weight: 500; }
-  .feat { padding: clamp(24px, 4vw, 44px) 0; border-bottom: 1px solid rgba(22,24,29,.2); }
-  .feat .lbl, .sec { font: 800 12.5px/1 CatSans, system-ui, sans-serif; letter-spacing: .16em; text-transform: uppercase; color: #7a5a1e; margin: 0 0 18px; }
-  .sec { padding-top: clamp(26px, 4vw, 44px); display: flex; align-items: center; gap: 10px; }
-  .sec span { background: #16181d; color: #fff; padding: 4px 7px; letter-spacing: .04em; }
-  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr)); gap: 40px 28px; padding-bottom: 50px; }
-  .htabs-unused { display: flex; gap: 6px; padding-top: clamp(26px, 4vw, 40px); border-bottom: 1px solid rgba(22,24,29,.2); }
-  .htabs button { border: 0; background: transparent; padding: 12px 14px 11px; margin-bottom: -1px; font: 800 clamp(15px, 1.6vw, 18px)/1 CatSans, system-ui, sans-serif; color: #5c5f67; border-bottom: 4px solid transparent; cursor: pointer; }
-  .htabs button.on { color: #16181d; border-bottom-color: #16181d; }
-  .htabs button:focus-visible { outline: 2px solid #3b82f6; outline-offset: -2px; }
-  .htabs b { display: inline-block; margin-left: 6px; padding: 3px 6px; background: rgba(22,24,29,.1); font-size: 12px; }
-  .htabs button.on b { background: #16181d; color: #fff; }
+  .mast { padding: clamp(26px, 4vw, 44px) 0 clamp(18px, 3vw, 26px); border-bottom: 2px solid #16181d; }
+  .mast h1 { margin: 0; font: 800 clamp(40px, 6.5vw, 76px)/.95 CatSerif, Georgia, "Times New Roman", serif; letter-spacing: -.03em; }
+  .mast p { margin: 12px 0 0; font-size: clamp(15.5px, 1.4vw, 18px); line-height: 1.5; max-width: 60ch; color: #3d4048; font-weight: 500; }
   footer { border-top: 1px solid rgba(22,24,29,.2); padding: 20px 0 40px; color: #5c5f67; font-size: 13.5px; font-weight: 500; }
-  @media (max-width: 640px) { .mast { grid-template-columns: 1fr; } }
 </style>
 </head>
 <body>
