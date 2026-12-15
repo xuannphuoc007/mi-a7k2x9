@@ -294,7 +294,7 @@ const S: Record<SceneKey | "cover", (p: SP) => ReactNode> = {
   ),
   ben: ({ P, xr, L }) => (
     <g>
-      <Img href="/ben.jpg" x={110} y={130} r={84} P={P} id={xr ? "benx" : "benn"} />
+      <Img href="/ben-v2.jpg" x={110} y={130} r={84} P={P} id={xr ? "benx" : "benn"} />
       <T x={110} y={256} a="middle" f={P.ink} s={26}>Ben Zhou</T>
       <T x={110} y={286} a="middle" f={P.sub} s={24} w={600}>{L("người ký cuối", "last signer")}</T>
       <Device x={250} y={60} P={P} s={1.6}>
@@ -403,7 +403,7 @@ const S: Record<SceneKey | "cover", (p: SP) => ReactNode> = {
   live: ({ P, xr, L }) => (
     <g>
       <rect x={24} y={30} width={260} height={240} rx={10} fill={P.card} stroke={P.edge} strokeWidth={4} />
-      <Img href="/ben.jpg" x={154} y={130} r={74} P={P} id={xr ? "livex" : "liven"} />
+      <Img href="/ben-v2.jpg" x={154} y={130} r={74} P={P} id={xr ? "livex" : "liven"} />
       <Badge x={40} y={44} w={80} txt="LIVE" c={P.bad} f="#fff" />
       <T x={154} y={248} a="middle" f={P.ink} s={24}>{L("phát trực tiếp", "live stream")}</T>
       {[["BTC", 6], ["USDT", 5], ["ETH", 5]].map(([k, n], i) => {
