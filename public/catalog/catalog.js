@@ -82,23 +82,23 @@
       versions: [{ path: 'ton/', label: { vi: 'Câu chuyện TON', en: 'The TON story' } }] },
     { id: 'mtgox', kind: 'event', cover: here('covers/mtgox.jpg'), name: 'Mt. Gox', sym: '2014', logo: img('mtgox.png'), wide: true, color: '#f39a1e',
       tag: { vi: 'Két thủng', en: 'The Leaking Vault' },
-      intro: { vi: 'Sàn Bitcoin lớn nhất thế giới bị rút trộm suốt gần 3 năm mà không ai hay: 850.000 BTC biến mất, 200.000 BTC tìm lại, phiên toà, cáo buộc của Mỹ và hơn 12 năm chờ trả tiền.', en: 'The biggest Bitcoin exchange was drained for nearly three years unnoticed: 850,000 BTC gone, 200,000 found, the trial, the US charges and 12+ years of waiting to be repaid.' },
+      intro: { vi: 'Sàn Bitcoin lớn nhất thời đó bị trộm dần suốt nhiều năm rồi phá sản năm 2014. Nhiều khách đến nay vẫn đang chờ được trả tiền.', en: 'The biggest Bitcoin exchange of its day was robbed for years and went bust in 2014. Many customers are still waiting to be repaid.' },
       versions: [{ path: 'mtgox/', label: { vi: 'Vụ sụp đổ Mt. Gox', en: 'The Mt. Gox Collapse' } }] },
     { id: 'luna', kind: 'event', cover: here('covers/luna.jpg'), name: 'Terra / Luna', sym: '2022', logo: img('luna.png'), color: '#172852',
       tag: { vi: 'Cái bập bênh gãy đôi', en: 'The Seesaw That Snapped' },
-      intro: { vi: 'Đồng UST hứa luôn bằng 1 đô mà không giữ đô thật, được đỡ bằng đồng LUNA: lãi 19,5%, tuần sụp đổ tháng 5/2022, 40 tỷ đô bốc hơi, chuỗi domino, Do Kwon bỏ trốn và án 15 năm.', en: 'UST promised $1 without holding real dollars, propped up by LUNA: the 19.5% interest, the May 2022 crash, $40 billion gone, the dominoes, Do Kwon on the run and his 15-year sentence.' },
+      intro: { vi: 'Một đồng “đô la số” không có đô la thật đứng sau. Tháng 5/2022 nó sụp đổ, khoảng 40 tỷ USD bốc hơi trong vài ngày.', en: 'A “digital dollar” with no real dollars behind it. It collapsed in May 2022 and about $40 billion vanished within days.' },
       versions: [{ path: 'luna/', label: { vi: 'Terra / Luna', en: 'Terra / Luna' } }] },
     { id: 'ftx', kind: 'event', cover: here('covers/ftx.jpg'), name: 'FTX', sym: '2022', logo: img('ftx.png'), wide: true, color: '#02a6c2',
       tag: { vi: 'Cửa sau', en: 'The Back Door' },
-      intro: { vi: 'Sàn lớn thứ hai thế giới và quỹ Alameda chung một chủ: ống ngầm 8 tỷ đô tiền khách, đồng FTT tự in, 9 ngày sụp đổ tháng 11/2022, án 25 năm cho SBF và 5 đợt trả tiền "120% mà vẫn thiệt".', en: 'The world\'s second-biggest exchange and Alameda under one owner: an $8 billion back door for customer money, the self-printed FTT, nine days in November 2022, SBF\'s 25 years and the "120% but still short" payouts.' },
+      intro: { vi: 'Sàn lớn thứ hai thế giới lén lấy tiền của khách để dùng riêng. Bị lộ, sàn sụp trong 9 ngày, chủ sàn lĩnh 25 năm tù.', en: 'The world’s second-biggest exchange secretly used its customers’ money. Once found out it fell in nine days, and its founder got 25 years.' },
       versions: [{ path: 'ftx/', label: { vi: 'Vụ sụp đổ FTX', en: 'The FTX Collapse' } }] },
     { id: 'bybit', kind: 'event', cover: here('covers/bybit.jpg'), name: 'Bybit', sym: '2025', logo: img('bybit.png'), wide: true, color: '#f7a600',
       tag: { vi: 'Màn hình nói dối', en: 'The Lying Screen' },
-      intro: { vi: 'Vụ trộm tiền số lớn nhất lịch sử: một tệp tải về, một trang web bị cài mã độc, ba người ký thấy đúng mà ký sai, 1,5 tỷ USD ETH mất trong vài phút, 72 giờ sàn không đóng cửa và 10 ngày hacker Triều Tiên rửa tiền.', en: 'The largest crypto theft on record: one download, a tampered website, three signers who saw the right order and signed the wrong one, $1.5 billion of ETH gone in minutes, 72 hours with the doors open and ten days of North Korean laundering.' },
+      intro: { vi: 'Tin tặc Triều Tiên lừa người của sàn Bybit ký nhầm một lệnh chuyển tiền và lấy mất 1,5 tỷ USD chỉ trong vài phút.', en: 'North Korean hackers tricked Bybit’s staff into signing the wrong transfer and took $1.5 billion in a few minutes.' },
       versions: [{ path: 'bybit/', label: { vi: 'Vụ hack Bybit 2025', en: 'The 2025 Bybit Hack' } }] },
     { id: 'binance-hack', kind: 'event', cover: here('covers/binance-hack.jpg'), name: 'Binance', sym: '2026', logo: img('binance.png'), color: '#f0b90b',
       tag: { vi: 'Phi vụ trong bóng tối', en: 'The Heist in the Dark' },
-      intro: { vi: 'Vụ trộm tiền số lớn nhất lịch sử: bộ cài bị đánh tráo, buổi phỏng vấn xin việc giả, trợ lý AI nội bộ thành lối đi, máy ký làm theo lệnh kẻ trộm, khoảng 6,3 tỷ USD qua 10 cánh cửa trong một đêm, lưới chặn 2,85 tỷ và cuộc truy tìm hacker Triều Tiên.', en: 'The largest crypto theft on record: a swapped installer, a fake job interview, an internal AI tool turned corridor, a signing machine that obeyed the thieves, about $6.3 billion through ten doors in one night, $2.85 billion caught in the nets and the hunt for North Korean hackers.' },
+      intro: { vi: 'Kẻ trộm lẻn vào Binance, sàn lớn nhất thế giới, lấy khoảng 6,3 tỷ USD chỉ trong một đêm. Khoảng 2,85 tỷ USD đã bị chặn lại.', en: 'Thieves got inside Binance, the world’s biggest exchange, and took about $6.3 billion in one night. About $2.85 billion was stopped.' },
       versions: [{ path: 'binance-hack/', label: { vi: 'Vụ hack Binance 2026', en: 'The 2026 Binance Hack' } }] },
   ]
   COINS.forEach(function (c) { if (c.kind !== 'event') c.kind = 'coin' })
@@ -219,7 +219,7 @@
     var on = c.id === curCoin
     var feat = !!(CFG && CFG.featured === c.id)
     var pill = on ? '<b class="pill on">' + esc(tr(T.here)) + '</b>' : feat ? '<b class="pill ft">' + esc(tr(T.featured)) + '</b>' : c.badge === 'new' ? '<b class="pill nw">' + esc(tr(T.isNew)) + '</b>' : ''
-    return '<a class="row' + (on ? ' on' : '') + '" href="' + mainHref(c) + '" style="--c:' + c.color + '"' + (on ? ' aria-current="page"' : '') + '>' +
+    return '<a class="row' + (c.kind === 'event' ? ' ev' : '') + (on ? ' on' : '') + '" href="' + mainHref(c) + '" style="--c:' + c.color + '"' + (on ? ' aria-current="page"' : '') + '>' +
       '<span class="tile" aria-hidden="true">' + logoHTML(c) + '</span>' +
       '<span class="txt"><span class="nm">' + esc(c.name) + (c.sym !== c.name ? ' <i>' + esc(c.sym) + '</i>' : '') + pill + '</span>' +
         '<span class="mt">' + esc(tagOf(c)) + '</span>' +
@@ -269,7 +269,8 @@
     '.pill.nw:before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:#00ec97;margin-right:5px;vertical-align:1px}',
     '.pill.ft{background:#7a5a1e}',
     '.mt{font:800 21px/1.15 CatSerif,Georgia,"Times New Roman",serif;letter-spacing:-.01em;color:#16181d}',
-    '.in{font:500 14px/1.5 CatSans,system-ui,sans-serif;color:#4a4d55;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}',
+    '.in{font:500 14px/1.5 CatSans,system-ui,sans-serif;color:#4a4d55;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}',
+    '.row.ev .in{display:block;-webkit-line-clamp:unset;overflow:visible}',
     '.arr{font:700 18px/1 CatSans,system-ui,sans-serif;color:#a3a6ad;transition:transform .15s,color .15s}',
     '.row:hover .arr{color:#16181d;transform:translateX(3px)}',
     '.none{font:500 15px/1.5 CatSans,system-ui,sans-serif;color:#5c5f67;padding:16px 0}',
