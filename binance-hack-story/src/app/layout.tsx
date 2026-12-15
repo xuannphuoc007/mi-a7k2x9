@@ -13,6 +13,8 @@ import "@fontsource/jetbrains-mono/vietnamese-600.css";
 import "@fontsource/jetbrains-mono/latin-600.css";
 import "@fontsource/jetbrains-mono/vietnamese-700.css";
 import "@fontsource/jetbrains-mono/latin-700.css";
+import "@fontsource/itim/vietnamese-400.css";
+import "@fontsource/itim/latin-400.css";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -22,7 +24,7 @@ export const metadata: Metadata = {
   icons: { icon: "/mi-a7k2x9/binance-hack/binance-mark.png" },
 };
 
-export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#050a13" };
+export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#0d0b09" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (

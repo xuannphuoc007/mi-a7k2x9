@@ -1,19 +1,20 @@
 @import "tailwindcss";
 
 :root {
-  --ink: #050a13;
+  --ink: #0d0b09;
   --mono: "JetBrains Mono", ui-monospace, monospace;
 }
 html { background: var(--ink); }
 body {
   margin: 0;
   background: var(--ink);
-  color: #e8eef5;
+  color: #f4ecdd;
   font-family: "Be Vietnam Pro", system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
 .mono { font-family: var(--mono); }
+.hand { font-family: "Itim", "Be Vietnam Pro", sans-serif; }
 .tnum { font-variant-numeric: tabular-nums; }
 
 /* handheld flashlight: a slow, small wobble */
@@ -25,6 +26,13 @@ body {
   100% { transform: translate(0, 0); }
 }
 .wobble { animation: wobble 7s ease-in-out infinite; will-change: transform; }
+
+/* a hanging desk lamp, swaying a touch */
+@keyframes sway {
+  0%, 100% { transform: translate(-6px, 0); }
+  50% { transform: translate(6px, 3px); }
+}
+.sway { animation: sway 6s ease-in-out infinite; will-change: transform; }
 
 /* the cover: the beam searches across the plan */
 @keyframes sweep {
@@ -88,9 +96,9 @@ body {
   bottom: 10px;
   width: 3px;
   border-radius: 2px;
-  background: #ff4545;
+  background: #ff5a4f;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .wobble, .sweep, .fog, .grain-move, .blink, .flicker, .pulse, .dash, .flow, .fadein, .fogdrift { animation: none !important; }
+  .wobble, .sway, .sweep, .fog, .grain-move, .blink, .flicker, .pulse, .dash, .flow, .fadein, .fogdrift { animation: none !important; }
 }

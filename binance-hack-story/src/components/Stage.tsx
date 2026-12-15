@@ -1,16 +1,15 @@
 "use client";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { chapters, cover, ui, boardAt, type Screen } from "@/data/story";
-import { CAMS, TRAIL, SHADOW, type Cam } from "@/data/map";
+import { WORLD, centerOf, pinOf } from "@/data/board";
 import { useI18n } from "@/lib/i18n";
 import { asset } from "@/lib/asset";
 import { clamp, lerp, smooth } from "@/hooks/useTime";
-import Blueprint, { Shadow } from "./Blueprint";
+import Board, { Pins } from "./Board";
 import { FLAT, type ScrollState } from "./App";
 
 const nn = (n: number) => String(n).padStart(2, "0");
 const screenAt = (i: number): Screen | null => (i <= 0 ? null : chapters[FLAT[i].ci].screens[FLAT[i].si]);
-const camAt = (i: number): Cam => (i <= 0 ? CAMS.all : CAMS[screenAt(i)!.cam]);
 
 function useViewport() {
   const [v, setV] = useState({ w: 1280, h: 800 });
@@ -49,8 +48,8 @@ function Card({ s, ci, si, o, dy, desk, short = false, measure = false }: { s: S
       data-card={measure ? undefined : "1"}
     >
       <div className={desk ? "flex h-full flex-col justify-center px-8 py-8 xl:px-12" : "flex flex-col px-4 pb-2 pt-3"}>
-        <div className="mono flex items-center gap-2 text-[12.5px] font-semibold uppercase tracking-[0.14em] text-[#7cc4ef] min-[900px]:text-[13px]">
-          <span className="rounded-[3px] bg-[#ff4545] px-1.5 py-[1px] text-[#07111f]">
+        <div className="mono flex items-center gap-2 text-[12.5px] font-semibold uppercase tracking-[0.14em] text-[#e3b25a] min-[900px]:text-[13px]">
+          <span className="rounded-[3px] bg-[#ff4545] px-1.5 py-[1px] text-[#14100d]">
             {u.file} {nn(ci + 1)}
           </span>
           <span className="truncate">
@@ -61,12 +60,12 @@ function Card({ s, ci, si, o, dy, desk, short = false, measure = false }: { s: S
           {x.big}
         </div>
         <h2 className={`mt-2 font-bold leading-[1.2] text-white ${desk ? "text-[clamp(23px,2vw,30px)]" : short ? "text-[18.5px]" : "text-[20px]"}`}>{x.head}</h2>
-        <p className={`mt-2 leading-[1.5] text-[#cfdbe8] ${desk ? "text-[clamp(17px,1.35vw,20px)]" : short ? "text-[16px] leading-[1.42]" : "text-[16.5px]"}`}>{x.line}</p>
+        <p className={`mt-2 leading-[1.5] text-[#e6dccb] ${desk ? "text-[clamp(17px,1.35vw,20px)]" : short ? "text-[16px] leading-[1.42]" : "text-[16.5px]"}`}>{x.line}</p>
         <div className={`mt-3 grid gap-2.5 ${desk ? "min-[900px]:mt-5 min-[900px]:gap-3" : "grid-cols-2"}`}>
           {x.tags.map((t, i) => (
-            <div key={i} className="tagcard relative rounded-[6px] border border-[#2a4466] bg-[#0f1d33] py-2 pl-3 pr-3 min-[900px]:py-2.5 min-[900px]:pl-4">
-              <div className={`mono text-[12px] font-bold uppercase tracking-[0.08em] min-[900px]:text-[12.5px] ${i === 0 ? "text-[#7cc4ef]" : "text-[#ff8a8a]"}`}>{t.k}</div>
-              <div className={`mt-0.5 leading-[1.4] text-[#e8eef5] ${desk ? "text-[16.5px]" : short ? "text-[14px]" : "text-[14.5px]"}`}>{t.t}</div>
+            <div key={i} className="tagcard relative rounded-[6px] border border-[#3d3127] bg-[#1b1612] py-2 pl-3 pr-3 min-[900px]:py-2.5 min-[900px]:pl-4">
+              <div className={`mono text-[12px] font-bold uppercase tracking-[0.08em] min-[900px]:text-[12.5px] ${i === 0 ? "text-[#e3b25a]" : "text-[#ff8a8a]"}`}>{t.k}</div>
+              <div className={`mt-0.5 leading-[1.4] text-[#f4ecdd] ${desk ? "text-[16.5px]" : short ? "text-[14px]" : "text-[14.5px]"}`}>{t.t}</div>
             </div>
           ))}
         </div>
@@ -74,9 +73,9 @@ function Card({ s, ci, si, o, dy, desk, short = false, measure = false }: { s: S
           <div className="mt-3 flex items-center gap-3">
             {s.portrait && <img src={asset(s.portrait === "cz" ? "/cz-four-art.png" : "/richard-teng.png")} alt={u.caption[s.portrait]} className={`${desk ? "h-[64px] w-[64px]" : "h-[44px] w-[44px]"} shrink-0 rounded-full grayscale-[35%]`} />}
             <div className="min-w-0">
-              {s.portrait && <div className="text-[14px] font-semibold text-[#e8eef5]">{u.caption[s.portrait]}</div>}
-              {x.name && <div className="mono text-[13px] text-[#7cc4ef] min-[900px]:text-[13.5px]">{x.name}</div>}
-              {x.note && <div className="text-[13px] italic text-[#8ea3ba] min-[900px]:text-[13.5px]">{x.note}</div>}
+              {s.portrait && <div className="text-[14px] font-semibold text-[#f4ecdd]">{u.caption[s.portrait]}</div>}
+              {x.name && <div className="mono text-[13px] text-[#e3b25a] min-[900px]:text-[13.5px]">{x.name}</div>}
+              {x.note && <div className="text-[13px] italic text-[#b3a48c] min-[900px]:text-[13.5px]">{x.note}</div>}
             </div>
           </div>
         )}
@@ -90,17 +89,17 @@ function CaseBoard({ flat, desk }: { flat: number; desk: boolean }) {
   const u = ui[lang];
   const b = boardAt(flat);
   const rows: [string, string, string][] = [
-    [u.thief, b.thief ? (desk ? u.named : u.namedShort) : desk ? u.unknown : "?", b.thief ? "#ff8a8a" : "#8ea3ba"],
-    [u.taken, b.taken === 0 ? u.none : b.taken === 1 ? u.counting : desk ? u.takenVal : u.takenShort, b.taken ? "#ff8a8a" : "#8ea3ba"],
-    [u.frozen, b.frozen ? u.frozenVal : u.none, b.frozen ? "#3ddc84" : "#8ea3ba"],
-    [u.back, b.back === 0 ? u.none : b.back === 1 ? u.zero : desk ? u.backVal : u.backShort, b.back === 2 ? "#3ddc84" : "#8ea3ba"],
+    [u.thief, b.thief ? (desk ? u.named : u.namedShort) : desk ? u.unknown : "?", b.thief ? "#ff8a8a" : "#b3a48c"],
+    [u.taken, b.taken === 0 ? u.none : b.taken === 1 ? u.counting : desk ? u.takenVal : u.takenShort, b.taken ? "#ff8a8a" : "#b3a48c"],
+    [u.frozen, b.frozen ? u.frozenVal : u.none, b.frozen ? "#3ddc84" : "#b3a48c"],
+    [u.back, b.back === 0 ? u.none : b.back === 1 ? u.zero : desk ? u.backVal : u.backShort, b.back === 2 ? "#3ddc84" : "#b3a48c"],
   ];
   if (!desk)
     return (
-      <div className="pointer-events-none grid grid-cols-4 border-b border-[#1f3654] bg-[#050a13]/88">
+      <div className="pointer-events-none grid grid-cols-4 border-b border-[#33291f] bg-[#0d0b09]/88">
         {rows.map(([k, v, c]) => (
-          <div key={k} className="min-w-0 border-r border-[#1f3654] px-1.5 py-1 last:border-r-0">
-            <div className="mono truncate text-[11px] font-semibold uppercase tracking-[0.04em] text-[#7cc4ef]">{k}</div>
+          <div key={k} className="min-w-0 border-r border-[#33291f] px-1.5 py-1 last:border-r-0">
+            <div className="mono truncate text-[11px] font-semibold uppercase tracking-[0.04em] text-[#e3b25a]">{k}</div>
             <div className="mono truncate text-[13.5px] font-bold leading-tight" style={{ color: c }}>
               {v}
             </div>
@@ -109,12 +108,12 @@ function CaseBoard({ flat, desk }: { flat: number; desk: boolean }) {
       </div>
     );
   return (
-    <div className="pointer-events-none rounded-[6px] border border-[#2a4466] bg-[#060d19]/90 px-4 py-3">
-      <div className="mono mb-1.5 text-[12px] font-bold uppercase tracking-[0.14em] text-[#7cc4ef]">{u.board}</div>
+    <div className="pointer-events-none rounded-[6px] border border-[#3d3127] bg-[#100d0a]/90 px-4 py-3">
+      <div className="mono mb-1.5 text-[12px] font-bold uppercase tracking-[0.14em] text-[#e3b25a]">{u.board}</div>
       <div className="grid grid-cols-[auto_auto] gap-x-4 gap-y-1">
         {rows.map(([k, v, c]) => (
           <div key={k} className="contents">
-            <span className="mono text-[13px] font-semibold text-[#8ea3ba]">{k}</span>
+            <span className="mono text-[13px] font-semibold text-[#b3a48c]">{k}</span>
             <span className="mono text-[14px] font-bold" style={{ color: c }}>
               {v}
             </span>
@@ -160,56 +159,57 @@ export default function Stage({ st, reduced }: { st: ScrollState; reduced: boole
   const phFor = (n: number) => {
     const avail = h - 50;
     const ch = hs[n] || avail * 0.59;
-    return clamp(avail - ch - (short ? 6 : 48), 150, avail * 0.5);
+    return clamp(avail - ch - (short ? 6 : 48), 170, avail * 0.5);
   };
   const kPh = !moving ? 0 : dark ? (t > 0.5 ? 1 : 0) : smooth(t);
   const L = layout(w, h, desk0 ? undefined : lerp(phFor(Math.max(1, i)), phFor(Math.max(1, j)), i === 0 ? 1 : kPh));
-  // which screen's state the blueprint shows
+  // which screen's state the board shows
   const shown = moving && t > 0.5 ? j : i;
 
-  // camera: pans glide; blackouts cut while the screen is black
-  const ca = camAt(i);
-  const cb = camAt(j);
+  // camera: one polaroid fills the pane; the cover shows the whole board
+  const strip = L.desk ? 0 : 40; // the case strip sits on top of the phone pane
+  const fitOne = L.desk ? Math.min(L.pane.w / 700, L.pane.h / 800) : Math.min(L.pane.w / 600, (L.pane.h - strip) / 620);
+  const fitAll = Math.min(w / WORLD.w, (h - L.top) / WORLD.h) * 1.08;
+  const camOf = (n: number) => (n <= 0 ? { c: [WORLD.w * 0.56, WORLD.h / 2] as [number, number], ppu: fitAll } : { c: centerOf(n), ppu: fitOne });
+  const A = camOf(i);
+  const B = camOf(j);
   const k = !moving ? 0 : dark ? (t > 0.5 ? 1 : 0) : smooth(t);
-  const mob = L.desk ? 1 : 0.9;
-  const vw = Math.exp(lerp(Math.log(ca.vw), Math.log(cb.vw), k)) * mob;
-  const cx = lerp(ca.cx, cb.cx, k);
-  const cy = lerp(ca.cy, cb.cy, k);
-  const ppu = L.pane.w / vw;
-  const fx = L.pane.x + L.pane.w / 2;
-  const fy = L.pane.y + L.pane.h / 2;
+  // on a pan the camera pulls back a little mid-way, so you see the string run to the next photo
+  const pull = moving && !dark ? 1 - 0.28 * Math.sin(Math.PI * k) : 1;
+  const ppu = Math.exp(lerp(Math.log(A.ppu), Math.log(B.ppu), k)) * pull;
+  const cx = lerp(A.c[0], B.c[0], k);
+  const cy = lerp(A.c[1], B.c[1], k);
+  const isCover = i === 0 && !(moving && t > 0.5);
+  const fx = isCover ? w * (desk0 ? 0.62 : 0.5) : L.pane.x + L.pane.w / 2;
+  const fy = isCover ? L.top + (h - L.top) * (desk0 ? 0.5 : 0.3) : L.pane.y + strip + (L.pane.h - strip) / 2;
   const vb = `${cx - fx / ppu} ${cy - fy / ppu} ${w / ppu} ${h / ppu}`;
 
-  // flashlight: radius grows on wide shots; swings a little behind the camera while panning
-  const wide = vw / mob > 1800;
-  const base = Math.min(L.pane.w, L.pane.h);
-  const r = base * (wide ? 0.9 : 0.6);
-  const swing = moving && !dark && !reduced ? Math.sin(Math.PI * t) : 0;
-  const dirx = (cb.cx - ca.cx) * ppu;
-  const diry = (cb.cy - ca.cy) * ppu;
-  const dl = Math.hypot(dirx, diry) || 1;
-  const bx = fx + (dirx / dl) * swing * 70;
-  const by = fy + (diry / dl) * swing * 40;
-
-  // shadow figure
-  const sa = SHADOW[i] ?? null;
-  const sb = SHADOW[j] ?? null;
-  const sk = !moving ? 0 : dark ? (t > 0.5 ? 1 : 0) : smooth(clamp((t - 0.15) / 0.7));
-  let shadowPos: [number, number] | null = null;
-  let shadowO = 1;
-  if (sa && sb) shadowPos = [lerp(sa[0], sb[0], sk), lerp(sa[1], sb[1], sk)];
-  else if (sa) [shadowPos, shadowO] = [sa, 1 - sk];
-  else if (sb) [shadowPos, shadowO] = [sb, sk];
-
-  // the trail; the newest piece draws itself as you read
-  const trail = TRAIL.filter((tr) => tr.from <= shown).map((tr) => {
-    let dk = 1;
-    if (!reduced) {
-      if (tr.from === i && shown === i) dk = clamp(0.2 + p * 2.4);
-      else if (tr.from === j && shown === j) dk = clamp((t - 0.5) * 2) * 0.2;
+  // the red string, pin to pin; the newest piece is pulled taut as you read
+  const pts: [number, number][] = [];
+  for (let n = 1; n <= Math.max(0, shown); n++) pts.push(pinOf(n));
+  let tail = 1;
+  if (!reduced && shown >= 2) {
+    if (shown === i) tail = clamp(0.15 + p * 2.6);
+    else tail = clamp((t - 0.5) * 2) * 0.3;
+  }
+  let d = "";
+  pts.forEach((q, n) => {
+    if (n === 0) {
+      d = `M${q[0]} ${q[1]}`;
+      return;
     }
-    return { ...tr, dk };
+    const a = pts[n - 1];
+    const last = n === pts.length - 1;
+    const e = last ? [lerp(a[0], q[0], tail), lerp(a[1], q[1], tail)] : q;
+    const sag = Math.min(160, Math.hypot(e[0] - a[0], e[1] - a[1]) * 0.12);
+    d += ` Q${(a[0] + e[0]) / 2} ${(a[1] + e[1]) / 2 + sag} ${e[0]} ${e[1]}`;
   });
+
+  // the desk lamp: one warm pool of light, darkness around it
+  const base = isCover ? Math.max(w, h) * 0.55 : Math.max(L.pane.w, L.pane.h) * (L.desk ? 0.62 : 0.7);
+  const swing = moving && !dark && !reduced ? Math.sin(Math.PI * t) : 0;
+  const bx = fx + swing * (B.c[0] - A.c[0] > 0 ? 50 : -50);
+  const by = fy;
 
   // blackout between chapters
   const black = moving && dark ? (t < 0.3 ? t / 0.3 : t > 0.72 ? (1 - t) / 0.28 : 1) : 0;
@@ -222,63 +222,54 @@ export default function Stage({ st, reduced }: { st: ScrollState; reduced: boole
   const oA = moving ? (dark ? clamp(1 - t / 0.25) : clamp(1 - t * 2.4)) : 1;
   const oB = moving ? (dark ? clamp((t - 0.78) / 0.22) : clamp((t - 0.55) / 0.35)) : 0;
 
-  // cover
-  const isCover = i === 0;
-  const coverO = isCover ? (moving ? clamp(1 - t / 0.3) : 1) : 0;
+  const coverO = i === 0 ? (moving ? clamp(1 - t / 0.3) : 1) : 0;
   const c = cover[lang];
   const u = ui[lang];
-
   const titleCh = chapters[nextCh] ?? chapters[0];
   const titleText = titleCh ? (lang === "vi" ? titleCh.vi : titleCh.en) : "";
 
   return (
-    <div className="fixed inset-0 z-10 overflow-hidden bg-[#03060c]">
+    <div className="fixed inset-0 z-10 overflow-hidden bg-[#0a0807]">
       {!desk0 && <Measure w={w} short={short} onDone={onMeasured} />}
-      {/* the blueprint */}
+      {/* the board */}
       <svg className="absolute inset-0 h-full w-full" viewBox={vb} preserveAspectRatio="none" aria-hidden>
-        <Blueprint flat={shown} lang={lang} ppu={ppu} wide={wide} scene={shown > 0 ? screenAt(shown)!.scene : "cover"} />
-        <g filter="url(#glow)">
-          {trail.map((tr, n) => (
-            <polyline key={n} points={tr.pts.map((q) => q.join(",")).join(" ")} fill="none" stroke="#ff4545" strokeWidth={6} strokeLinejoin="round" strokeLinecap="round" pathLength={1} strokeDasharray="1 1" strokeDashoffset={1 - tr.dk} />
-          ))}
-        </g>
-        {shadowPos && shown > 0 && (
-          <g opacity={shadowO}>
-            <Shadow x={shadowPos[0]} y={shadowPos[1]} named={shown >= 22} fs={Math.max(22, 15.5 / ppu)} lang={lang} />
-          </g>
+        <Board shown={shown} lang={lang} />
+        {d && (
+          <>
+            <path d={d} fill="none" stroke="#000" strokeOpacity={0.35} strokeWidth={9} transform="translate(5 8)" />
+            <path d={d} fill="none" stroke="#e0322c" strokeWidth={7} strokeLinecap="round" />
+          </>
         )}
+        <Pins />
       </svg>
 
-      {/* flashlight */}
+      {/* desk lamp */}
       <div
-        className={`pointer-events-none absolute ${reduced ? "" : isCover ? "sweep" : "wobble"}`}
+        className={`pointer-events-none absolute ${reduced ? "" : isCover ? "sweep" : "sway"}`}
         style={{
           left: -w,
           top: -h,
           width: w * 3,
           height: h * 3,
-          background: `radial-gradient(circle ${r}px at ${w + (isCover ? w * 0.62 : bx)}px ${h + (isCover ? h * 0.5 : by)}px, rgba(2,5,11,0) 0%, rgba(2,5,11,0.08) 45%, rgba(2,5,11,0.78) 82%, rgba(2,5,11,0.93) 100%)`,
+          background: `radial-gradient(circle ${base}px at ${w + bx}px ${h + by}px, rgba(255,214,150,0.10) 0%, rgba(10,8,7,0) 38%, rgba(10,8,7,0.45) 66%, rgba(10,8,7,0.86) 100%)`,
         }}
       />
-      {/* fog + grain */}
-      <div className={`pointer-events-none absolute inset-0 ${reduced ? "" : "fog"}`} />
-      <div className={`pointer-events-none absolute inset-0 grain ${reduced ? "" : "grain-move"}`} style={{ backgroundImage: `url(${asset("/grain.png")})` }} />
 
       {/* case board */}
-      {!isCover && (
-        <div className="absolute" style={L.desk ? { right: 18, bottom: 18 } : { left: 0, right: 0, top: L.pane.y }}>
+      {i > 0 && (
+        <div className="absolute" style={L.desk ? { right: 18, top: L.top + 16 } : { left: 0, right: 0, top: L.pane.y }}>
           <CaseBoard flat={shown} desk={L.desk} />
         </div>
       )}
 
       {/* the card */}
-      {!isCover || moving ? (
+      {i > 0 || moving ? (
         <div
           className="absolute overflow-hidden"
           style={
             L.desk
-              ? { left: 0, top: L.top, width: L.cardW, bottom: 0, background: "linear-gradient(90deg, rgba(5,10,19,0.97) 0%, rgba(5,10,19,0.95) 88%, rgba(5,10,19,0) 100%)" }
-              : { left: 0, right: 0, top: L.pane.y + L.pane.h, bottom: 0, background: "#050a13", borderTop: "1px solid #1f3654" }
+              ? { left: 0, top: L.top, width: L.cardW, bottom: 0, background: "linear-gradient(90deg, rgba(13,11,9,0.97) 0%, rgba(13,11,9,0.95) 88%, rgba(13,11,9,0) 100%)" }
+              : { left: 0, right: 0, top: L.pane.y + L.pane.h, bottom: 0, background: "#0d0b09", borderTop: "1px solid #33291f" }
           }
         >
           {sA && i > 0 && <Card s={sA} ci={FLAT[i].ci} si={FLAT[i].si} o={oA} dy={reduced ? 0 : (1 - oA) * -14} desk={L.desk} short={short} />}
@@ -289,47 +280,47 @@ export default function Stage({ st, reduced }: { st: ScrollState; reduced: boole
       {/* cover */}
       {coverO > 0 && (
         <div className="absolute inset-0 flex items-end min-[900px]:items-center" style={{ opacity: coverO }}>
-          <div className="pointer-events-none absolute inset-0" style={{ background: L.desk ? "linear-gradient(90deg, rgba(3,6,12,0.96) 0%, rgba(3,6,12,0.9) 38%, rgba(3,6,12,0.35) 55%, rgba(3,6,12,0) 66%)" : "linear-gradient(0deg, rgba(3,6,12,0.97) 0%, rgba(3,6,12,0.94) 76%, rgba(3,6,12,0.55) 88%, rgba(3,6,12,0.1) 100%)" }} />
+          <div className="pointer-events-none absolute inset-0" style={{ background: L.desk ? "linear-gradient(90deg, rgba(10,8,7,0.95) 0%, rgba(10,8,7,0.88) 36%, rgba(10,8,7,0.3) 54%, rgba(10,8,7,0) 64%)" : "linear-gradient(0deg, rgba(10,8,7,0.97) 0%, rgba(10,8,7,0.93) 70%, rgba(10,8,7,0.5) 84%, rgba(10,8,7,0) 100%)" }} />
           <div className="relative w-full px-5 pb-9 min-[900px]:max-w-[720px] min-[900px]:px-14 min-[900px]:pb-0">
-            <div className="mono text-[12.5px] font-semibold uppercase tracking-[0.16em] text-[#7cc4ef] min-[900px]:text-[13.5px]">{c.kicker}</div>
-            <h1 className="flicker mt-3 text-[44px] font-extrabold leading-[0.98] tracking-[-0.035em] text-white min-[900px]:text-[84px]">{c.title}</h1>
+            <div className="mono text-[12.5px] font-semibold uppercase tracking-[0.16em] text-[#e3b25a] min-[900px]:text-[13.5px]">{c.kicker}</div>
+            <h1 className="flicker mt-3 text-[44px] font-extrabold leading-[0.98] tracking-[-0.035em] text-[#f4ecdd] min-[900px]:text-[84px]">{c.title}</h1>
             <p className="mt-4 text-[21px] font-bold leading-snug text-[#f0b90b] min-[900px]:text-[27px]">{c.head}</p>
-            <p className="mt-3 max-w-[600px] text-[16.5px] leading-[1.55] text-[#cfdbe8] min-[900px]:text-[18.5px]">{c.line}</p>
+            <p className="mt-3 max-w-[600px] text-[16.5px] leading-[1.55] text-[#e6dccb] min-[900px]:text-[18.5px]">{c.line}</p>
             <div className="mt-5 flex flex-wrap items-end gap-x-6 gap-y-3">
               <div>
-                <div className="text-[40px] font-extrabold leading-none tracking-[-0.03em] text-[#ff5a5a] tnum min-[900px]:text-[56px]">{c.big}</div>
-                <div className="mono mt-1 text-[13px] text-[#8ea3ba]">{c.bigNote}</div>
+                <div className="text-[40px] font-extrabold leading-none tracking-[-0.03em] text-[#ff5a4f] tnum min-[900px]:text-[56px]">{c.big}</div>
+                <div className="mono mt-1 text-[13px] text-[#b3a48c]">{c.bigNote}</div>
               </div>
-              <div className="rounded-[4px] border border-[#2a4466] bg-[#060d19] px-3 py-2">
-                <div className="mono text-[12.5px] font-semibold uppercase tracking-[0.12em] text-[#7cc4ef]">{c.suspect}</div>
+              <div className="rounded-[4px] border border-[#3d3127] bg-[#100d0a] px-3 py-2">
+                <div className="mono text-[12.5px] font-semibold uppercase tracking-[0.12em] text-[#e3b25a]">{c.suspect}</div>
                 <div className="mt-1 flex items-center gap-2">
-                  <span className="inline-block h-[18px] w-[150px] bg-[#e8eef5]" />
-                  <span className="mono text-[13px] text-[#8ea3ba]">{u.unknown}</span>
+                  <span className="inline-block h-[18px] w-[150px] bg-[#f4ecdd]" />
+                  <span className="mono text-[13px] text-[#b3a48c]">{u.unknown}</span>
                 </div>
               </div>
             </div>
-            <p className="mt-5 max-w-[600px] text-[15.5px] leading-relaxed text-[#9fb4ca] min-[900px]:text-[16.5px]">{c.why}</p>
-            <div className="mono mt-5 text-[13.5px] font-semibold text-[#e8eef5]">
+            <p className="mt-5 max-w-[600px] text-[15.5px] leading-relaxed text-[#c9b9a0] min-[900px]:text-[16.5px]">{c.why}</p>
+            <div className="mono mt-5 text-[13.5px] font-semibold text-[#f4ecdd]">
               <span className="blink mr-2">▼</span>
               {c.cta}
-              <span className="block pl-6 text-[#8ea3ba] min-[900px]:ml-2 min-[900px]:inline min-[900px]:pl-0">{c.read}</span>
+              <span className="block pl-6 text-[#b3a48c] min-[900px]:ml-2 min-[900px]:inline min-[900px]:pl-0">{c.read}</span>
             </div>
           </div>
         </div>
       )}
 
-      {/* blackout + case file title */}
+      {/* lamp off + the next case file typed out */}
       {black > 0 && (
-        <div className="absolute inset-0 z-20 flex items-center justify-center bg-[#010204]" style={{ opacity: black }}>
+        <div className="absolute inset-0 z-20 flex items-center justify-center bg-[#050403]" style={{ opacity: black }}>
           <div className="px-6 text-center">
-            <div className="mono text-[14px] font-semibold uppercase tracking-[0.3em] text-[#ff4545]">
+            <div className="mono text-[14px] font-semibold uppercase tracking-[0.3em] text-[#ff5a4f]">
               {u.file} {nn(nextCh + 1)} / {nn(chapters.length)}
             </div>
-            <div className="mt-4 text-[34px] font-extrabold leading-tight tracking-[-0.02em] text-white min-[900px]:text-[60px]">
+            <div className="hand mt-4 text-[44px] leading-tight text-[#f4ecdd] min-[900px]:text-[76px]">
               {titleText.slice(0, Math.ceil(titleText.length * typed))}
-              <span className="blink text-[#ff4545]">▌</span>
+              <span className="blink text-[#ff5a4f]">▌</span>
             </div>
-            <div className="mono mt-4 text-[15px] text-[#7cc4ef] min-[900px]:text-[17px]" style={{ opacity: clamp((typed - 0.6) / 0.4) }}>
+            <div className="mono mt-4 text-[15px] text-[#e3b25a] min-[900px]:text-[17px]" style={{ opacity: clamp((typed - 0.6) / 0.4) }}>
               {titleCh?.date[lang]} · {titleCh?.room[lang]}
             </div>
           </div>

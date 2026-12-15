@@ -1,13 +1,12 @@
 /**
  * Binance 2026 — "Phi vụ trong bóng tối" (The Heist in the Dark).
- * One idea all the way through: the whole page is one blueprint of "the Binance building", lying in the dark.
- * A flashlight follows the thief's trail room by room: the street, the engineers' rooms, the internal AI hub,
- * the signing room, the hot-wallet vault with ten exit doors, the nets outside, then the fog where the money is laundered.
- * The thief is a faceless shadow until the FBI names it. A case board in the corner fills in as the story goes.
+ * One idea all the way through: an investigation board in a dark room, lit by one desk lamp. Each screen is one
+ * polaroid pinned to the cork; a red string runs from pin to pin in story order, and photos still to come are
+ * face-down. The thief is a faceless hooded figure until the FBI names it. A case board fills in as the story goes.
  * Times are Vietnam time (UTC+7); Binance's own timeline is in UTC+8.
  * Character: chị Thảo, an illustrative customer who keeps 2,000 USDT on Binance.
  */
-import type { CamKey } from "./map";
+type CamKey = string;
 
 export type SceneKey =
   | "vault" | "signer" | "staff"
@@ -39,7 +38,7 @@ export const cover = {
     big: "≈ 6,3 tỷ USD",
     bigNote: "rời khỏi két trong một đêm",
     suspect: "Thủ phạm",
-    cta: "Cuộn xuống. Cầm đèn pin, đi theo dấu chân.",
+    cta: "Cuộn xuống. Lần theo sợi dây đỏ.",
   },
   en: {
     kicker: "Big events · The Binance exchange · Night of 29 Oct 2026",
@@ -51,7 +50,7 @@ export const cover = {
     big: "≈ $6.3 billion",
     bigNote: "left the vault in one night",
     suspect: "Suspect",
-    cta: "Scroll down. Take the flashlight and follow the footprints.",
+    cta: "Scroll down. Follow the red string.",
   },
 };
 
@@ -279,8 +278,8 @@ export const ui = {
     accessed: "truy cập",
     disclaimerTitle: "Lưu ý",
     disclaimer: "Đây là nội dung giáo dục, không phải lời khuyên đầu tư. Trang không dự đoán giá và không khuyên mua, bán hay dùng sàn nào. Chị Thảo là nhân vật minh hoạ. Các kỹ sư A, B, C được gọi theo cách Binance gọi trong báo cáo, không phải tên thật.",
-    reduced: "Bạn đang bật chế độ giảm chuyển động, nên đèn pin đứng yên và các hình hiện thẳng ở trạng thái cuối.",
-    credits: "Logo Binance, hình minh hoạ CZ và Richard Teng do người biên tập cung cấp. Bản vẽ toà nhà là hình minh hoạ, không phải sơ đồ thật của Binance.",
+    reduced: "Bạn đang bật chế độ giảm chuyển động, nên đèn bàn đứng yên và các hình hiện thẳng ở trạng thái cuối.",
+    credits: "Logo Binance, hình minh hoạ CZ và Richard Teng do người biên tập cung cấp. Các \"ảnh\" ghim trên bảng điều tra là hình vẽ minh hoạ, không phải ảnh chụp thật.",
     backToTop: "Về đầu trang",
     closing: "Chúng không phá cửa. Chúng được mời vào.",
     caption: { cz: "CZ, nhà sáng lập Binance", teng: "Richard Teng, đồng CEO Binance" },
@@ -312,8 +311,8 @@ export const ui = {
     accessed: "accessed",
     disclaimerTitle: "Note",
     disclaimer: "This is educational content, not investment advice. The page makes no price predictions and doesn't recommend buying, selling or using any exchange. Thảo is an illustrative character. Engineers A, B and C are named the way Binance's report names them, not their real names.",
-    reduced: "Reduced motion is on, so the flashlight stays still and pictures appear in their final state.",
-    credits: "The Binance logo and the illustrations of CZ and Richard Teng were supplied by the editor. The building plan is an illustration, not Binance's real floor plan.",
+    reduced: "Reduced motion is on, so the lamp stays still and pictures appear in their final state.",
+    credits: "The Binance logo and the illustrations of CZ and Richard Teng were supplied by the editor. The \"photos\" pinned on the board are drawn illustrations, not real photographs.",
     backToTop: "Back to top",
     closing: "They didn't break in. They were let in.",
     caption: { cz: "CZ, Binance founder", teng: "Richard Teng, Binance co-CEO" },
