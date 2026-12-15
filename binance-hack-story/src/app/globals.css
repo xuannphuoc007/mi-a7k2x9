@@ -1,0 +1,96 @@
+@import "tailwindcss";
+
+:root {
+  --ink: #050a13;
+  --mono: "JetBrains Mono", ui-monospace, monospace;
+}
+html { background: var(--ink); }
+body {
+  margin: 0;
+  background: var(--ink);
+  color: #e8eef5;
+  font-family: "Be Vietnam Pro", system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+.mono { font-family: var(--mono); }
+.tnum { font-variant-numeric: tabular-nums; }
+
+/* handheld flashlight: a slow, small wobble */
+@keyframes wobble {
+  0% { transform: translate(0, 0); }
+  25% { transform: translate(7px, -4px); }
+  50% { transform: translate(-3px, 6px); }
+  75% { transform: translate(-7px, -2px); }
+  100% { transform: translate(0, 0); }
+}
+.wobble { animation: wobble 7s ease-in-out infinite; will-change: transform; }
+
+/* the cover: the beam searches across the plan */
+@keyframes sweep {
+  0% { transform: translate(-28vw, -14vh); }
+  30% { transform: translate(6vw, 12vh); }
+  60% { transform: translate(18vw, -18vh); }
+  100% { transform: translate(-28vw, -14vh); }
+}
+.sweep { animation: sweep 16s ease-in-out infinite; will-change: transform; }
+
+/* drifting fog over everything */
+.fog {
+  background:
+    radial-gradient(40vw 30vh at 20% 80%, rgba(120, 150, 190, 0.07), transparent 70%),
+    radial-gradient(50vw 35vh at 85% 20%, rgba(120, 150, 190, 0.06), transparent 70%);
+  animation: fog 24s ease-in-out infinite alternate;
+}
+@keyframes fog {
+  from { transform: translateX(-4vw); }
+  to { transform: translateX(4vw); }
+}
+
+/* film grain */
+.grain { opacity: 0.06; mix-blend-mode: screen; background-size: 160px 160px; }
+@keyframes grain {
+  0% { background-position: 0 0; }
+  25% { background-position: -40px 30px; }
+  50% { background-position: 50px -20px; }
+  75% { background-position: -20px -50px; }
+  100% { background-position: 0 0; }
+}
+.grain-move { animation: grain 0.8s steps(4) infinite; }
+
+@keyframes blink { 50% { opacity: 0.15; } }
+.blink { animation: blink 1.1s steps(2) infinite; }
+
+/* the cover title flickers like a failing light, then stays on */
+@keyframes flicker {
+  0%, 6%, 9%, 12%, 100% { opacity: 1; }
+  7%, 10% { opacity: 0.35; }
+}
+.flicker { animation: flicker 5s linear infinite; }
+
+/* blueprint motion */
+@keyframes pulse { 50% { opacity: 0.35; } }
+.pulse { animation: pulse 1.6s ease-in-out infinite; }
+@keyframes dash { to { stroke-dashoffset: -44; } }
+.dash { animation: dash 1.2s linear infinite; }
+@keyframes flow { from { transform: translateX(0); } to { transform: translateX(120px); } }
+.flow { animation: flow 0.9s linear infinite; }
+@keyframes fadein { from { opacity: 0; } to { opacity: 1; } }
+.fadein { animation: fadein 0.6s ease-out both; }
+@keyframes fogdrift { from { transform: translateX(-30px); } to { transform: translateX(30px); } }
+.fogdrift { animation: fogdrift 9s ease-in-out infinite alternate; }
+
+.tagcard::before {
+  content: "";
+  position: absolute;
+  left: -1px;
+  top: 10px;
+  bottom: 10px;
+  width: 3px;
+  border-radius: 2px;
+  background: #ff4545;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wobble, .sweep, .fog, .grain-move, .blink, .flicker, .pulse, .dash, .flow, .fadein, .fogdrift { animation: none !important; }
+}

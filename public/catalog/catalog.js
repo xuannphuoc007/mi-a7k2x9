@@ -95,6 +95,10 @@
       tag: { vi: 'Màn hình nói dối', en: 'The Lying Screen' },
       intro: { vi: 'Vụ trộm tiền số lớn nhất lịch sử: một tệp tải về, một trang web bị cài mã độc, ba người ký thấy đúng mà ký sai, 1,5 tỷ USD ETH mất trong vài phút, 72 giờ sàn không đóng cửa và 10 ngày hacker Triều Tiên rửa tiền.', en: 'The largest crypto theft on record: one download, a tampered website, three signers who saw the right order and signed the wrong one, $1.5 billion of ETH gone in minutes, 72 hours with the doors open and ten days of North Korean laundering.' },
       versions: [{ path: 'bybit/', label: { vi: 'Vụ hack Bybit 2025', en: 'The 2025 Bybit Hack' } }] },
+    { id: 'binance-hack', kind: 'event', cover: here('covers/binance-hack.jpg'), name: 'Binance', sym: '2026', logo: img('binance.png'), color: '#f0b90b',
+      tag: { vi: 'Phi vụ trong bóng tối', en: 'The Heist in the Dark' },
+      intro: { vi: 'Vụ trộm tiền số lớn nhất lịch sử: bộ cài bị đánh tráo, buổi phỏng vấn xin việc giả, trợ lý AI nội bộ thành lối đi, máy ký làm theo lệnh kẻ trộm, khoảng 6,3 tỷ USD qua 10 cánh cửa trong một đêm, lưới chặn 2,85 tỷ và cuộc truy tìm hacker Triều Tiên.', en: 'The largest crypto theft on record: a swapped installer, a fake job interview, an internal AI tool turned corridor, a signing machine that obeyed the thieves, about $6.3 billion through ten doors in one night, $2.85 billion caught in the nets and the hunt for North Korean hackers.' },
+      versions: [{ path: 'binance-hack/', label: { vi: 'Vụ hack Binance 2026', en: 'The 2026 Binance Hack' } }] },
   ]
   COINS.forEach(function (c) { if (c.kind !== 'event') c.kind = 'coin' })
 
