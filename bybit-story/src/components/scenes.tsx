@@ -118,7 +118,7 @@ const Img = ({ href, x, y, r, P, id }: { href: string; x: number; y: number; r: 
     <defs>
       <clipPath id={id}><circle cx={x} cy={y} r={r} /></clipPath>
     </defs>
-    <image href={asset(href)} x={x - r} y={y - r} width={r * 2} height={r * 2} preserveAspectRatio="xMidYMin slice" clipPath={`url(#${id})`} />
+    <image href={asset(href)} x={x - r} y={y - r} width={r * 2} height={r * 2} preserveAspectRatio="xMidYMid slice" clipPath={`url(#${id})`} />
     <circle cx={x} cy={y} r={r} fill="none" stroke={P.edge} strokeWidth={4} />
   </g>
 );
@@ -637,8 +637,8 @@ const S: Record<SceneKey | "cover", (p: SP) => ReactNode> = {
   summary: ({ P, xr, L }) => (
     <g>
       <rect x={30} y={60} width={250} height={200} rx={10} fill={P.card} stroke={P.edge} strokeWidth={4} />
-      <rect x={30} y={60} width={250} height={56} rx={10} fill={P.edge} />
-      <image href={asset(xr ? "/bybit-logo.png" : "/bybit-logo-white.png")} x={80} y={70} width={150} height={38} preserveAspectRatio="xMidYMid meet" />
+      <rect x={30} y={60} width={250} height={56} rx={10} fill={xr ? "#0E0F13" : P.edge} stroke={P.edge} strokeWidth={4} />
+      <image href={asset("/bybit-logo-white.png")} x={80} y={70} width={150} height={38} preserveAspectRatio="xMidYMid meet" />
       <T x={155} y={186} a="middle" f={P.ok} s={28}>{L("Vẫn mở cửa ✓", "Still open ✓")}</T>
       <T x={155} y={226} a="middle" f={P.sub} s={24} w={600}>{L("bù đủ trong 3 ngày", "refilled in 3 days")}</T>
       <Vault x={360} y={80} w={180} h={170} P={P} xr={xr} label={L("1,5 tỷ $ bị lấy", "$1.5bn taken")} lock={xr ? "bad" : "ok"} coins={xr ? 0 : 12} />

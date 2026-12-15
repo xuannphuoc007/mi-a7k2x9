@@ -1,5 +1,5 @@
 "use client";
-import type { CSSProperties } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { chapters, cover, ui, type Screen, type Hud as HudT } from "@/data/story";
 import { useI18n, type Lang } from "@/lib/i18n";
 import { useIsMobile } from "@/hooks/useMedia";
@@ -12,8 +12,6 @@ const TOP_D = 52 + 44; // top bar + clock strip (desktop)
 const TOP_M = 50 + 40; // (phone)
 const nn = (n: number) => String(n).padStart(2, "0");
 
-/** seam position inside the picture while reading: starts far right (mostly "seen"), settles in the middle */
-const seamAt = (p: number, reduced: boolean) => (reduced ? 0.5 : 0.9 - 0.4 * smooth(seg(p, 0.04, 0.42)));
 
 type View = { idx: number; p: number; o: number; dy: number; active: boolean };
 
@@ -135,6 +133,9 @@ function Clock({ hud, mobile, lang }: { hud: HudT | null; mobile: boolean; lang:
   );
 }
 
+/** the "real" picture arrives a beat after the "seen" one */
+const revealAt = (p: number, reduced: boolean) => (reduced ? 1 : 0.3 + 0.7 * smooth(seg(p, 0, 0.16)));
+
 /** a screen (or the cover), drawn either as its cream part or its dark part */
 function Part({ v, mobile, reduced, lang, part }: { v: View; mobile: boolean; reduced: boolean; lang: Lang; part: "cream" | "dark" }) {
   const f = FLAT[v.idx];
@@ -143,69 +144,119 @@ function Part({ v, mobile, reduced, lang, part }: { v: View; mobile: boolean; re
   const c = chapters[f.ci];
   const s = c.screens[f.si];
   if (mobile) return part === "cream" ? <ScreenMobile v={v} s={s} ci={f.ci} si={f.si} reduced={reduced} lang={lang} /> : null;
-  // desktop: cream half slides one way, dark half the other
   const sty = (dir: number): CSSProperties => ({ opacity: v.o, transform: `translateY(${dir * shift}px)` });
   const T = s[lang];
   const u = ui[lang];
+  const upH = `calc((100vh - ${TOP_D}px) * 0.37 - 16px)`;
   if (part === "cream")
     return (
-      <div className="absolute left-0 w-1/2" style={{ top: TOP_D + 20, height: `calc((100vh - ${TOP_D}px) * 0.47 - 20px)`, ...sty(1) }}>
-        <div className="flex h-full flex-col justify-end pb-4 pl-[5vw] pr-[3.5vw]">
-          <div className="mono text-[13px] font-semibold uppercase tracking-[0.14em] text-[#9a6a00]">
-            {u.chapter} {nn(f.ci + 1)} · {lang === "vi" ? c.vi : c.en} · {nn(f.si + 1)}/03
+      <>
+        <div className="absolute left-0 w-1/2" style={{ top: TOP_D + 16, height: upH, ...sty(1) }}>
+          <div className="flex h-full flex-col justify-end pb-2 pl-[5vw] pr-[3.5vw]">
+            <div className="mono text-[13px] font-semibold uppercase tracking-[0.14em] text-[#9a6a00]">
+              {u.chapter} {nn(f.ci + 1)} · {lang === "vi" ? c.vi : c.en} · {nn(f.si + 1)}/03
+            </div>
+            <h2 className="mt-2.5 text-[clamp(28px,2.8vw,46px)] font-bold leading-[1.06] tracking-[-0.025em] text-[#17181e]">{T.head}</h2>
+            <p className="mt-3 max-w-[620px] text-[clamp(18px,1.4vw,21px)] leading-[1.42] text-[#2b2a27]">{T.line}</p>
+            {T.tag && <p className="mono mt-2 text-[13.5px] text-[#6b6455]">{T.tag}</p>}
           </div>
-          <h2 className="mt-3 text-[clamp(28px,3vw,48px)] font-bold leading-[1.06] tracking-[-0.025em] text-[#17181e]">{T.head}</h2>
-          <p className="mt-4 max-w-[600px] text-[clamp(18px,1.45vw,22px)] leading-[1.45] text-[#2b2a27]">{T.line}</p>
-          {T.tag && <p className="mono mt-3 text-[13.5px] text-[#6b6455]">{T.tag}</p>}
         </div>
-      </div>
+        <Panel v={v} s={s} lang={lang} reduced={reduced} xr={false} />
+      </>
     );
   return (
     <>
-      <div className="absolute right-0 w-1/2" style={{ top: TOP_D + 20, height: `calc((100vh - ${TOP_D}px) * 0.47 - 20px)`, ...sty(-1) }}>
-        <div className="flex h-full flex-col justify-end pb-4 pl-[3.5vw] pr-[5vw]">
-          <div className="text-[clamp(52px,7vw,120px)] font-bold leading-[0.95] tracking-[-0.04em] text-[#f7a600]">{T.big}</div>
+      <div className="absolute right-0 w-1/2" style={{ top: TOP_D + 16, height: upH, ...sty(-1) }}>
+        <div className="flex h-full flex-col justify-end pb-2 pl-[3.5vw] pr-[5vw]">
+          <div className="text-[clamp(52px,6.6vw,116px)] font-bold leading-[0.95] tracking-[-0.04em] text-[#f7a600]">{T.big}</div>
           <div className="mono mt-3 text-[14px] text-[#c9bfa8]">{s.hud.when[lang]}</div>
         </div>
       </div>
-      <Lower v={v} s={s} reduced={reduced} lang={lang} />
+      <Panel v={v} s={s} lang={lang} reduced={reduced} xr />
+      <div className="pointer-events-none absolute left-1/2 z-10 flex h-[46px] w-[46px] -translate-x-1/2 items-center justify-center rounded-full border-[3px] border-[#17181e] bg-[#f7a600] text-[26px] font-bold text-[#17181e]" style={{ top: `calc(${TOP_D}px + (100vh - ${TOP_D}px) * 0.37 + 38px + var(--ph) / 2 - 23px)`, opacity: v.o, ["--ph" as string]: PH } as CSSProperties}>
+        ≠
+      </div>
     </>
   );
 }
 
-function Card({ kind, k, t, className = "" }: { kind: "seen" | "real"; k: string; t: string; className?: string }) {
-  const dark = kind === "real";
+/** picture height on desktop: fits the lower 63% of the screen, minus the caption, and half the column width */
+const PH = `min(calc((100vh - ${TOP_D}px) * 0.63 - 226px), 21vw)`;
+
+/** desktop: one whole picture with its caption, sitting in its own half of the page */
+function Panel({ v, s, lang, reduced, xr }: { v: View; s: Screen; lang: Lang; reduced: boolean; xr: boolean }) {
+  const T = s[lang];
+  const side = xr ? T.real : T.seen;
+  const k = xr ? revealAt(v.p, reduced) : 1;
   return (
-    <div className={`rounded-[8px] border-[2.5px] p-3 md:p-4 ${dark ? "border-[#f7a600] bg-[#23252d] text-[#f4ebd6]" : "border-[#17181e] bg-white text-[#17181e]"} ${className}`}>
-      <div className={`mono text-[12px] font-semibold uppercase tracking-[0.1em] md:text-[12.5px] ${dark ? "text-[#f7a600]" : "text-[#9a6a00]"}`}>{k}</div>
-      <p className="mt-1.5 text-[16px] font-medium leading-[1.38] md:text-[17.5px]">{t}</p>
+    <div className={`absolute flex w-1/2 ${xr ? "right-0 justify-start pl-[3vw]" : "left-0 justify-end pr-[3vw]"}`} style={{ top: `calc(${TOP_D}px + (100vh - ${TOP_D}px) * 0.37 + 38px)`, opacity: v.o * k, transform: `translateY(${(xr ? -70 : 70) * v.dy + (1 - k) * 24}px)`, ["--ph" as string]: PH } as CSSProperties}>
+      <div style={{ width: "calc(var(--ph) * 2)" }}>
+        <div style={{ height: "var(--ph)" }}>
+          <Picture k={s.scene} xr={xr} active={v.active} reduced={reduced} className="h-full w-full" />
+        </div>
+        <Caption xr={xr} k={side.k} t={side.t} />
+      </div>
     </div>
   );
 }
 
-/** desktop lower row: seen card · picture across the seam · real card */
-function Lower({ v, s, reduced, lang }: { v: View; s: Screen; reduced: boolean; lang: Lang }) {
-  const T = s[lang];
+function Caption({ xr, k, t }: { xr: boolean; k: string; t: string }) {
   return (
-    <div className="absolute inset-x-0 bottom-[84px] grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-end gap-5 px-[2.5vw]" style={{ top: `calc(${TOP_D}px + (100vh - ${TOP_D}px) * 0.47 + 10px)`, opacity: v.o }}>
-      <div className="flex justify-end pb-2" style={{ transform: `translateY(${70 * v.dy}px)` }}>
-        <Card kind="seen" k={T.seen.k} t={T.seen.t} className="w-full max-w-[330px]" />
-      </div>
-      <div className="h-full" style={{ aspectRatio: "2 / 1", maxWidth: "54vw" }}>
-        <Picture k={s.scene} split={seamAt(v.p, reduced)} active={v.active} reduced={reduced} className="h-full w-full" />
-      </div>
-      <div className="flex justify-start pb-2" style={{ transform: `translateY(${-70 * v.dy}px)` }}>
-        <Card kind="real" k={T.real.k} t={T.real.t} className="w-full max-w-[330px]" />
-      </div>
+    <div className="mt-3">
+      <div className={`mono text-[12px] font-semibold uppercase tracking-[0.1em] md:text-[12.5px] ${xr ? "text-[#f7a600]" : "text-[#9a6a00]"}`}>{k}</div>
+      <p className={`mt-1 text-[16px] font-medium leading-[1.38] md:text-[18px] ${xr ? "text-[#f4ebd6]" : "text-[#17181e]"}`}>{t}</p>
     </div>
+  );
+}
+
+/** phone: content taller than the screen glides up as you read, so both pictures get their turn */
+function Glide({ v, top, children }: { v: View; top: number; children: ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [over, setOver] = useState(0);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const m = () => setOver(Math.max(0, el.offsetHeight - (window.innerHeight - top - 64)));
+    m();
+    const ro = new ResizeObserver(m);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [top]);
+  const y = over * smooth(seg(v.p, 0.1, 0.75));
+  return (
+    <div className="absolute inset-x-0 px-4" style={{ top: top + 10, opacity: v.o, transform: `translateY(${60 * v.dy - y}px)` }}>
+      <div ref={ref} className="pb-2">{children}</div>
+    </div>
+  );
+}
+
+function MobilePics({ k, seen, real, v, reduced }: { k: Screen["scene"] | "cover"; seen?: { k: string; t: string }; real?: { k: string; t: string }; v: View; reduced: boolean }) {
+  return (
+    <>
+      <div className="mt-9">
+        <div className="w-full" style={{ aspectRatio: "2 / 1" }}>
+          <Picture k={k} xr={false} active={v.active} reduced={reduced} className="h-full w-full" />
+        </div>
+        {seen && <Caption xr={false} k={seen.k} t={seen.t} />}
+      </div>
+      <div className="mt-3 rounded-[12px] bg-[#17181e] p-2 pb-3 pt-9">
+        <div className="w-full" style={{ aspectRatio: "2 / 1" }}>
+          <Picture k={k} xr active={v.active} reduced={reduced} className="h-full w-full" />
+        </div>
+        {real && (
+          <div className="px-1">
+            <Caption xr k={real.k} t={real.t} />
+          </div>
+        )}
+      </div>
+    </>
   );
 }
 
 function ScreenMobile({ v, s, ci, si, reduced, lang }: { v: View; s: Screen; ci: number; si: number; reduced: boolean; lang: Lang }) {
   const T = s[lang];
-  const u = ui[lang];
   return (
-    <div className="absolute inset-x-0 bottom-[62px] flex flex-col justify-center px-4" style={{ top: TOP_M + 10, opacity: v.o, transform: `translateY(${60 * v.dy}px)` }}>
+    <Glide v={v} top={TOP_M}>
       <div className="mono text-[12px] font-semibold uppercase tracking-[0.1em] text-[#9a6a00]">
         {nn(ci + 1)} · {lang === "vi" ? chapters[ci].vi : chapters[ci].en} · {nn(si + 1)}/03
       </div>
@@ -213,20 +264,14 @@ function ScreenMobile({ v, s, ci, si, reduced, lang }: { v: View; s: Screen; ci:
       <h2 className="mt-2 text-[clamp(21px,5.9vw,25px)] font-bold leading-[1.12] tracking-[-0.02em]">{T.head}</h2>
       <p className="mt-2 text-[16.5px] leading-[1.42] text-[#2b2a27]">{T.line}</p>
       {T.tag && <p className="mono mt-1.5 text-[12.5px] leading-snug text-[#6b6455]">{T.tag}</p>}
-      <div className="mt-3 w-full" style={{ aspectRatio: "2 / 1" }}>
-        <Picture k={s.scene} split={seamAt(v.p, reduced)} active={v.active} reduced={reduced} className="h-full w-full" />
-      </div>
-      <div className="mt-2.5 grid grid-cols-2 gap-2">
-        <Card kind="seen" k={T.seen.k} t={T.seen.t} />
-        <Card kind="real" k={T.real.k} t={T.real.t} />
-      </div>
-      <span className="sr-only">{u.seen}</span>
-    </div>
+      <MobilePics k={s.scene} seen={T.seen} real={T.real} v={v} reduced={reduced} />
+    </Glide>
   );
 }
 
 function CoverDesk({ v, reduced, lang, part }: { v: View; reduced: boolean; lang: Lang; part: "cream" | "dark" }) {
   const C = cover[lang];
+  const u = ui[lang];
   if (part === "cream")
     return (
       <div className="absolute bottom-0 left-0 w-1/2" style={{ top: TOP_D, opacity: v.o }}>
@@ -244,16 +289,20 @@ function CoverDesk({ v, reduced, lang, part }: { v: View; reduced: boolean; lang
         </div>
       </div>
     );
+  const ph = `min(calc((100vh - ${TOP_D}px - 300px) / 2), 20vw)`;
   return (
     <div className="absolute bottom-0 right-0 w-1/2" style={{ top: TOP_D, opacity: v.o }}>
-      <div className="flex h-full flex-col justify-center gap-6 pb-10 pl-[4vw] pr-[5vw]">
+      <div className="flex h-full flex-col justify-center gap-4 pb-8 pl-[4vw] pr-[5vw]">
         <div>
-          <div className="text-[clamp(50px,6vw,104px)] font-bold leading-[0.95] tracking-[-0.04em] text-[#f7a600]">{C.big}</div>
-          <div className="mono mt-3 text-[15px] text-[#c9bfa8]">{C.bigNote}</div>
+          <div className="text-[clamp(50px,5.6vw,96px)] font-bold leading-[0.95] tracking-[-0.04em] text-[#f7a600]">{C.big}</div>
+          <div className="mono mt-2 text-[15px] text-[#c9bfa8]">{C.bigNote}</div>
         </div>
-        <div className="w-full" style={{ aspectRatio: "2 / 1", maxHeight: "44vh" }}>
-          <Picture k="cover" split={seamAt(clamp(v.p * 2.2), reduced)} active={v.active} reduced={reduced} className="h-full w-full" />
-        </div>
+        {[false, true].map((xr) => (
+          <div key={String(xr)} className="mt-6" style={{ height: ph, width: `calc(${ph} * 2)` }}>
+            <Picture k="cover" xr={xr} active={v.active} reduced={reduced} className="h-full w-full" />
+          </div>
+        ))}
+        <span className="sr-only">{u.seen}</span>
       </div>
     </div>
   );
@@ -262,23 +311,20 @@ function CoverDesk({ v, reduced, lang, part }: { v: View; reduced: boolean; lang
 function CoverMobile({ v, reduced, lang }: { v: View; reduced: boolean; lang: Lang }) {
   const C = cover[lang];
   return (
-    <div className="absolute inset-x-0 bottom-[62px] flex flex-col justify-center px-4" style={{ top: TOP_M + 8, opacity: v.o }}>
+    <Glide v={v} top={TOP_M}>
       <div className="mono text-[12px] font-semibold uppercase tracking-[0.1em] text-[#9a6a00]">{C.kicker}</div>
-      <img src={asset("/bybit-logo.png")} alt="Bybit" className="mt-3 h-[34px] w-auto self-start" />
+      <img src={asset("/bybit-logo.png")} alt="Bybit" className="mt-3 h-[34px] w-auto" />
       <h1 className="mt-3 text-[clamp(26px,7.6vw,32px)] font-bold leading-[1.05] tracking-[-0.03em]">{C.head}</h1>
       <div className="mt-2 flex items-baseline gap-2">
         <span className="text-[26px] font-bold tracking-[-0.03em] text-[#b86e00]">{C.big}</span>
         <span className="mono text-[12.5px] text-[#6b6455]">{C.bigNote}</span>
       </div>
       <p className="mt-2 text-[16px] leading-[1.42] text-[#2b2a27]">{C.line}</p>
-      <div className="mt-3 w-full" style={{ aspectRatio: "2 / 1" }}>
-        <Picture k="cover" split={seamAt(clamp(v.p * 2.2), reduced)} active={v.active} reduced={reduced} className="h-full w-full" />
-      </div>
       <p className="mt-3 border-l-[4px] border-[#f7a600] pl-3 text-[15.5px] leading-[1.42] text-[#3d3a33]">{C.why}</p>
+      <MobilePics k="cover" v={v} reduced={reduced} />
       <div className="mono mt-2 text-[12.5px] text-[#6b6455]">
         {C.read} · <span className="text-[#17181e]">{C.cta} ↓</span>
       </div>
-    </div>
+    </Glide>
   );
 }
-

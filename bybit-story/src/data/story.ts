@@ -1,8 +1,8 @@
 /**
  * Bybit 2025 — "Màn hình nói dối" (The Lying Screen), with the 72-hour clock for the chapters after the hack.
  * One idea all the way through: the page is split in two. The cream half is what people saw on their screens;
- * the dark half is what was really running underneath. Every picture is drawn twice, and an orange seam sweeps
- * across it while you read, uncovering the real version.
+ * the dark half is what was really running underneath. Every screen shows two whole pictures side by side:
+ * "what was shown" and "what was real".
  * Character: anh Tuấn, an illustrative customer in Ho Chi Minh City who keeps a little ETH on Bybit.
  */
 export type SceneKey =
@@ -34,7 +34,7 @@ export const cover = {
     read: "Đọc khoảng 9 phút",
     big: "≈ 1,5 tỷ USD",
     bigNote: "bị lấy trong một lần ký",
-    cta: "Cuộn xuống để kéo đường nối",
+    cta: "Cuộn xuống để bắt đầu",
   },
   en: {
     kicker: "Big events · The Bybit exchange · 21 Feb 2025",
@@ -44,7 +44,7 @@ export const cover = {
     read: "About a 9-minute read",
     big: "≈ $1.5 billion",
     bigNote: "taken with one signature",
-    cta: "Scroll to pull the seam",
+    cta: "Scroll to begin",
   },
 };
 
@@ -231,7 +231,7 @@ export const ui = {
     accessed: "truy cập",
     disclaimerTitle: "Lưu ý",
     disclaimer: "Đây là nội dung giáo dục, không phải lời khuyên đầu tư. Trang không dự đoán giá và không khuyên mua, bán hay dùng sàn nào. Anh Tuấn là nhân vật minh hoạ; số tiền và giờ rút của anh là ví dụ.",
-    reduced: "Bạn đang bật chế độ giảm chuyển động, nên đường nối đứng yên ở giữa và các hình hiện ở trạng thái cuối.",
+    reduced: "Bạn đang bật chế độ giảm chuyển động, nên các hình hiện thẳng ở trạng thái cuối.",
     credits: "Logo Bybit, logo Safe và hình minh hoạ Ben Zhou do người biên tập cung cấp. Các hình còn lại vẽ riêng cho trang này.",
     backToTop: "Về đầu trang",
     closing: "Thứ bạn thấy ≠ thứ bạn ký",
@@ -255,7 +255,7 @@ export const ui = {
     accessed: "accessed",
     disclaimerTitle: "Note",
     disclaimer: "This is educational content, not investment advice. It does not predict prices or recommend buying, selling or using any exchange. Tuấn is an illustrative character; his amount and withdrawal time are an example.",
-    reduced: "You have reduced motion on, so the seam stays in the middle and pictures show their final state.",
+    reduced: "You have reduced motion on, so pictures show their final state straight away.",
     credits: "The Bybit logo, Safe logo and illustration of Ben Zhou were supplied by the editor. All other pictures were drawn for this page.",
     backToTop: "Back to top",
     closing: "What you see ≠ what you sign",
