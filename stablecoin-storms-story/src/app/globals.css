@@ -1,0 +1,69 @@
+@import "tailwindcss";
+
+:root {
+  --navy: #0b1d4d;
+  --ink: #0b1d4d;
+  --mono: "JetBrains Mono", ui-monospace, monospace;
+  --cond: "Archivo Variable", "Archivo", "Be Vietnam Pro", sans-serif;
+}
+html { background: #081638; }
+body {
+  margin: 0;
+  background: #081638;
+  color: #fff;
+  font-family: "Be Vietnam Pro", system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+.mono { font-family: var(--mono); }
+.cond { font-family: var(--cond); font-stretch: 78%; }
+.tnum { font-variant-numeric: tabular-nums; }
+
+/* storms turn counter-clockwise, as they do north of the equator */
+@keyframes spin { to { transform: rotate(-360deg); } }
+@keyframes spin-r { to { transform: rotate(360deg); } }
+.spin { animation: spin var(--spd, 8s) linear infinite; will-change: transform; }
+.spin-r { animation: spin-r var(--spd, 14s) linear infinite; will-change: transform; }
+
+/* radar sweep */
+@keyframes sweep { to { transform: translate(-50%, -50%) rotate(360deg); } }
+.sweep { animation: sweep 9s linear infinite; }
+
+/* storm breathing */
+@keyframes breathe { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.05); } }
+.breathe { animation: breathe 3.2s ease-in-out infinite; }
+
+/* map pin ping */
+@keyframes ping { 0% { transform: scale(0.6); opacity: 0.9; } 100% { transform: scale(2.6); opacity: 0; } }
+.ping { animation: ping 1.7s ease-out infinite; }
+
+/* live dot */
+@keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+.blink { animation: blink 1.1s ease-in-out infinite; }
+
+/* ticker */
+@keyframes ticker { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+.ticker { animation: ticker var(--dur, 30s) linear infinite; }
+
+/* storm track */
+@keyframes dash { to { stroke-dashoffset: -40; } }
+.dash { animation: dash 1.2s linear infinite; }
+
+/* falling fines (hail) and snow (ice) */
+@keyframes fall { 0% { transform: translate(0, -20%) rotate(0deg); opacity: 0; } 15% { opacity: 1; } 100% { transform: translate(-30px, 120%) rotate(200deg); opacity: 0; } }
+.fall { animation: fall var(--spd, 2.6s) linear infinite; }
+
+/* card entrance */
+@keyframes rise { from { transform: translateY(14px); opacity: 0; } to { transform: none; opacity: 1; } }
+
+/* gauge needle */
+.needle { transition: transform 1.1s cubic-bezier(0.3, 0.7, 0.2, 1); }
+
+/* scroll hint */
+@keyframes nudge { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(6px); } }
+.nudge { animation: nudge 1.6s ease-in-out infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  .spin, .spin-r, .sweep, .breathe, .ping, .blink, .ticker, .dash, .fall, .nudge { animation: none !important; }
+  .needle { transition: none; }
+}

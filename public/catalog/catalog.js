@@ -100,6 +100,10 @@
       tag: { vi: 'Phi vụ trong bóng tối', en: 'The Heist in the Dark' },
       intro: { vi: 'Kẻ trộm lẻn vào Binance, sàn lớn nhất thế giới, lấy khoảng 6,3 tỷ USD chỉ trong một đêm. Khoảng 2,85 tỷ USD đã bị chặn lại.', en: 'Thieves got inside Binance, the world’s biggest exchange, and took about $6.3 billion in one night. About $2.85 billion was stopped.' },
       versions: [{ path: 'binance-hack/', label: { vi: 'Vụ hack Binance 2026', en: 'The 2026 Binance Hack' } }] },
+    { id: 'stablecoin-storms', kind: 'event', cover: here('covers/stablecoin-storms.jpg'), name: 'Tether & Circle', sym: '2018–2026', logo: img('stablecoin-storms.png'), wide: true, color: '#1f66b8',
+      tag: { vi: 'Bản tin bão', en: 'The Storm Report' },
+      intro: { vi: 'Hai đồng đô la số lớn nhất, USDT và USDC, đi qua 8 cơn bão: rớt giá, lỗ hổng 850 triệu, án phạt, ngân hàng sập và những lần khoá tiền hàng tỷ USD.', en: 'The two biggest digital dollars, USDT and USDC, through eight storms: price dips, an $850m hole, fines, a bank collapse and multi-billion-dollar freezes.' },
+      versions: [{ path: 'stablecoin-storms/', label: { vi: 'Bản tin bão Tether & Circle', en: 'The Tether & Circle Storm Report' } }] },
   ]
   COINS.forEach(function (c) { if (c.kind !== 'event') c.kind = 'coin' })
 
