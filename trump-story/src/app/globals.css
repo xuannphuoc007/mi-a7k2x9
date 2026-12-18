@@ -1,0 +1,267 @@
+@import "tailwindcss";
+
+:root {
+  --felt: #0b3d2e;
+  --felt-dark: #072a20;
+  --felt-edge: #052019;
+  --gold: #d4af37;
+  --gold-hi: #f1d27a;
+  --gold-dim: #9c7f2a;
+  --cream: #f7efdc;
+  --cream-dim: #e9ddc2;
+  --ink: #241b10;
+  --velvet: #6d1420;
+  --velvet-dark: #470d15;
+  --red: #e0322c;
+  --ok: #2f9e63;
+  --warn: #e8b931;
+}
+
+html {
+  background: var(--felt-dark);
+}
+body {
+  margin: 0;
+  font-family: "Be Vietnam Pro", system-ui, sans-serif;
+  color: var(--cream);
+  background: var(--felt-dark);
+  -webkit-font-smoothing: antialiased;
+}
+
+.serif {
+  font-family: "Playfair Display", Georgia, serif;
+}
+.mono {
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+}
+.hand {
+  font-family: "Itim", "Be Vietnam Pro", cursive;
+}
+.tnum {
+  font-variant-numeric: tabular-nums;
+}
+
+/* The table felt that fills the stage. */
+.felt {
+  background:
+    radial-gradient(130% 90% at 50% -10%, rgba(241, 210, 122, 0.14), transparent 55%),
+    radial-gradient(120% 120% at 50% 55%, #11543f 0%, var(--felt) 45%, var(--felt-dark) 78%, var(--felt-edge) 100%);
+}
+.felt::after {
+  /* subtle cloth weave */
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.35;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.045) 1px, transparent 1.2px);
+  background-size: 7px 7px;
+}
+.vignette {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(95% 85% at 50% 45%, transparent 55%, rgba(3, 18, 13, 0.55) 100%);
+}
+
+/* Gold ornament text */
+.goldtext {
+  background: linear-gradient(175deg, #f8e3a1 10%, var(--gold) 42%, #8a6a1c 65%, #f1d27a 92%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Bet slip — the cream receipt card that carries the words. */
+.slip {
+  position: relative;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.5), transparent 24%),
+    var(--cream);
+  color: var(--ink);
+  border-radius: 10px;
+  box-shadow:
+    0 2px 0 rgba(255, 255, 255, 0.35) inset,
+    0 18px 40px rgba(0, 0, 0, 0.45),
+    0 4px 10px rgba(0, 0, 0, 0.35);
+}
+.slip::before {
+  /* punched edge like a ticket */
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -5px;
+  height: 5px;
+  background: radial-gradient(circle at 5px 0px, transparent 4px, var(--cream) 4.5px);
+  background-size: 14px 5px;
+}
+.slip-rule {
+  border-top: 2px dashed rgba(36, 27, 16, 0.18);
+}
+
+/* Fact tag: a little chip-edged pill on the slip. */
+.fact {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 10px;
+  align-items: baseline;
+  padding: 7px 10px;
+  border-radius: 8px;
+  background: rgba(36, 27, 16, 0.05);
+  border: 1px solid rgba(36, 27, 16, 0.12);
+}
+.fact-k {
+  font-family: "JetBrains Mono", monospace;
+  font-weight: 800;
+  font-size: 14px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: var(--felt);
+  color: var(--gold-hi);
+  border: 1.5px solid var(--gold-dim);
+  white-space: nowrap;
+}
+.fact-k.red {
+  background: var(--velvet);
+  color: #ffd9d2;
+  border-color: #a03a2e;
+}
+
+/* Rubber stamp */
+@keyframes stampIn {
+  0% {
+    opacity: 0;
+    transform: rotate(-14deg) scale(2.1);
+  }
+  60% {
+    opacity: 1;
+    transform: rotate(-11deg) scale(0.94);
+  }
+  100% {
+    opacity: 1;
+    transform: rotate(-12deg) scale(1);
+  }
+}
+.stamp {
+  position: absolute;
+  font-family: "JetBrains Mono", monospace;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: #c01f1f;
+  border: 4px double #c01f1f;
+  border-radius: 8px;
+  padding: 6px 14px;
+  transform: rotate(-12deg);
+  background:
+    radial-gradient(circle at 30% 40%, rgba(192, 31, 31, 0.08), transparent 60%),
+    rgba(247, 239, 220, 0.1);
+  mix-blend-mode: multiply;
+  animation: stampIn 0.45s cubic-bezier(0.2, 1.4, 0.4, 1) both;
+  mask-image: radial-gradient(circle at 48% 52%, black 55%, rgba(0, 0, 0, 0.72) 100%);
+}
+
+/* Marquee bulbs */
+@keyframes bulb {
+  0%, 100% { opacity: 1; filter: drop-shadow(0 0 6px rgba(255, 224, 138, 0.9)); }
+  50% { opacity: 0.35; filter: none; }
+}
+.bulb {
+  width: 9px;
+  height: 9px;
+  border-radius: 999px;
+  background: radial-gradient(circle at 35% 30%, #fff6d8, #ffd978 55%, #b98a1e);
+  animation: bulb 1.6s ease-in-out infinite;
+}
+.no-anim .bulb { animation: none; }
+
+/* Card sweep bumper */
+.bumper-card {
+  background:
+    linear-gradient(160deg, rgba(255, 255, 255, 0.9), rgba(244, 236, 215, 0.96)),
+    var(--cream);
+  border: 2px solid rgba(36, 27, 16, 0.25);
+  border-radius: 16px;
+  box-shadow: 0 30px 70px rgba(0, 0, 0, 0.6);
+  color: var(--ink);
+}
+
+/* Odds board */
+.board {
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.05), transparent 30%),
+    #14100a;
+  border: 3px solid var(--gold-dim);
+  outline: 2px solid #3a2f14;
+  border-radius: 14px;
+  box-shadow: 0 24px 50px rgba(0, 0, 0, 0.5);
+}
+.board-row {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 12px;
+  align-items: baseline;
+}
+.board-dots {
+  overflow: hidden;
+  white-space: nowrap;
+  color: rgba(212, 175, 55, 0.35);
+}
+
+/* Slot machine */
+.slot-win {
+  background: linear-gradient(180deg, #fffdf6, #efe6ce);
+  border-radius: 10px;
+  border: 2px solid #8a6a1c;
+  box-shadow:
+    inset 0 6px 14px rgba(0, 0, 0, 0.22),
+    inset 0 -6px 14px rgba(0, 0, 0, 0.12);
+  color: var(--ink);
+}
+
+/* cover entrance */
+@keyframes coverUp {
+  from { opacity: 0; transform: translateY(18px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.no-anim [style*="coverUp"] { animation: none !important; }
+
+/* scroll hint */
+@keyframes drift {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(7px); }
+}
+.drift { animation: drift 1.6s ease-in-out infinite; }
+.no-anim .drift { animation: none; }
+
+/* chip (nav + decorations) */
+.chip {
+  border-radius: 999px;
+  background:
+    radial-gradient(circle at 50% 50%, var(--c, #c23b2e) 58%, #f5efdf 58.5%, #f5efdf 66%, var(--c, #c23b2e) 66.5%);
+  box-shadow: 0 3px 6px rgba(0, 0, 0, 0.45), inset 0 1px 2px rgba(255, 255, 255, 0.4);
+}
+
+/* content fades */
+.fadeable {
+  transition: opacity 0.25s linear, transform 0.25s ease-out;
+}
+
+/* compact phones: shrink the slip so nothing ever clips */
+@media (max-height: 830px) {
+  .slip-zoom { zoom: 0.92; }
+}
+@media (max-height: 760px) {
+  .slip-zoom { zoom: 0.84; }
+}
+@media (max-height: 660px) {
+  .slip-zoom { zoom: 0.76; }
+}
+@media (max-height: 580px) {
+  .slip-zoom { zoom: 0.72; }
+}
+
+::selection {
+  background: var(--gold);
+  color: #241b10;
+}

@@ -104,6 +104,10 @@
       tag: { vi: 'Bản tin bão', en: 'The Storm Report' },
       intro: { vi: 'Hai đồng đô la số lớn nhất, USDT và USDC, đi qua 8 cơn bão: rớt giá, lỗ hổng 850 triệu, án phạt, ngân hàng sập và những lần khoá tiền hàng tỷ USD.', en: 'The two biggest digital dollars, USDT and USDC, through eight storms: price dips, an $850m hole, fines, a bank collapse and multi-billion-dollar freezes.' },
       versions: [{ path: 'stablecoin-storms/', label: { vi: 'Bản tin bão Tether & Circle', en: 'The Tether & Circle Storm Report' } }] },
+      { id: 'trump', kind: 'event', cover: here('covers/trump.jpg'), name: 'Donald Trump & Crypto', sym: '2025–2026', logo: img('trump.png'), color: '#d4af37',
+      tag: { vi: 'Nhà cái luôn thắng', en: 'The House Always Wins' },
+      intro: { vi: 'Memecoin $TRUMP và $MELANIA, 4,3 tỷ USD tiền lỗ của 2 triệu ví, bữa tối VIP, luật mới, két của gia đình và những cú úp bô bằng bàn phím của Elon.', en: 'The $TRUMP and $MELANIA coins, $4.3bn of losses across 2m wallets, the VIP dinners, the real laws, the family vault and Elon\u2019s keyboard dumps.' },
+      versions: [{ path: 'trump/', label: { vi: 'Nhà cái luôn thắng', en: 'The House Always Wins' } }] },
   ]
   COINS.forEach(function (c) { if (c.kind !== 'event') c.kind = 'coin' })
 

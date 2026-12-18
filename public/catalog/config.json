@@ -22,7 +22,8 @@
     "ftx",
     "bybit",
     "binance-hack",
-    "stablecoin-storms"
+    "stablecoin-storms",
+    "trump"
   ],
   "coins": {
     "btc": {
@@ -155,6 +156,13 @@
       "state": "show",
       "version": "stablecoin-storms/",
       "badge": "",
+      "tag": null,
+      "intro": null
+    },
+    "trump": {
+      "state": "show",
+      "version": "trump/",
+      "badge": "new",
       "tag": null,
       "intro": null
     }
