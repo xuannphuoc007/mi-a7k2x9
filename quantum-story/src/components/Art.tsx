@@ -133,7 +133,7 @@ function Bars({ k }: { k: number }) {
       <rect x={430} y={340 - H * e - 6} width={130} height={6} rx={3} fill={ATK_HI} />
       <Label x={275} y={372} t={T("ĐANG CÓ · 96", "HAVE · 96")} c={DEF_HI} s={32} />
       <Label x={495} y={372} t={T("CẦN · 1.200+", "NEED · 1,200+")} c={ATK_HI} s={32} />
-      <Label x={405} y={416} t={T("Ô NHỚ DÙNG ĐƯỢC", "USABLE CELLS")} c={MUTE} s={32} />
+      <Label x={405} y={416} t={T("ĐƠN VỊ TÍNH", "COMPUTING UNITS")} c={MUTE} s={32} />
     </g>
   );
 }
@@ -161,7 +161,7 @@ function Falling({ k }: { k: number }) {
       ))}
       <Label x={150} y={96} t={T("20 TRIỆU", "20 MILLION")} c={MUTE} s={34} anchor="start" />
       <Label x={660} y={366} t={T("DƯỚI 1 TRIỆU", "UNDER 1 MILLION")} c={ATK_HI} s={34} anchor="end" />
-      <Label x={405} y={420} t={T("SỐ Ô THÔ CẦN CÓ", "RAW CELLS NEEDED")} c={MUTE} s={32} />
+      <Label x={405} y={420} t={T("SỐ MẨU PHẦN CỨNG CẦN CÓ", "HARDWARE SCRAPS NEEDED")} c={MUTE} s={32} />
     </g>
   );
 }
@@ -495,6 +495,139 @@ function Verdict({ k }: { k: number }) {
   );
 }
 
+/* 16 — what the machine is actually for: simulating a molecule */
+function Molecule({ k }: { k: number }) {
+  const T = useT();
+  const e = ease(k);
+  const atoms: [number, number, number, string][] = [
+    [300, 220, 40, "#4fd598"],
+    [430, 180, 28, "#7fb6ff"],
+    [430, 290, 28, "#7fb6ff"],
+    [200, 160, 24, "#f3eee4"],
+    [200, 300, 24, "#f3eee4"],
+    [530, 240, 20, "#ffb86b"],
+  ];
+  return (
+    <g>
+      <rect x={70} y={96} width={300} height={300} rx={14} fill="#17242f" stroke={STEEL_D} strokeWidth={3} opacity={0.5} />
+      {[0, 1, 2, 3, 4].map((i) => (
+        <line key={i} x1={86} y1={126 + i * 62} x2={354} y2={126 + i * 62} stroke="#223040" strokeWidth={2} opacity={0.5} />
+      ))}
+      <g opacity={e}>
+        {atoms.slice(1).map((a, i) => (
+          <line key={i} x1={300} y1={220} x2={a[0]} y2={a[1]} stroke={STEEL} strokeWidth={7} />
+        ))}
+        {atoms.map((a, i) => (
+          <circle key={i} cx={a[0]} cy={a[1]} r={a[2]} fill={a[3]} stroke="#0f1419" strokeWidth={4} />
+        ))}
+      </g>
+      <Label x={380} y={430} t={T("MÔ PHỎNG MỘT PHÂN TỬ", "SIMULATING A MOLECULE")} c={DEF_HI} s={32} />
+    </g>
+  );
+}
+
+/* 17 — many fragile scraps bundled into one steady unit */
+function Fragile({ k }: { k: number }) {
+  const T = useT();
+  const e = ease(k);
+  return (
+    <g>
+      {Array.from({ length: 24 }).map((_, i) => {
+        const x = 96 + (i % 8) * 36;
+        const y = 150 + Math.floor(i / 8) * 38;
+        const dead = i % 3 === 0;
+        return <rect key={i} x={x} y={y} width={26} height={26} rx={5} fill={dead ? ATK_DIM_FILL : "#22313f"} stroke={dead ? ATK : STEEL_D} strokeWidth={2.5} />;
+      })}
+      <rect x={84} y={136} width={300} height={130} rx={12} fill="none" stroke={STEEL} strokeWidth={4} strokeDasharray="14 10" />
+      <path d="M404 200 h66" stroke={DEF_HI} strokeWidth={7} strokeLinecap="round" markerEnd="" />
+      <path d="M452 184 l22 16 l-22 16 z" fill={DEF_HI} />
+      <g opacity={e}>
+        <rect x={500} y={150} width={130} height={130} rx={14} fill={DEF_DIM_FILL} stroke={DEF} strokeWidth={5} />
+        <path d="M530 216 l22 24 l44 -56" fill="none" stroke={DEF_HI} strokeWidth={10} strokeLinecap="round" strokeLinejoin="round" />
+      </g>
+      <Label x={214} y={316} t={T("NHIỀU MẨU HAY HỎNG", "MANY FLAKY SCRAPS")} c={MUTE} s={30} />
+      <Label x={578} y={316} t={T("1 ĐƠN VỊ TÍNH", "1 STEADY UNIT")} c={DEF_HI} s={30} />
+      <Label x={380} y={414} t={T("GỘP LẠI MỚI DÙNG ĐƯỢC", "ONLY BUNDLED DOES IT WORK")} c={MUTE} s={30} />
+    </g>
+  );
+}
+
+/* 18 — the same lock sits on far more than crypto */
+function World({ k }: { k: number }) {
+  const T = useT();
+  const e = ease(k);
+  const left: [string, string][] = [
+    [T("Ngân hàng", "Banking"), "#7fb6ff"],
+    [T("Trang web", "The web"), "#4fd598"],
+    [T("Chữ ký số", "e-Signatures"), "#ffb86b"],
+  ];
+  const right: [string, string][] = [
+    [T("Hồ sơ y tế", "Health records"), "#ff8d82"],
+    [T("Cập nhật máy", "Updates"), "#d0a7ff"],
+    [T("Crypto", "Crypto"), BRASS_HI],
+  ];
+  const row = (name: string, c: string, i: number, side: -1 | 1) => {
+    const y = 150 + i * 108;
+    const x = side < 0 ? 40 : 470;
+    const edge = side < 0 ? x + 250 : x;
+    return (
+      <g key={side + name} opacity={e > i / 9 ? 1 : 0.15}>
+        <rect x={x} y={y} width={250} height={66} rx={11} fill="#17242f" stroke={c} strokeWidth={3} />
+        <text x={x + 125} y={y + 43} fontSize={30} textAnchor="middle" fontFamily="Be Vietnam Pro, system-ui, sans-serif" fontWeight={600} fill={c}>
+          {name}
+        </text>
+        <line x1={edge} y1={y + 33} x2={side < 0 ? 330 : 430} y2={y + 33} stroke={c} strokeWidth={3} opacity={0.55} />
+      </g>
+    );
+  };
+  return (
+    <g>
+      {left.map(([n, c], i) => row(n, c, i, -1))}
+      {right.map(([n, c], i) => row(n, c, i, 1))}
+      <rect x={330} y={222} width={100} height={92} rx={14} fill="#6f5a37" />
+      <rect x={336} y={228} width={88} height={80} rx={11} fill={BRASS} />
+      <path d="M350 222 v-26 a30 30 0 0 1 60 0 v26" fill="none" stroke="#8c7244" strokeWidth={15} />
+      <circle cx={380} cy={262} r={13} fill="#2a2016" />
+      <path d="M373 274 h14 l-3 26 h-8 z" fill="#2a2016" />
+      <Label x={380} y={434} t={T("CÙNG MỘT KIỂU KHOÁ", "ALL ONE KIND OF LOCK")} c={BRASS_HI} s={32} />
+    </g>
+  );
+}
+
+/* 19 — the written deadlines */
+function Deadline({ k }: { k: number }) {
+  const T = useT();
+  const e = ease(k);
+  const marks: [string, string, string][] = [
+    ["2026", T("Hôm nay", "Today"), STEEL],
+    ["2030", T("Hệ trọng yếu xong", "Critical systems done"), "#ffb86b"],
+    ["2031", T("Chữ ký số xong", "Signatures done"), "#ffb86b"],
+    ["2035", T("Cấm hẳn khoá cũ", "Old locks banned"), ATK_HI],
+  ];
+  return (
+    <g>
+      <line x1={110} y1={250} x2={660} y2={250} stroke={STEEL_D} strokeWidth={6} />
+      {marks.map(([y, lab, c], i) => {
+        const x = 130 + i * 180;
+        const up = i % 2 === 0;
+        return (
+          <g key={y} opacity={e > i / 9 ? 1 : 0.18}>
+            <line x1={x} y1={250} x2={x} y2={up ? 190 : 310} stroke={c} strokeWidth={5} />
+            <circle cx={x} cy={250} r={13} fill={c} stroke="#0f1419" strokeWidth={4} />
+            <text x={x} y={up ? 174 : 348} fontSize={40} textAnchor="middle" fontFamily="Archivo, sans-serif" fontWeight={800} fill={c}>
+              {y}
+            </text>
+            <text x={x} y={up ? 142 : 380} fontSize={26} textAnchor="middle" fontFamily="Be Vietnam Pro, system-ui, sans-serif" fontWeight={600} fill={MUTE}>
+              {lab}
+            </text>
+          </g>
+        );
+      })}
+      <Label x={385} y={440} t={T("LỊCH ĐÃ VIẾT THÀNH VĂN BẢN", "A DEADLINE IN WRITING")} c={MUTE} s={30} />
+    </g>
+  );
+}
+
 const MAP: Record<Kind, (p: { k: number }) => React.ReactElement> = {
   lock: Lock,
   maze: Maze,
@@ -511,6 +644,10 @@ const MAP: Record<Kind, (p: { k: number }) => React.ReactElement> = {
   spider: Spider,
   scales: Scales,
   verdict: Verdict,
+  molecule: Molecule,
+  fragile: Fragile,
+  world: World,
+  deadline: Deadline,
 };
 
 export default function ArtCell({ kind, k }: { kind: Kind; k: number }) {

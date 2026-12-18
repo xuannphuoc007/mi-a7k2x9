@@ -26,7 +26,11 @@ export type Art =
   | "funnel"
   | "spider"
   | "scales"
-  | "verdict";
+  | "verdict"
+  | "molecule"
+  | "fragile"
+  | "world"
+  | "deadline";
 
 /** A measured number clipped onto the lane. Replaces the old 01–03 list. */
 export type Pill = { k: L; v: L; hot?: boolean };
@@ -81,8 +85,77 @@ export const cover = {
 export const chapters: Chapter[] = [
   /* 01 ------------------------------------------------------------- */
   {
-    id: "key",
+    id: "whatis",
     num: "01",
+    name: v("Máy lượng tử là gì", "What a quantum machine is"),
+    period: v("Nền tảng", "Groundwork"),
+    lane: "attack",
+    bridge: v("Trước hết: cái máy người ta đang nói tới là máy gì.", "First: what kind of machine people are talking about."),
+    screens: [
+      {
+        id: "mach-1",
+        when: v("Nền tảng", "Groundwork"),
+        lane: "attack",
+        big: v("Mọi lối", "Every path"),
+        bigSub: v("cùng một lúc", "at the same time"),
+        title: v("Máy thường đi từng lối, máy này đi cả mê cung", "One path at a time, or the whole maze"),
+        explain: v(
+          "Máy thường dò mê cung từng ngã một. Máy lượng tử giữ mọi ngã cùng lúc rồi để các lối sai triệt tiêu nhau, chỉ còn lối đúng.",
+          "An ordinary machine tries one turn at a time. A quantum machine holds all turns at once and lets the wrong ones cancel out, leaving the right one.",
+        ),
+        pills: [
+          { k: v("Không phải", "It is not"), v: v("Máy thường nhưng nhanh hơn", "An ordinary machine, only faster") },
+          { k: v("Giỏi", "Good at"), v: v("Vài bài toán có cấu trúc riêng", "A few problems with the right structure") },
+          { k: v("Dở", "Bad at"), v: v("Gần như mọi việc còn lại", "Almost everything else") },
+        ],
+        art: "maze",
+      },
+      {
+        id: "what-2",
+        when: v("Nền tảng", "Groundwork"),
+        lane: "attack",
+        big: v("Phân tử", "Molecules"),
+        bigSub: v("mới là việc nó sinh ra để làm", "are what it was built for"),
+        title: v("Nó được làm ra để mô phỏng thế giới rất nhỏ", "It was built to simulate the very small"),
+        explain: v(
+          "Thuốc, pin, phân bón đều là chuyện của phân tử. Máy thường chỉ tính gần đúng rồi sai dần. Máy này tính thẳng, vì nó cũng chạy theo cùng quy luật.",
+          "Medicines, batteries and fertiliser are all molecule problems. Ordinary machines only approximate, and drift. This one computes directly, because it runs on the same rules.",
+        ),
+        pills: [
+          { k: v("Hứa hẹn nhất", "Most promising"), v: v("Tìm thuốc, vật liệu, chất xúc tác", "Drugs, materials, catalysts") },
+          { k: v("Hiện làm được", "Done so far"), v: v("Chỉ những phân tử nhỏ, mang tính thí nghiệm", "Only small, model molecules") },
+          { k: v("Còn bao lâu", "How long"), v: v("Ước tính 5–10 năm nữa mới dùng thật được", "An estimated 5–10 years before real use"), hot: true },
+        ],
+        src: v("The Quantum Insider · WEF, 2026", "The Quantum Insider · WEF, 2026"),
+        art: "molecule",
+      },
+      {
+        id: "what-3",
+        when: v("Nền tảng", "Groundwork"),
+        lane: "attack",
+        big: v("Rất mong manh", "Very fragile"),
+        bigSub: v("nên máy to mãi chưa có", "which is why big machines are slow to come"),
+        title: v("Một chút rung hay ấm là hỏng cả phép tính", "A shiver or a little warmth ruins the sum"),
+        explain: v(
+          "Trạng thái \u201cở mọi lối cùng lúc\u201d vỡ gần như tức thì. Người ta phải gộp hàng chục tới hàng trăm mẩu phần cứng lại mới được một đơn vị tính chạy đủ lâu.",
+          "The \u201call paths at once\u201d state collapses almost immediately. Dozens to hundreds of hardware scraps must be bundled to make one unit that lasts long enough.",
+        ),
+        pills: [
+          { k: v("Mẩu phần cứng", "Hardware scrap"), v: v("Hỏng quá nhanh để tính xong việc gì", "Fails too fast to finish a job") },
+          { k: v("Đơn vị tính", "A computing unit"), v: v("Là nhiều mẩu gộp lại, sửa lỗi cho nhau liên tục", "Many scraps bundled, correcting each other") },
+          { k: v("Mốc 2024", "2024 marker"), v: v("Chip Willow của Google cho thấy gộp càng to càng ít lỗi", "Google\u2019s Willow showed bigger bundles err less") },
+        ],
+        term: v("Đơn vị tính này tên thật là logical qubit; mẩu phần cứng là physical qubit.", "A computing unit is a logical qubit; a scrap is a physical qubit."),
+        src: v("Google, Nature, 12/2024", "Google, Nature, Dec 2024"),
+        art: "fragile",
+      },
+    ],
+  },
+
+  /* 02 ------------------------------------------------------------- */
+  {
+    id: "key",
+    num: "02",
     name: v("Chìa và ổ", "The key and the lock"),
     period: v("Nền tảng", "Groundwork"),
     lane: "both",
@@ -144,36 +217,6 @@ export const chapters: Chapter[] = [
         term: v("Kiểu chữ ký Bitcoin đang dùng tên là secp256k1.", "Bitcoin's signature scheme is called secp256k1."),
         art: "maze",
       },
-    ],
-  },
-
-  /* 02 ------------------------------------------------------------- */
-  {
-    id: "machine",
-    num: "02",
-    name: v("Máy lượng tử khác chỗ nào", "What makes the machine different"),
-    period: v("Nền tảng", "Groundwork"),
-    lane: "attack",
-    bridge: v("Vậy cái máy đi tắt được đó là máy gì.", "So what kind of machine takes that shortcut."),
-    screens: [
-      {
-        id: "mach-1",
-        when: v("Nền tảng", "Groundwork"),
-        lane: "attack",
-        big: v("Mọi lối", "Every path"),
-        bigSub: v("cùng một lúc", "at the same time"),
-        title: v("Máy thường đi từng lối, máy này đi cả mê cung", "One path at a time, or the whole maze"),
-        explain: v(
-          "Máy thường dò mê cung từng ngã một. Máy lượng tử giữ mọi ngã cùng lúc rồi để các lối sai triệt tiêu nhau, chỉ còn lối đúng.",
-          "An ordinary machine tries one turn at a time. A quantum machine holds all turns at once and lets the wrong ones cancel out, leaving the right one.",
-        ),
-        pills: [
-          { k: v("Không phải", "It is not"), v: v("Máy thường nhưng nhanh hơn", "An ordinary machine, only faster") },
-          { k: v("Giỏi", "Good at"), v: v("Vài bài toán có cấu trúc riêng", "A few problems with the right structure") },
-          { k: v("Dở", "Bad at"), v: v("Gần như mọi việc còn lại", "Almost everything else") },
-        ],
-        art: "maze",
-      },
       {
         id: "mach-2",
         when: v("Nền tảng", "Groundwork"),
@@ -192,26 +235,6 @@ export const chapters: Chapter[] = [
         ],
         art: "fingerprint",
       },
-      {
-        id: "mach-3",
-        when: v("Nền tảng", "Groundwork"),
-        lane: "attack",
-        big: v("Hỏng liên tục", "Error-prone"),
-        bigSub: v("nên phải gộp nhiều ô lại", "so cells get bundled"),
-        title: v("Ô nhớ lượng tử rất dễ hỏng", "Quantum cells break constantly"),
-        explain: v(
-          "Một ô nhớ lượng tử thô sai gần như ngay lập tức. Người ta gộp hàng chục tới hàng trăm ô thô lại để được một ô dùng được. Con số đáng đếm là số ô dùng được.",
-          "A raw quantum cell errs almost at once. Dozens to hundreds of raw cells are bundled into one usable cell. The number that counts is usable cells.",
-        ),
-        pills: [
-          { k: v("Ô thô", "Raw cell"), v: v("Hỏng quá nhanh để tính xong việc gì", "Fails too fast to finish a job") },
-          { k: v("Ô dùng được", "Usable cell"), v: v("Gộp từ nhiều ô thô, sửa lỗi liên tục", "Bundled from many, error-corrected") },
-          { k: v("Mốc 2024", "2024 marker"), v: v("Chip Willow của Google cho thấy càng gộp to càng ít lỗi", "Google's Willow showed bigger bundles err less") },
-        ],
-        term: v("Tên thật của ô dùng được là logical qubit.", "A usable cell is called a logical qubit."),
-        src: v("Google, Nature, 12/2024", "Google, Nature, Dec 2024"),
-        art: "bars",
-      },
     ],
   },
 
@@ -229,14 +252,14 @@ export const chapters: Chapter[] = [
         when: v("3/2026", "Mar 2026"),
         lane: "attack",
         big: v("1.200", "1,200"),
-        bigSub: v("ô dùng được, theo tính toán của Google", "usable cells, by Google's reckoning"),
+        bigSub: v("đơn vị tính, theo tính toán của Google", "computing units, by Google's reckoning"),
         title: v("Đây là cái giá để phá một chữ ký Bitcoin", "This is the price of breaking one Bitcoin signature"),
         explain: v(
-          "Tháng 3 năm 2026, nhóm của Google đưa ra con số: dưới 1.200 ô dùng được và 90 triệu bước tính là về nguyên tắc đủ.",
-          "In March 2026 Google's team put a number on it: fewer than 1,200 usable cells and 90 million steps would in principle be enough.",
+          "Tháng 3 năm 2026, nhóm của Google đưa ra con số: dưới 1.200 đơn vị tính và 90 triệu phép tính là về nguyên tắc đủ.",
+          "In March 2026 Google's team put a number on it: fewer than 1,200 computing units and 90 million steps would in principle be enough.",
         ),
         pills: [
-          { k: v("Cách một", "Option one"), v: v("Dưới 1.200 ô và 90 triệu bước tính", "Under 1,200 cells and 90m steps") },
+          { k: v("Cách một", "Option one"), v: v("Dưới 1.200 ô và 90 triệu phép tính", "Under 1,200 cells and 90m steps") },
           { k: v("Cách hai", "Option two"), v: v("Dưới 1.450 ô nhưng chỉ 70 triệu bước", "Under 1,450 cells but only 70m steps") },
           { k: v("Về nguyên tắc", "In principle"), v: v("Là tính trên giấy, chưa ai làm được", "On paper; nobody has done it") },
         ],
@@ -248,14 +271,14 @@ export const chapters: Chapter[] = [
         when: v("1/2026", "Jan 2026"),
         lane: "defense",
         big: v("96", "96"),
-        bigSub: v("ô dùng được — kỷ lục thế giới", "usable cells — the world record"),
+        bigSub: v("đơn vị tính — kỷ lục thế giới", "computing units — the world record"),
         title: v("Còn thực tế thì mới tới đây", "And reality has reached here"),
         explain: v(
-          "Tháng 1 năm 2026, QuEra cùng Harvard lập kỷ lục 96 ô dùng được. Cần hơn 1.200. Khoảng cách vẫn còn hơn mười lần.",
-          "In January 2026 QuEra and Harvard set a record of 96 usable cells. Over 1,200 are needed. The gap is still more than tenfold.",
+          "Tháng 1 năm 2026, QuEra cùng Harvard lập kỷ lục 96 đơn vị tính. Cần hơn 1.200. Khoảng cách vẫn còn hơn mười lần.",
+          "In January 2026 QuEra and Harvard set a record of 96 computing units. Over 1,200 are needed. The gap is still more than tenfold.",
         ),
         pills: [
-          { k: v("Kỷ lục hiện nay", "Today's record"), v: v("96 ô dùng được", "96 usable cells") },
+          { k: v("Kỷ lục hiện nay", "Today's record"), v: v("96 đơn vị tính", "96 computing units") },
           { k: v("Cần cho Bitcoin", "Needed for Bitcoin"), v: v("Hơn 1.200 ô", "More than 1,200 cells") },
           { k: v("Tháng 12/2026", "December 2026"), v: v("Chưa máy nào công bố đạt ngưỡng này", "No machine has announced reaching it") },
         ],
@@ -270,8 +293,8 @@ export const chapters: Chapter[] = [
         bigSub: v("lộ trình IBM công bố", "IBM's published roadmap"),
         title: v("Các hãng hẹn ngày, nhưng là hẹn", "The makers name dates, but they are promises"),
         explain: v(
-          "IBM đặt mục tiêu 200 ô dùng được vào 2029 và 2.000 vào 2033. Đó là kế hoạch, không phải máy đang chạy.",
-          "IBM targets 200 usable cells in 2029 and 2,000 in 2033. That is a plan, not a running machine.",
+          "IBM đặt mục tiêu 200 đơn vị tính vào 2029 và 2.000 vào 2033. Đó là kế hoạch, không phải máy đang chạy.",
+          "IBM targets 200 computing units in 2029 and 2,000 in 2033. That is a plan, not a running machine.",
         ),
         pills: [
           { k: v("2029", "2029"), v: v("IBM Starling, mục tiêu 200 ô", "IBM Starling, target 200 cells") },
@@ -301,12 +324,12 @@ export const chapters: Chapter[] = [
         bigSub: v("số máy cần, sau vài năm tính lại", "hardware needed, after a few years of re-reckoning"),
         title: v("Phần cứng tiến chậm, phép tính tiến nhanh", "Hardware creeps, the sums sprint"),
         explain: v(
-          "Để phá một khoá RSA-2048, ước tính số ô thô cần thiết đã giảm từ khoảng 20 triệu xuống dưới 1 triệu. Không máy nào mạnh lên; chỉ là người ta tìm được cách tính gọn hơn.",
-          "To break an RSA-2048 key the estimated raw cells needed fell from about 20 million to under 1 million. No machine got stronger; the sums just got leaner.",
+          "Để phá một khoá RSA-2048, ước tính số mẩu phần cứng cần thiết đã giảm từ khoảng 20 triệu xuống dưới 1 triệu. Không máy nào mạnh lên; chỉ là người ta tìm được cách tính gọn hơn.",
+          "To break an RSA-2048 key the estimated hardware scraps needed fell from about 20 million to under 1 million. No machine got stronger; the sums just got leaner.",
         ),
         pills: [
-          { k: v("Trước", "Before"), v: v("Khoảng 20 triệu ô thô", "About 20 million raw cells") },
-          { k: v("Nay", "Now"), v: v("Dưới 1 triệu ô thô", "Under 1 million raw cells"), hot: true },
+          { k: v("Trước", "Before"), v: v("Khoảng 20 triệu mẩu phần cứng", "About 20 million hardware scraps") },
+          { k: v("Nay", "Now"), v: v("Dưới 1 triệu mẩu phần cứng", "Under 1 million hardware scraps"), hot: true },
           { k: v("Nghĩa là", "Meaning"), v: v("Cái đích chạy về phía người tấn công", "The finish line moves toward the attacker") },
         ],
         art: "falling",
@@ -316,15 +339,15 @@ export const chapters: Chapter[] = [
         when: v("11/2026", "Nov 2026"),
         lane: "attack",
         big: v("−24%", "−24%"),
-        bigSub: v("số bước tính, do AI tìm ra", "steps, found by AI"),
+        bigSub: v("số phép tính, do AI tìm ra", "steps, found by AI"),
         title: v("AI được giao đi tối ưu chính các phép tính đó", "AI was set to work optimising those very sums"),
         explain: v(
-          "Ba nhóm dùng AI để rút gọn mạch tấn công. Cuối tháng 11 năm 2026, hai nhà nghiên cứu ở Singapore hạ xuống còn 2,99 tỷ bước tính, ít hơn 24% so với bản đối chiếu.",
+          "Ba nhóm dùng AI để rút gọn mạch tấn công. Cuối tháng 11 năm 2026, hai nhà nghiên cứu ở Singapore hạ xuống còn 2,99 tỷ phép tính, ít hơn 24% so với bản đối chiếu.",
           "Three groups used AI to trim the attack circuits. In late November 2026 two Singapore researchers got down to 2.99 billion steps, 24% fewer than the reference.",
         ),
         pills: [
           { k: v("Ai làm", "Who"), v: v("Sharma và Lau, Singapore Management University", "Sharma and Lau, Singapore Management University") },
-          { k: v("Kết quả", "Result"), v: v("2,99 tỷ bước tính trên 1.450 ô dùng được", "2.99bn steps on 1,450 usable cells") },
+          { k: v("Kết quả", "Result"), v: v("2,99 tỷ phép tính trên 1.450 đơn vị tính", "2.99bn steps on 1,450 computing units") },
           { k: v("Trạng thái", "Status"), v: v("Bản thảo chưa phản biện, là ước tính chứ chưa phải tấn công thật", "Unreviewed preprint; an estimate, not an attack"), hot: true },
         ],
         src: v("Sharma & Lau, bản thảo 27/11/2026", "Sharma & Lau, preprint 27 Nov 2026"),
@@ -433,16 +456,16 @@ export const chapters: Chapter[] = [
         id: "def-1",
         when: v("11/2/2026", "11 Feb 2026"),
         lane: "defense",
-        big: v("BIP-360", "BIP-360"),
-        bigSub: v("bước thứ nhất, và mới chỉ bước thứ nhất", "step one, and only step one"),
+        big: v("Bước 1", "Step 1"),
+        bigSub: v("Bitcoin mới đi được bước thứ nhất", "Bitcoin has taken only the first step"),
         title: v("Bitcoin có đề xuất đầu tiên chống lượng tử", "Bitcoin gets its first quantum-resistant proposal"),
         explain: v(
-          "Tháng 2 năm 2026, đề xuất BIP-360 được đưa vào kho chính thức của Bitcoin. Nó tạo ra một kiểu địa chỉ không bao giờ để lộ ổ khoá.",
-          "In February 2026 proposal BIP-360 entered Bitcoin's official repository. It creates an address type that never exposes the lock.",
+          "Tháng 2 năm 2026, một đề xuất tên BIP-360 được ghi vào sổ đề xuất chính thức của Bitcoin. Nó vẽ ra một kiểu địa chỉ không bao giờ để lộ ổ khoá.",
+          "In February 2026 a proposal called BIP-360 was written into Bitcoin's official list. It sets out an address type that never exposes the lock.",
         ),
         pills: [
           { k: v("Được gì", "What it gives"), v: v("Địa chỉ kiểu mới, bắt đầu bằng bc1z", "A new address type, starting bc1z") },
-          { k: v("Vào kho nghĩa là", "In the repository means"), v: v("Đã được ghi nhận chính thức, chưa phải mạng đã nhận", "Formally documented, not adopted by the network"), hot: true },
+          { k: v("Nghĩa là", "Which means"), v: v("Mới là bản viết ra cho mọi người xem, chưa ai bật lên cả", "Only a written proposal; nobody has switched it on"), hot: true },
           { k: v("Chưa làm được", "What it lacks"), v: v("Chưa chọn kiểu chữ ký mới nào", "No new signature scheme chosen yet") },
         ],
         src: v("Kho BIP của Bitcoin, 2/2026", "Bitcoin BIP repository, Feb 2026"),
@@ -452,16 +475,16 @@ export const chapters: Chapter[] = [
         id: "def-2",
         when: v("21/11/2026", "21 Nov 2026"),
         lane: "defense",
-        big: v("Bản nháp", "Draft"),
-        bigSub: v("sau 10 tháng vẫn là bản nháp", "still a draft after 10 months"),
+        big: v("Chưa bật", "Not switched on"),
+        bigSub: v("sau 10 tháng vẫn chưa ai bật", "ten months on, still nobody has"),
         title: v("Chưa có ngày bật, chưa chọn xong cách ký", "No activation date, no signature scheme picked"),
         explain: v(
-          "Tháng 11 năm 2026, cơ quan quản lý chứng khoán quốc tế ghi nhận cả BIP-360 lẫn BIP-361 vẫn ở dạng nháp, chưa chọn kiểu chữ ký và chưa có lịch bật.",
-          "In November 2026 the international securities regulator noted both BIP-360 and BIP-361 remain drafts, with no scheme chosen and no activation timetable.",
+          "Tháng 11 năm 2026, cơ quan quản lý chứng khoán quốc tế ghi nhận hai đề xuất này vẫn nằm trên giấy: chưa chọn xong cách ký mới, chưa có ngày bật.",
+          "In November 2026 the international securities regulator noted both proposals are still on paper: no signing method chosen, no date to switch them on.",
         ),
         pills: [
-          { k: v("BIP-360", "BIP-360"), v: v("Địa chỉ giấu ổ khoá — bản nháp", "Lock-hiding address — draft") },
-          { k: v("BIP-361", "BIP-361"), v: v("Khai tử chữ ký cũ — bản nháp", "Sunsetting the old signature — draft") },
+          { k: v("BIP-360", "BIP-360"), v: v("Đề xuất địa chỉ giấu ổ khoá, chưa bật", "A lock-hiding address, not switched on") },
+          { k: v("BIP-361", "BIP-361"), v: v("Đề xuất khai tử chữ ký cũ, chưa bật", "Retiring the old signature, not switched on") },
           { k: v("Ước tính di cư", "Migration estimate"), v: v("Khoảng 7 năm, theo đồng tác giả BIP-360", "About 7 years, per a BIP-360 co-author"), hot: true },
         ],
         src: v("IOSCO 11/2026 · Ethan Heilman", "IOSCO Nov 2026 · Ethan Heilman"),
@@ -491,8 +514,75 @@ export const chapters: Chapter[] = [
 
   /* 07 ------------------------------------------------------------- */
   {
-    id: "today",
+    id: "beyond",
     num: "07",
+    name: v("Không chỉ crypto", "Not just crypto"),
+    period: v("2026 → 2035", "2026 → 2035"),
+    lane: "both",
+    bridge: v("Và đây là phần ít người nói tới: crypto chỉ là một góc nhỏ.", "And here is the part few people mention: crypto is only one corner."),
+    screens: [
+      {
+        id: "bey-1",
+        when: v("Khắp nơi", "Everywhere"),
+        lane: "both",
+        big: v("Cùng một khoá", "One kind of lock"),
+        bigSub: v("đang giữ gần như mọi thứ", "holds almost everything"),
+        title: v("Ngân hàng, trang web, chữ ký số đều dùng kiểu khoá này", "Banks, websites and e-signatures all use this lock"),
+        explain: v(
+          "Cái ổ khoá nhỏ trên thanh địa chỉ trình duyệt, lệnh chuyển tiền liên ngân hàng, bản cập nhật phần mềm — tất cả đều dựa trên cùng kiểu khoá mà Bitcoin dùng để ký.",
+          "The little padlock in your browser bar, interbank transfers, software updates — all rest on the same kind of lock Bitcoin uses to sign.",
+        ),
+        pills: [
+          { k: v("Trang web", "The web"), v: v("Mọi kết nối có ổ khoá nhỏ trên thanh địa chỉ", "Every connection with that padlock") },
+          { k: v("Chuyển tiền", "Payments"), v: v("Thẻ, chuyển khoản, hệ thống liên ngân hàng", "Cards, transfers, interbank systems") },
+          { k: v("Cập nhật máy", "Software updates"), v: v("Ký giả được thì cài mã độc lên hàng triệu máy", "A forged update reaches millions of machines"), hot: true },
+        ],
+        art: "world",
+      },
+      {
+        id: "bey-2",
+        when: v("Đang diễn ra", "Under way"),
+        lane: "attack",
+        big: v("15 năm", "15 years"),
+        bigSub: v("là thứ bí mật vẫn còn giá trị", "is how long a secret still matters"),
+        title: v("Hồ sơ y tế và bí mật quốc gia đáng lo hơn ví Bitcoin", "Health records and state secrets matter more than a wallet"),
+        explain: v(
+          "Dữ liệu mã hoá bị chặn lại hôm nay có thể cất đi chờ ngày có máy. Bệnh án hay hồ sơ ngoại giao sau 15 năm vẫn còn giá trị; một giao dịch Bitcoin năm 2017 thì không.",
+          "Encrypted data intercepted today can be stored until a machine exists. A medical file or a diplomatic cable still matters in 15 years; a 2017 Bitcoin transaction does not.",
+        ),
+        pills: [
+          { k: v("Bị chép hôm nay", "Copied today"), v: v("Không ai biết, vì chẳng có gì bị mở cả", "Unnoticed, because nothing is opened") },
+          { k: v("Mở ra sau", "Opened later"), v: v("Khi nào có máy đủ lớn", "Whenever a big enough machine exists") },
+          { k: v("Vì thế", "So"), v: v("Hạn chót tính theo tuổi thọ của bí mật, không theo ngày có máy", "The deadline follows the secret\u2019s lifetime, not the machine\u2019s"), hot: true },
+        ],
+        art: "harvest",
+      },
+      {
+        id: "bey-3",
+        when: v("2030 → 2035", "2030 → 2035"),
+        lane: "defense",
+        big: v("2035", "2035"),
+        bigSub: v("là hạn chót đã viết thành văn bản", "is the deadline in writing"),
+        title: v("Thế giới đã có lịch, còn Bitcoin thì chưa", "The world has a schedule, Bitcoin does not"),
+        explain: v(
+          "Tháng 10 năm 2026, cơ quan tiêu chuẩn Mỹ chốt lịch: khoá kiểu cũ thôi được khuyến nghị sau 2030 và bị cấm hẳn sau 2035. Các nước khác đi theo mốc tương tự.",
+          "In October 2026 the US standards body set the schedule: the old locks are deprecated after 2030 and banned after 2035. Other countries follow similar dates.",
+        ),
+        pills: [
+          { k: v("31/12/2030", "31 Dec 2030"), v: v("Hệ thống trọng yếu của Mỹ phải xong phần trao khoá", "US critical systems done on key exchange") },
+          { k: v("31/12/2031", "31 Dec 2031"), v: v("Và xong phần chữ ký số", "And done on digital signatures") },
+          { k: v("Khác nhau ở đâu", "The difference"), v: v("Ngân hàng có người ra lệnh đổi; Bitcoin phải cả mạng đồng ý", "A bank can order the change; Bitcoin needs the whole network to agree"), hot: true },
+        ],
+        src: v("NIST IR 8547, 10/2026", "NIST IR 8547, Oct 2026"),
+        art: "deadline",
+      },
+    ],
+  },
+
+  /* 08 ------------------------------------------------------------- */
+  {
+    id: "today",
+    num: "08",
     name: v("Kẻ trộm đang đứng ngay đây", "The thief already in the room"),
     period: v("2026", "2026"),
     lane: "attack",
@@ -580,7 +670,7 @@ export const chapters: Chapter[] = [
   /* 08 ------------------------------------------------------------- */
   {
     id: "verdict",
-    num: "08",
+    num: "09",
     name: v("Tóm lại một câu", "In one line"),
     period: v("12/2026", "Dec 2026"),
     lane: "both",
