@@ -1,0 +1,106 @@
+@import "tailwindcss";
+
+:root {
+  --ink: #0f1419;
+  --ink-2: #0a0f14;
+  --grid: #1d2a35;
+  --grid-2: #16212b;
+  --paper: #f3eee4;
+  --paper-dim: #c9d2da;
+  --mute: #7f8c99;
+  --mute-2: #5e6b78;
+  --atk: #e0322c;
+  --atk-hi: #ff6b5e;
+  --atk-dim: #3a1614;
+  --def: #1f8a5b;
+  --def-hi: #4fd598;
+  --def-dim: #10301f;
+  --warn: #e8b931;
+}
+
+html {
+  background: var(--ink);
+}
+body {
+  margin: 0;
+  font-family: "Be Vietnam Pro", system-ui, sans-serif;
+  color: var(--paper);
+  background: var(--ink);
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+.disp {
+  font-family: "Archivo", "Be Vietnam Pro", system-ui, sans-serif;
+  letter-spacing: -0.02em;
+}
+.mono {
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+}
+.tnum {
+  font-variant-numeric: tabular-nums;
+}
+
+/* The engineering paper the whole race is drawn on. */
+.plot {
+  background:
+    radial-gradient(ellipse 120% 80% at 50% 0%, rgba(40, 60, 78, 0.5), transparent 70%),
+    linear-gradient(180deg, #121b24 0%, #0f1419 45%, #0a0f14 100%);
+}
+.plot::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(to right, var(--grid-2) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-2) 1px, transparent 1px);
+  background-size: 64px 64px;
+  opacity: 0.55;
+  pointer-events: none;
+}
+
+.lane-atk {
+  background: linear-gradient(180deg, rgba(224, 50, 44, 0.1), rgba(224, 50, 44, 0.015));
+}
+.lane-def {
+  background: linear-gradient(0deg, rgba(31, 138, 91, 0.12), rgba(31, 138, 91, 0.015));
+}
+
+.pill-hot {
+  background: rgba(224, 50, 44, 0.14);
+  border-color: rgba(255, 107, 94, 0.45);
+}
+
+.card-shell {
+  background: linear-gradient(180deg, rgba(18, 27, 36, 0.97), rgba(10, 15, 20, 0.97));
+  backdrop-filter: blur(8px);
+}
+
+.trace {
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.no-anim * {
+  transition: none !important;
+  animation: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}

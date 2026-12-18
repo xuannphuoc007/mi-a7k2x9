@@ -108,6 +108,10 @@
       tag: { vi: 'Nhà cái luôn thắng', en: 'The House Always Wins' },
       intro: { vi: 'Memecoin $TRUMP và $MELANIA, 4,3 tỷ USD tiền lỗ, bữa tối VIP, những bài đăng làm chao đảo thị trường, sheikh UAE mua 49%, vòng tròn Binance–USD1 và cú úp bô bằng bàn phím của Elon.', en: 'The $TRUMP and $MELANIA coins, $4.3bn of losses, VIP dinners, market-moving posts, a UAE sheikh\u2019s 49%, the Binance–USD1 loop and Elon\u2019s keyboard dumps.' },
       versions: [{ path: 'trump/', label: { vi: 'Nhà cái luôn thắng', en: 'The House Always Wins' } }] },
+    { id: 'quantum', kind: 'event', cover: here('covers/quantum.jpg'), name: 'Kháng lượng tử & AI', sym: '2019–2035', logo: img('quantum.svg'), wide: true, color: '#e0322c',
+      tag: { vi: 'Hai làn chạy', en: 'Two Lanes Running' },
+      intro: { vi: 'Máy lượng tử phá chữ ký chứ không phá việc đào, 96 ô nhớ đang có so với 1.200 ô cần có, AI kéo đích lại gần, 6,9 triệu BTC đang hở khoá — và những vụ mất tiền do AI đang xảy ra ngay bây giờ.', en: 'Quantum breaks signatures, not mining; 96 usable cells against the 1,200 needed; AI drags the finish line closer; 6.9m BTC exposed — and the AI-driven thefts happening right now.' },
+      versions: [{ path: 'quantum/', label: { vi: 'Hai làn chạy', en: 'Two Lanes Running' } }] },
   ]
   COINS.forEach(function (c) { if (c.kind !== 'event') c.kind = 'coin' })
 
