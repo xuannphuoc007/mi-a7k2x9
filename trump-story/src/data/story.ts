@@ -433,8 +433,76 @@ export const chapters: Chapter[] = [
     ],
   },
   {
-    id: "count",
+    id: "loudspeaker",
     card: { vi: "CHƯƠNG 7", en: "CHAPTER 7" },
+    name: { vi: "Cái loa trong sòng", en: "The Casino Loudspeaker" },
+    screens: [
+      {
+        id: "reserve-post",
+        visual: {
+          kind: "lawbook",
+          rows: [
+            { d: "2/3/2025", t: { vi: "Một bài đăng trên Truth Social nêu tên XRP, SOL, ADA cho kho dự trữ quốc gia", en: "One Truth Social post names XRP, SOL and ADA for a national reserve" } },
+            { d: "+63%", t: { vi: "ADA vọt 63% trong 2 giờ; SOL +23%, XRP +32% — chỉ nhờ một bài đăng", en: "ADA jumps 63% in two hours; SOL +23%, XRP +32% — on one post" } },
+            { d: "6/3/2025", t: { vi: "Sắc lệnh chính thức chỉ nêu Bitcoin; các coin kia rơi ngược trở lại", en: "The actual executive order names only Bitcoin; the rest fall back down" } },
+          ],
+        },
+        title: { vi: "Một bài đăng, coin bay 63%. Rồi rơi tự do.", en: "One post, a coin up 63%. Then straight back down." },
+        explain: {
+          vi: "Ngày 2/3/2025, một bài đăng của tổng thống thổi ADA, SOL, XRP dựng đứng. Bốn ngày sau, văn bản thật chỉ có Bitcoin — ai đu đỉnh theo bài đăng thì tự lo.",
+          en: "On Mar 2, 2025, one presidential post sent ADA, SOL and XRP vertical. Four days later the real order covered only Bitcoin — top buyers were on their own.",
+        },
+        facts: [
+          { k: { vi: "Ai soạn?", en: "Who wrote it?" }, v: { vi: "Politico: bài đăng do người của hãng lobby có khách hàng là Ripple soạn sẵn; ông Trump \u201cnổi giận\u201d khi biết.", en: "Politico: the post was drafted by staff of a lobbying firm whose clients include Ripple; Trump was \u201cfurious\u201d when he found out." }, red: true },
+          { k: { vi: "200 tr $", en: "$200m" }, v: { vi: "Vài giờ trước bài đăng, một ví ẩn danh mở vị thế long 50x trị giá 200 triệu USD — lãi ~7 triệu USD trong một ngày. Nghị sĩ Schiff đòi điều tra giao dịch nội gián.", en: "Hours before the post, an anonymous wallet opened $200m of 50x longs — ~$7m profit in a day. Sen. Schiff demanded an insider-trading probe." }, red: true },
+        ],
+        note: { vi: "Người thường cần cả đội kéo giá. Ở đây chỉ cần một ngón tay cái.", en: "Mortals need a whole team to pump a price. Here it takes one thumb." },
+      },
+      {
+        id: "greattime",
+        visual: {
+          kind: "bigword",
+          word: { vi: "\u201cGREAT TIME TO BUY!!!\u201d", en: "\u201cGREAT TIME TO BUY!!!\u201d" },
+          sub: { vi: "9:37 sáng 9/4/2025 — bốn tiếng trước khi quay xe thuế quan", en: "9:37am, Apr 9, 2025 — four hours before the tariff U-turn" },
+        },
+        title: { vi: "Dìm cả chợ bằng thuế, hô \u201cmua đi\u201d, rồi quay xe", en: "Sink the market with tariffs, yell \u201cbuy\u201d, then U-turn" },
+        explain: {
+          vi: "Thuế quan 2/4 làm thị trường sập. Sáng 9/4, ông đăng \u201cTHIS IS A GREAT TIME TO BUY!!!\u201d — bốn tiếng sau tuyên bố hoãn thuế 90 ngày, thị trường bùng nổ. Ai biết trước, người đó thắng.",
+          en: "The Apr 2 tariffs sank the market. On Apr 9 he posted \u201cTHIS IS A GREAT TIME TO BUY!!!\u201d — four hours later came the 90-day pause and a historic rally. Whoever knew first, won.",
+        },
+        facts: [
+          { k: { vi: "SEC đâu?", en: "Where's the SEC?" }, v: { vi: "Schumer, Warren và các nghị sĩ gửi thư yêu cầu SEC điều tra thao túng thị trường và nội gián — kể cả việc người nhà tổng thống có biết trước hay không.", en: "Schumer, Warren and colleagues asked the SEC to probe manipulation and insider trading — including whether the president's family knew in advance." }, red: true },
+          { k: { vi: "\u201cDJT\u201d", en: "\u201cDJT\u201d" }, v: { vi: "Bài đăng ký tên \u201cDJT\u201d — vừa là tên viết tắt, vừa là mã cổ phiếu công ty truyền thông của chính ông.", en: "The post was signed \u201cDJT\u201d — his initials, and the ticker of his own media company." } },
+          { k: { vi: "Hạ viện", en: "The House" }, v: { vi: "Nhóm Dân chủ Uỷ ban Tài chính Hạ viện: \u201cmàn thao túng thị trường lớn nhất thế giới\u201d. Chưa có kết luận chính thức nào.", en: "House Financial Services Democrats: \u201cthe world's biggest market manipulation scheme\u201d. No official finding to date." } },
+        ],
+      },
+      {
+        id: "oct10",
+        visual: {
+          kind: "slots",
+          reels: [
+            { label: { vi: "Thanh lý trong 24 giờ", en: "Liquidated in 24h" }, value: { vi: "19 tỷ $", en: "$19bn" }, red: true },
+            { label: { vi: "Tài khoản cháy", en: "Accounts zeroed" }, value: { vi: "1,6 triệu", en: "1.6 million" }, red: true },
+            { label: { vi: "Một ví short trước tin", en: "One wallet, short before" }, value: { vi: "+~190 tr $", en: "+~$190m" } },
+          ],
+        },
+        title: { vi: "Đêm 10/10: một bài đăng, 19 tỷ đô bốc hơi", en: "The night of Oct 10: one post, $19bn gone" },
+        explain: {
+          vi: "20:50 tối 10/10/2025, bài đăng doạ thuế 100% lên hàng Trung Quốc. Trong 24 giờ, 19 tỷ USD vị thế bị thanh lý — cú cháy tài khoản lớn nhất lịch sử crypto.",
+          en: "At 20:50 UTC on Oct 10, 2025, a post threatened 100% tariffs on China. Within 24 hours, $19bn of positions were liquidated — the largest wipeout in crypto history.",
+        },
+        facts: [
+          { k: { vi: "30 phút", en: "30 minutes" }, v: { vi: "Trước bài đăng, một ví mở short ~1,1 tỷ USD trên Hyperliquid; lãi gần 200 triệu USD. Cả mạng tố \u201cđánh hơi tin trước\u201d — ví này phủ nhận.", en: "Before the post, one wallet opened ~$1.1bn of Hyperliquid shorts; nearly $200m profit. The internet cried front-running — the wallet denies it." }, red: true },
+          { k: { vi: "Điều tra?", en: "Any probe?" }, v: { vi: "Tính đến giữa 10/2025, không có cuộc điều tra chính thức nào được công bố. Trọng tài thân thiện có cái lợi của nó.", en: "As of mid-Oct 2025, no formal investigation had been announced. A friendly referee has its uses." }, red: true },
+        ],
+        note: { vi: "Loa phóng thanh ở sòng khác chỉ đọc kết quả. Loa ở sòng này quyết định kết quả.", en: "Other casinos' loudspeakers announce the results. This one decides them." },
+        stamp: true,
+      },
+    ],
+  },
+  {
+    id: "count",
+    card: { vi: "CHƯƠNG 8", en: "CHAPTER 8" },
     name: { vi: "Buồng đếm tiền", en: "The Counting Room" },
     screens: [
       {
@@ -494,7 +562,7 @@ export const chapters: Chapter[] = [
   },
   {
     id: "cashout",
-    card: { vi: "CHƯƠNG 8", en: "CHAPTER 8" },
+    card: { vi: "CHƯƠNG 9", en: "CHAPTER 9" },
     name: { vi: "Tàn cuộc", en: "Cashing Out" },
     screens: [
       {
