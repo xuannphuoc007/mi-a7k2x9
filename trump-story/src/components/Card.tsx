@@ -63,12 +63,17 @@ const Card = forwardRef<HTMLDivElement, Props>(function Card({ ci, si, opacity, 
   return (
     <div ref={outer} style={{ ...box, opacity }} className="fadeable">
       <div ref={ref} className="dealer-card px-4 pb-4 pt-3.5 md:px-7 md:pb-6 md:pt-5">
-        <div className="flex items-baseline justify-between gap-3">
-          <div className="mono text-[11px] font-extrabold uppercase tracking-[0.16em] text-[#8a6a1c] md:text-[12px]">
+        {si === 0 && (
+          <div className="hand mb-2 border-b border-dashed border-[rgba(36,27,16,0.2)] pb-2 text-[14.5px] leading-snug text-[#6d4a12] md:text-[15.5px]">
+            ↳ {ch.bridge[lang]}
+          </div>
+        )}
+        <div className="flex items-center justify-between gap-3">
+          <div className="mono min-w-0 text-[11px] font-extrabold uppercase leading-snug tracking-[0.14em] text-[#8a6a1c] md:text-[12px]">
             {ch.card[lang]} · {ch.name[lang]}
           </div>
-          <div className="mono shrink-0 text-[11px] font-bold text-[rgba(36,27,16,0.45)] tnum">
-            {si + 1}/{ch.screens.length}
+          <div className="mono shrink-0 rounded-full bg-[#0b3d2e] px-2.5 py-[3px] text-[11.5px] font-extrabold text-[#f1d27a] md:text-[12.5px]">
+            {sc.when[lang]}
           </div>
         </div>
         <h2 className="serif mt-1.5 text-balance text-[21px] font-black leading-[1.12] text-[#241b10] md:text-[27px]">{sc.title[lang]}</h2>

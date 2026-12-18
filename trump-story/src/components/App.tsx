@@ -12,6 +12,7 @@ import TopBar, { TOP_H } from "./TopBar";
 import Card from "./Card";
 import Footer from "./Footer";
 import Table, { STOPS, clusterOrigin } from "./Table";
+import Timeline, { posOf } from "./Timeline";
 
 export const HOLD = 1.0;
 export const PAN = 0.6;
@@ -118,9 +119,13 @@ function Inner() {
     return () => ro.disconnect();
   }, [shownIdx, mobile, lang]);
 
+  const TL = mobile ? 40 : 58; // timeline strip under the top bar
   const area: Area = useMemo(
-    () => (mobile ? { x0: 0, y0: TOP_H, w: vw, h: Math.max(170, vh - TOP_H - 70 - cardH - 8) } : { x0: 0, y0: TOP_H, w: vw - 460 - 56, h: vh - TOP_H }),
-    [mobile, vw, vh, cardH],
+    () =>
+      mobile
+        ? { x0: 0, y0: TOP_H + TL, w: vw, h: Math.max(160, vh - TOP_H - TL - 70 - cardH - 8) }
+        : { x0: 0, y0: TOP_H + TL, w: vw - 460 - 56, h: vh - TOP_H - TL },
+    [mobile, vw, vh, cardH, TL],
   );
 
   // camera
@@ -141,6 +146,11 @@ function Inner() {
   // active cluster progress (stamps, arrows, counters) — the stop the camera is on
   const activeIdx = st.t > 0.5 && st.i < n - 1 ? st.i + 1 : st.i;
   const kActive = activeIdx === st.i ? st.p : 0;
+
+  const pA = posOf(FLAT[st.i].ci, FLAT[st.i].si);
+  const pB = st.i < n - 1 ? posOf(FLAT[st.i + 1].ci, FLAT[st.i + 1].si) : pA;
+  const tlPos = lerp(pA, pB, reduced ? (st.t < 0.5 ? 0 : 1) : smooth(st.t));
+  const tlLabel = shown.ci < 0 ? (lang === "vi" ? "Bắt đầu" : "Start") : chapters[shown.ci].screens[shown.si].when[lang];
 
   const nextCh = st.bump && st.i < n - 1 ? chapters[FLAT[st.i + 1].ci] : null;
   const chOverlay = nextCh ? Math.pow(Math.sin(Math.PI * st.t), 0.8) : 0;
@@ -181,9 +191,11 @@ function Inner() {
             <div className="serif goldtext mt-1 text-balance text-[44px] font-black leading-[1.02] md:text-[76px]" style={{ textShadow: "0 18px 40px rgba(0,0,0,0.5)" }}>
               {nextCh.name[lang]}
             </div>
-            <div className="hand mt-2 text-[18px] text-[#e9dcb4] md:text-[22px]">“{nextCh.rule[lang]}”</div>
+            <div className="mono mt-2 text-[13px] font-extrabold tracking-[0.2em] text-[#f1d27a] md:text-[15px]">{nextCh.period[lang]}</div>
+            <div className="mx-auto mt-3 max-w-[560px] text-[16px] font-medium leading-snug text-[#f3ead3] md:text-[19px]">{nextCh.bridge[lang]}</div>
           </div>
         )}
+        <Timeline left={mobile ? 14 : 28} width={mobile ? vw - 28 : area.w - 40} top={TOP_H + (mobile ? 6 : 8)} pos={tlPos} ci={shown.ci} label={tlLabel} mobile={mobile} />
         <Card ref={cardRef} ci={shown.ci} si={shown.si} opacity={reduced ? (st.t > 0.5 || st.t === 0 ? 1 : 0) : cardOpacity} mobile={mobile} maxH={mobile ? vh * 0.58 : vh - TOP_H - 48} />
         <TopBar flat={shown} prog={st.prog} go={go} />
       </div>
