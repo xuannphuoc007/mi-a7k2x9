@@ -219,6 +219,81 @@ body {
   color: var(--ink);
 }
 
+/* ambient room decorations */
+.deco {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+@keyframes floatY {
+  from { transform: translateY(-14px) rotate(-3deg); }
+  to { transform: translateY(16px) rotate(3deg); }
+}
+@keyframes chipFall {
+  from { transform: translateY(-4vh) rotate(0deg); }
+  to { transform: translateY(112vh) rotate(340deg); }
+}
+@keyframes twinkle {
+  0%, 100% { opacity: 0.12; }
+  50% { opacity: 0.7; }
+}
+@keyframes pulseSoft {
+  from { opacity: 0.45; }
+  to { opacity: 1; }
+}
+@keyframes spinSlow {
+  to { transform: rotate(360deg); }
+}
+@keyframes sweep {
+  to { transform: rotate(360deg); }
+}
+@keyframes floatUp {
+  from { transform: translateY(0); opacity: 0; }
+  12% { opacity: 1; }
+  88% { opacity: 1; }
+  to { transform: translateY(-105vh); opacity: 0; }
+}
+@keyframes shineSweep {
+  0% { transform: translateX(-130%) rotate(18deg); }
+  55%, 100% { transform: translateX(160%) rotate(18deg); }
+}
+.coinshine {
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  overflow: hidden;
+  pointer-events: none;
+}
+.coinshine::after {
+  content: "";
+  position: absolute;
+  top: -20%;
+  bottom: -20%;
+  left: 0;
+  width: 34%;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.33), transparent);
+  animation: shineSweep 3.6s ease-in-out infinite;
+}
+.no-anim .coinshine::after { animation: none; opacity: 0; }
+@keyframes starPulse {
+  0%, 100% { opacity: 0.45; }
+  50% { opacity: 1; text-shadow: 0 0 10px rgba(241,210,122,0.8); }
+}
+.starpulse { animation: starPulse 1.6s ease-in-out infinite; }
+.no-anim .starpulse { animation: none; }
+
+/* accent ribbon folded over the slip's top edge */
+.ribbon {
+  position: absolute;
+  top: -10px;
+  left: 26px;
+  width: 58px;
+  height: 16px;
+  border-radius: 3px 3px 4px 4px;
+  box-shadow: 0 3px 7px rgba(0, 0, 0, 0.3);
+}
+
 /* cover entrance */
 @keyframes coverUp {
   from { opacity: 0; transform: translateY(18px); }

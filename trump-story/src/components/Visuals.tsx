@@ -65,6 +65,7 @@ export default function Stagepiece({ v, p, reduced }: { v: Visual; p: number; re
         <div className="flex h-full flex-col items-center justify-center gap-4 px-4">
           <div className="relative" style={{ opacity: k, transform: `translateY(${(1 - k) * 20}px) rotate(${(1 - k) * -8}deg)` }}>
             <img src={asset(v.img)} alt={v.name} style={{ width: size, height: size, filter: "drop-shadow(0 22px 40px rgba(0,0,0,0.55))" }} />
+            <span className="coinshine" style={{ width: size, height: size }} />
             {v.drop && (
               <div
                 className="mono absolute -right-5 -top-3 rotate-[8deg] rounded-lg bg-[var(--red)] px-2.5 py-1 text-[16px] font-extrabold text-white shadow-lg md:text-[20px]"
@@ -93,7 +94,10 @@ export default function Stagepiece({ v, p, reduced }: { v: Visual; p: number; re
             { img: v.b, tag: v.tagB, k: kB, rot: 7 },
           ].map((c, i) => (
             <div key={i} className="flex flex-col items-center gap-3" style={{ opacity: c.k, transform: `translateY(${(1 - c.k) * 26}px) rotate(${c.rot * (1 - 0.3 * c.k)}deg)` }}>
-              <img src={asset(c.img)} alt="" style={{ width: size, height: size, filter: "drop-shadow(0 20px 36px rgba(0,0,0,0.55))" }} />
+              <span className="relative inline-block">
+                <img src={asset(c.img)} alt="" style={{ width: size, height: size, filter: "drop-shadow(0 20px 36px rgba(0,0,0,0.55))" }} />
+                <span className="coinshine" />
+              </span>
               <Plaque>{c.tag[lang]}</Plaque>
             </div>
           ))}
@@ -105,7 +109,7 @@ export default function Stagepiece({ v, p, reduced }: { v: Visual; p: number; re
       return (
         <div className="flex h-full items-center justify-center px-4">
           <div className="board w-full max-w-3xl px-4 py-3.5 md:px-8 md:py-7">
-            <div className="mono mb-2.5 text-center text-[10px] font-bold uppercase tracking-[0.3em] text-[var(--gold-dim)] md:mb-4 md:text-[12px]">★ ★ ★</div>
+            <div className="mono mb-2.5 text-center text-[10px] font-bold uppercase tracking-[0.3em] text-[var(--gold-dim)] md:mb-4 md:text-[12px]"><span className="starpulse">★ ★ ★</span></div>
             <div className={`grid grid-cols-1 gap-3 md:gap-5 ${v.reels.length >= 3 ? "md:grid-cols-3" : "md:grid-cols-2"}`}>
               {v.reels.map((r, i) => {
                 const k = at(p, i, v.reels.length + 1, reduced);

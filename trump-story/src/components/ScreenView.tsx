@@ -33,7 +33,21 @@ function FitBox({ children }: { children: React.ReactNode }) {
   );
 }
 
-export default function ScreenView({ chapter, screen, p, reduced }: { chapter: Chapter; screen: Screen; p: number; reduced: boolean }) {
+export default function ScreenView({
+  chapter,
+  screen,
+  si,
+  accent,
+  p,
+  reduced,
+}: {
+  chapter: Chapter;
+  screen: Screen;
+  si: number;
+  accent: string;
+  p: number;
+  reduced: boolean;
+}) {
   const { lang } = useI18n();
   const u = ui[lang];
   const mobile = useIsMobile();
@@ -53,8 +67,9 @@ export default function ScreenView({ chapter, screen, p, reduced }: { chapter: C
       <div className="relative z-[20] flex justify-center px-3 pb-14 md:px-6 md:pb-7">
         <div
           className="slip slip-zoom w-full max-w-[760px] px-4 pb-4 pt-3.5 md:px-7 md:pb-5 md:pt-4"
-          style={{ opacity: slipIn, transform: `translateY(${(1 - slipIn) * 26}px)` }}
+          style={{ opacity: slipIn, transform: `translateY(${(1 - slipIn) * 26}px) rotate(${si % 2 ? 0.5 : -0.45}deg)` }}
         >
+          <div className="ribbon" style={{ background: accent }} aria-hidden />
           <div className="flex items-baseline justify-between gap-3">
             <div className="mono text-[11px] font-extrabold uppercase tracking-[0.18em] text-[#8a6a1c] md:text-[12px]">
               {chapter.card[lang]} · {chapter.name[lang]}

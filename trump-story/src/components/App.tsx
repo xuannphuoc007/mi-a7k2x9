@@ -13,6 +13,8 @@ import Cover from "./Cover";
 import ScreenView from "./ScreenView";
 import Bumper from "./Bumper";
 import Footer from "./Footer";
+import Decor from "./Decor";
+import { themes } from "@/data/themes";
 
 export const HOLD = 1.0;
 export const PAN = 0.55;
@@ -99,11 +101,25 @@ function Inner() {
   const atEnd = st.i === n - 1 && st.p >= 1;
 
   const nextChapter = st.bump && st.i < n - 1 ? chapters[FLAT[st.i + 1].ci] : null;
+  const themeId = shown.ci < 0 ? "cover" : chapters[shown.ci].id;
+  const theme = themes[themeId] ?? themes.cover;
 
   return (
     <div className={reduced ? "no-anim" : ""}>
       {/* fixed table */}
       <div className="fixed inset-0 overflow-hidden felt" aria-hidden={false}>
+        {/* each chapter is its own room: felt colour cross-fades as you move between rooms */}
+        {Object.entries(themes).map(([id, t]) => (
+          <div
+            key={id}
+            className="absolute inset-0 transition-opacity duration-700"
+            style={{
+              opacity: id === themeId ? 1 : 0,
+              background: `radial-gradient(130% 90% at 50% -10%, rgba(241,210,122,0.12), transparent 55%), radial-gradient(120% 120% at 50% 55%, ${t.f[0]} 0%, ${t.f[1]} 45%, ${t.f[2]} 100%)`,
+            }}
+          />
+        ))}
+        <Decor key={themeId} deco={theme.deco} reduced={reduced} />
         <div className="vignette" />
         <div
           className="absolute inset-x-0 bottom-0 fadeable"
@@ -112,7 +128,15 @@ function Inner() {
           {shown.ci < 0 ? (
             <Cover p={pShown} go={() => go(1)} />
           ) : (
-            <ScreenView key={`${shown.ci}-${shown.si}`} chapter={chapters[shown.ci]} screen={chapters[shown.ci].screens[shown.si]} p={pShown} reduced={reduced} />
+            <ScreenView
+              key={`${shown.ci}-${shown.si}`}
+              chapter={chapters[shown.ci]}
+              screen={chapters[shown.ci].screens[shown.si]}
+              si={shown.si}
+              accent={theme.accent}
+              p={pShown}
+              reduced={reduced}
+            />
           )}
         </div>
         {nextChapter && !reduced && <Bumper t={st.t} chapter={nextChapter} />}
