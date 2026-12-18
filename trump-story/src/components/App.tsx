@@ -1,23 +1,20 @@
 "use client";
 /**
- * Casino engine. The page is a stack of stops (cover + every screen). Each stop holds still for HOLD viewport
- * heights while you read. Between screens of one chapter the table crossfades (PAN). Between chapters three
- * oversized playing cards sweep across the felt carrying the next chapter's name (BUMP).
+ * Camera engine. The whole story is one long card table (see Table). Each stop holds still for HOLD viewport heights
+ * while you read the dealer's card; between stops of a chapter the camera glides across the felt (PAN); between
+ * chapters it pulls back to show the table and the printed chapter marking, then dives into the next column (BUMP).
  */
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { I18nProvider, useI18n } from "@/lib/i18n";
-import { chapters, ui } from "@/data/story";
+import { chapters } from "@/data/story";
 import { useReducedMotion } from "@/hooks/useMedia";
 import TopBar, { TOP_H } from "./TopBar";
-import Cover from "./Cover";
-import ScreenView from "./ScreenView";
-import Bumper from "./Bumper";
+import Card from "./Card";
 import Footer from "./Footer";
-import Decor from "./Decor";
-import { themes } from "@/data/themes";
+import Table, { STOPS, clusterOrigin } from "./Table";
 
 export const HOLD = 1.0;
-export const PAN = 0.55;
+export const PAN = 0.6;
 export const BUMP = 1.15;
 
 export type Flat = { ci: number; si: number }; // ci = -1 for the cover
@@ -27,6 +24,8 @@ const GAP: number[] = FLAT.map((f, i): number => (i === FLAT.length - 1 ? 0 : FL
 export const START = FLAT.map((_, i) => GAP.slice(0, i).reduce((a, g) => a + HOLD + g, 0));
 
 const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const smooth = (k: number) => k * k * (3 - 2 * k);
+const lerp = (a: number, b: number, k: number) => a + (b - a) * k;
 
 function useViewport() {
   const [vp, setVp] = useState({ w: 1280, h: 800 });
@@ -48,17 +47,29 @@ function useViewport() {
 }
 
 type St = { i: number; p: number; t: number; bump: boolean; prog: number };
+type Area = { x0: number; y0: number; w: number; h: number };
+type Cam = { X: number; Y: number; z: number };
+
+function camFor(i: number, area: Area, mobile: boolean): Cam {
+  const st = STOPS[i];
+  const o = clusterOrigin(st.region, st.s);
+  const [bx, by, bw, bh] = mobile ? st.mbox : st.box;
+  const m = mobile ? 12 : 36;
+  const z = clamp(Math.min((area.w - 2 * m) / bw, (area.h - 2 * m) / bh), 0.2, 1.25);
+  return { X: o.x + bx + bw / 2, Y: o.y + by + bh / 2, z };
+}
 
 function Inner() {
   const { lang } = useI18n();
-  const u = ui[lang];
-  const { h: vh } = useViewport();
+  const { w: vw, h: vh } = useViewport();
   const reduced = useReducedMotion();
+  const mobile = vw < 900;
   const n = FLAT.length;
-  const endVh = START[n - 1] + HOLD;
-  const spacer = (endVh + 1.0) * vh;
+  const spacer = (START[n - 1] + HOLD + 1.0) * vh;
   const [st, setSt] = useState<St>({ i: 0, p: 0, t: 0, bump: false, prog: 0 });
   const raf = useRef(0);
+  const cardRef = useRef<HTMLDivElement>(null);
+  const [cardH, setCardH] = useState(360);
 
   useEffect(() => {
     const calc = () => {
@@ -91,69 +102,97 @@ function Inner() {
     [vh, reduced],
   );
 
-  const f = FLAT[st.i];
-  // Which stop is on the table: during a card sweep, swap content while the cards cover the felt.
-  const showNext = st.bump ? st.t > 0.5 : st.t > 0.6;
-  const shownIdx = showNext && st.i < n - 1 ? st.i + 1 : st.i;
+  // which stop's words are on the card
+  const swap = st.t > 0.5 && st.i < n - 1;
+  const shownIdx = swap ? st.i + 1 : st.i;
   const shown = FLAT[shownIdx];
-  const fade = st.bump ? 1 : st.t === 0 ? 1 : st.t < 0.6 ? 1 - st.t / 0.6 : (st.t - 0.6) / 0.4;
-  const pShown = shownIdx === st.i ? st.p : 0.05;
-  const atEnd = st.i === n - 1 && st.p >= 1;
+  const cardOpacity = st.t === 0 ? 1 : st.t < 0.35 ? 1 - st.t / 0.35 : st.t > 0.65 ? (st.t - 0.65) / 0.35 : 0;
 
-  const nextChapter = st.bump && st.i < n - 1 ? chapters[FLAT[st.i + 1].ci] : null;
-  const themeId = shown.ci < 0 ? "cover" : chapters[shown.ci].id;
-  const theme = themes[themeId] ?? themes.cover;
+  // measure the card on phones so the camera frames the space above it
+  useLayoutEffect(() => {
+    const el = cardRef.current;
+    if (!el) return;
+    const ro = new ResizeObserver(() => setCardH(el.offsetHeight));
+    ro.observe(el);
+    setCardH(el.offsetHeight);
+    return () => ro.disconnect();
+  }, [shownIdx, mobile, lang]);
+
+  const area: Area = useMemo(
+    () => (mobile ? { x0: 0, y0: TOP_H, w: vw, h: Math.max(170, vh - TOP_H - 70 - cardH - 8) } : { x0: 0, y0: TOP_H, w: vw - 460 - 56, h: vh - TOP_H }),
+    [mobile, vw, vh, cardH],
+  );
+
+  // camera
+  const a = camFor(st.i, area, mobile);
+  let cam = a;
+  if (st.t > 0 && st.i < n - 1) {
+    const b = camFor(st.i + 1, area, mobile);
+    const kk = reduced ? (st.t < 0.5 ? 0 : 1) : smooth(st.t);
+    const dip = reduced ? 0 : st.bump ? 0.62 : 0.14;
+    const z = lerp(a.z, b.z, kk) * (1 - dip * Math.sin(Math.PI * kk));
+    cam = { X: lerp(a.X, b.X, kk), Y: lerp(a.Y, b.Y, kk), z };
+  } else if (!reduced) {
+    cam = { ...a, z: a.z * (1 + 0.03 * st.p) };
+  }
+  const tx = area.x0 + area.w / 2 - cam.X * cam.z;
+  const ty = area.y0 + area.h / 2 - cam.Y * cam.z;
+
+  // active cluster progress (stamps, arrows, counters) — the stop the camera is on
+  const activeIdx = st.t > 0.5 && st.i < n - 1 ? st.i + 1 : st.i;
+  const kActive = activeIdx === st.i ? st.p : 0;
+
+  const nextCh = st.bump && st.i < n - 1 ? chapters[FLAT[st.i + 1].ci] : null;
+  const chOverlay = nextCh ? Math.pow(Math.sin(Math.PI * st.t), 0.8) : 0;
+  const cx = area.x0 + area.w / 2;
+  const cy = area.y0 + area.h / 2;
 
   return (
     <div className={reduced ? "no-anim" : ""}>
-      {/* fixed table */}
-      <div className="fixed inset-0 overflow-hidden felt" aria-hidden={false}>
-        {/* each chapter is its own room: felt colour cross-fades as you move between rooms */}
-        {Object.entries(themes).map(([id, t]) => (
-          <div
-            key={id}
-            className="absolute inset-0 transition-opacity duration-700"
-            style={{
-              opacity: id === themeId ? 1 : 0,
-              background: `radial-gradient(130% 90% at 50% -10%, rgba(241,210,122,0.12), transparent 55%), radial-gradient(120% 120% at 50% 55%, ${t.f[0]} 0%, ${t.f[1]} 45%, ${t.f[2]} 100%)`,
-            }}
-          />
-        ))}
-        <Decor key={themeId} deco={theme.deco} reduced={reduced} />
-        <div className="vignette" />
+      <div className="fixed inset-0 overflow-hidden felt">
+        {/* the table, moved by the camera */}
         <div
-          className="absolute inset-x-0 bottom-0 fadeable"
-          style={{ top: TOP_H, opacity: reduced ? 1 : fade, transform: reduced || st.bump ? undefined : `translateY(${st.t > 0 && st.t < 0.6 ? st.t * -24 : 0}px)` }}
+          className="absolute left-0 top-0"
+          style={{ transform: `translate3d(${tx}px, ${ty}px, 0) scale(${cam.z})`, transformOrigin: "0 0", willChange: "transform" }}
         >
-          {shown.ci < 0 ? (
-            <Cover p={pShown} go={() => go(1)} />
-          ) : (
-            <ScreenView
-              key={`${shown.ci}-${shown.si}`}
-              chapter={chapters[shown.ci]}
-              screen={chapters[shown.ci].screens[shown.si]}
-              si={shown.si}
-              accent={theme.accent}
-              p={pShown}
-              reduced={reduced}
-            />
-          )}
+          <Table shownIdx={activeIdx} k={kActive} />
         </div>
-        {nextChapter && !reduced && <Bumper t={st.t} chapter={nextChapter} />}
-        {nextChapter && reduced && st.t > 0.1 && <Bumper t={0.5} chapter={nextChapter} />}
+        {/* lamp light over the table */}
+        <div
+          className="pointer-events-none absolute inset-0"
+          style={{
+            background: `radial-gradient(ellipse ${area.w * 0.55}px ${area.h * 0.62}px at ${cx}px ${cy}px, rgba(255,226,160,0.10), transparent 70%), radial-gradient(ellipse ${area.w * 0.78}px ${area.h * 0.95}px at ${cx}px ${cy}px, transparent 55%, rgba(2,10,7,0.62) 100%)`,
+          }}
+        />
+        {/* chapter marking during the pull-back */}
+        {nextCh && chOverlay > 0.02 && (
+          <div
+            className="pointer-events-none absolute z-[45] px-10 py-10 text-center"
+            style={{
+              left: cx,
+              top: cy,
+              transform: "translate(-50%,-50%)",
+              opacity: chOverlay,
+              width: Math.min(area.w, 900),
+              background: "radial-gradient(closest-side, rgba(3,16,11,0.9), rgba(3,16,11,0.72) 55%, rgba(3,16,11,0) 100%)",
+            }}
+          >
+            <div className="mono text-[13px] font-extrabold uppercase tracking-[0.3em] text-[#f1d27a] md:text-[15px]">{nextCh.card[lang]}</div>
+            <div className="serif goldtext mt-1 text-balance text-[44px] font-black leading-[1.02] md:text-[76px]" style={{ textShadow: "0 18px 40px rgba(0,0,0,0.5)" }}>
+              {nextCh.name[lang]}
+            </div>
+            <div className="hand mt-2 text-[18px] text-[#e9dcb4] md:text-[22px]">“{nextCh.rule[lang]}”</div>
+          </div>
+        )}
+        <Card ref={cardRef} ci={shown.ci} si={shown.si} opacity={reduced ? (st.t > 0.5 || st.t === 0 ? 1 : 0) : cardOpacity} mobile={mobile} maxH={mobile ? vh * 0.58 : vh - TOP_H - 48} />
         <TopBar flat={shown} prog={st.prog} go={go} />
       </div>
 
-      {/* scroll spacer */}
       <div style={{ height: spacer }} aria-hidden />
 
-      {/* static text for crawlers / find-in-page, and the footer */}
       <div className="relative z-[60] bg-[var(--felt-edge)]">
         <Footer go={go} />
       </div>
-      <noscript>
-        <style>{`.fixed{display:none}`}</style>
-      </noscript>
       <div className="sr-only">
         {chapters.map((c) => (
           <section key={c.id}>
@@ -166,9 +205,6 @@ function Inner() {
           </section>
         ))}
       </div>
-      {/* keep the last screen fully readable before footer scrolls over: footer sits after spacer, so when it
-          enters the viewport the fixed stage is behind it; add a tall dark cap so the hand-off looks deliberate */}
-      <div className="pointer-events-none fixed inset-x-0 bottom-0 z-[55] h-10 bg-gradient-to-t from-[rgba(3,18,13,0.8)] to-transparent" style={{ opacity: atEnd ? 1 : 0 }} />
     </div>
   );
 }

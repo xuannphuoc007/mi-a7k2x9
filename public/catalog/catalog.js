@@ -106,7 +106,7 @@
       versions: [{ path: 'stablecoin-storms/', label: { vi: 'Bản tin bão Tether & Circle', en: 'The Tether & Circle Storm Report' } }] },
       { id: 'trump', kind: 'event', cover: here('covers/trump.jpg'), name: 'Donald Trump & Crypto', sym: '2025–2026', logo: img('trump.png'), color: '#d4af37',
       tag: { vi: 'Nhà cái luôn thắng', en: 'The House Always Wins' },
-      intro: { vi: 'Memecoin $TRUMP và $MELANIA, 4,3 tỷ USD tiền lỗ của 2 triệu ví, bữa tối VIP, luật mới, két của gia đình và những cú úp bô bằng bàn phím của Elon.', en: 'The $TRUMP and $MELANIA coins, $4.3bn of losses across 2m wallets, the VIP dinners, the real laws, the family vault and Elon\u2019s keyboard dumps.' },
+      intro: { vi: 'Memecoin $TRUMP và $MELANIA, 4,3 tỷ USD tiền lỗ, bữa tối VIP, những bài đăng làm chao đảo thị trường, sheikh UAE mua 49%, vòng tròn Binance–USD1 và cú úp bô bằng bàn phím của Elon.', en: 'The $TRUMP and $MELANIA coins, $4.3bn of losses, VIP dinners, market-moving posts, a UAE sheikh\u2019s 49%, the Binance–USD1 loop and Elon\u2019s keyboard dumps.' },
       versions: [{ path: 'trump/', label: { vi: 'Nhà cái luôn thắng', en: 'The House Always Wins' } }] },
   ]
   COINS.forEach(function (c) { if (c.kind !== 'event') c.kind = 'coin' })
