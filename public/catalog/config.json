@@ -1,8 +1,8 @@
 {
   "schema": 1,
-  "updated": "2026-12-15T12:57:33.689Z",
+  "updated": "2026-12-18T16:50:29.616Z",
   "updatedBy": "xuannphuoc007",
-  "featured": "usdt",
+  "featured": "trump",
   "order": [
     "btc",
     "eth",
@@ -50,96 +50,96 @@
     "sol": {
       "state": "show",
       "version": "sol/",
-      "badge": "new",
+      "badge": "",
       "tag": null,
       "intro": null
     },
     "xrp": {
       "state": "show",
       "version": "xrp/",
-      "badge": "new",
+      "badge": "",
       "tag": null,
       "intro": null
     },
     "usdt": {
       "state": "show",
       "version": "usdt/",
-      "badge": "new",
+      "badge": "",
       "tag": null,
       "intro": null
     },
     "usdc": {
       "state": "show",
       "version": "usdc-v2/",
-      "badge": "new",
+      "badge": "",
       "tag": null,
       "intro": null
     },
     "link": {
-      "state": "hidden",
+      "state": "show",
       "version": "link-v3/",
       "badge": "",
       "tag": null,
       "intro": null
     },
     "tron": {
-      "state": "hidden",
+      "state": "show",
       "version": "tron/",
-      "badge": "",
-      "tag": null,
-      "intro": null
-    },
-    "hype": {
-      "state": "hidden",
-      "version": "hyperliquid/",
-      "badge": "",
-      "tag": null,
-      "intro": null
-    },
-    "sui": {
-      "state": "hidden",
-      "version": "sui/",
-      "badge": "",
-      "tag": null,
-      "intro": null
-    },
-    "near": {
-      "state": "hidden",
-      "version": "near/",
-      "badge": "",
-      "tag": null,
-      "intro": null
-    },
-    "ton": {
-      "state": "hidden",
-      "version": "ton/",
-      "badge": "",
-      "tag": null,
-      "intro": null
-    },
-    "mtgox": {
-      "state": "hidden",
-      "version": "mtgox/",
       "badge": "new",
       "tag": null,
       "intro": null
     },
+    "hype": {
+      "state": "show",
+      "version": "hyperliquid/",
+      "badge": "new",
+      "tag": null,
+      "intro": null
+    },
+    "sui": {
+      "state": "show",
+      "version": "sui/",
+      "badge": "new",
+      "tag": null,
+      "intro": null
+    },
+    "near": {
+      "state": "show",
+      "version": "near/",
+      "badge": "new",
+      "tag": null,
+      "intro": null
+    },
+    "ton": {
+      "state": "show",
+      "version": "ton/",
+      "badge": "new",
+      "tag": null,
+      "intro": null
+    },
+    "mtgox": {
+      "state": "show",
+      "version": "mtgox/",
+      "badge": "",
+      "tag": null,
+      "intro": null
+    },
     "luna": {
-      "state": "hidden",
+      "state": "show",
       "version": "luna/",
       "badge": "",
       "tag": null,
       "intro": null
     },
     "ftx": {
-      "state": "hidden",
+      "state": "show",
       "version": "ftx/",
       "badge": "",
       "tag": null,
       "intro": null
     },
     "bybit": {
-      "state": "hidden",
+      "state": "show",
       "version": "bybit/",
       "badge": "",
       "tag": null,
@@ -155,7 +155,7 @@
     "stablecoin-storms": {
       "state": "show",
       "version": "stablecoin-storms/",
-      "badge": "",
+      "badge": "new",
       "tag": null,
       "intro": null
     },
