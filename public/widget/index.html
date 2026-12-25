@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<title>Bản tin nhanh</title>
+<meta name="description" content="Các con số chính trong ngày: USD/VND, chợ đen, USDT, Bitcoin.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="../icons/icon-192.png">
+<link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Bản tin nhanh">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#1d2a9c">
+<!--
+  Bản xem nhanh: một trang tĩnh, không phụ thuộc thư viện nào, chỉ đọc ../data/widget.json (khoảng 1 KB).
+  Thêm trang này vào màn hình chính thì có một biểu tượng mở thẳng các con số chính.
+  Widget hiện số ngay trên màn hình chính của iPhone: xem ban-tin-scriptable.js.
+-->
+<style>
+  * { box-sizing: border-box; }
+  :root { --up: #4ade9a; --down: #ff807a; --dim: rgba(255,255,255,.72); --tile: rgba(255,255,255,.09); }
+  html, body { margin: 0; min-height: 100%; }
+  body {
+    font-family: "Be Vietnam Pro", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    color: #fff; background: #121858 linear-gradient(165deg, #2f47e0 0%, #1d2a9c 48%, #121858 100%) fixed;
+    -webkit-font-smoothing: antialiased; line-height: 1.4;
+    padding: max(14px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) max(14px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
+  }
+  .wrap { max-width: 460px; margin: 0 auto; }
+  .num { font-variant-numeric: tabular-nums lining-nums; }
+  .kicker { font-size: 11px; font-weight: 800; letter-spacing: .13em; text-transform: uppercase; color: var(--dim); }
+  .top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  h1 { margin: 10px 0 0; font-size: clamp(26px, 8vw, 36px); line-height: 1.04; letter-spacing: -.025em; font-weight: 800; text-wrap: balance;
+       background: linear-gradient(100deg, #fff 0%, #8cf0d8 100%); -webkit-background-clip: text; background-clip: text; color: transparent;
+       padding: .12em 0 .1em; }
+  .sub { margin: 4px 0 0; font-size: 14px; color: rgba(255,255,255,.86); font-weight: 500; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 14px; }
+  .tile { background: var(--tile); border-radius: 16px; padding: 11px 12px; min-width: 0; }
+  .tile .label { font-size: 12px; color: var(--dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .tile .value { font-size: 22px; font-weight: 800; letter-spacing: -.02em; line-height: 1.15; margin-top: 2px; }
+  .chip { display: inline-block; font-size: 12px; font-weight: 800; border-radius: 999px; padding: 1px 8px; margin-top: 4px; background: rgba(255,255,255,.12); }
+  .chip.up { color: var(--up); background: rgba(74,222,154,.16); }
+  .chip.down { color: var(--down); background: rgba(255,128,122,.16); }
+  .wide { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .wide b { font-size: 17px; font-weight: 800; }
+  .bar { display: flex; gap: 3px; margin-top: 6px; }
+  .bar i { height: 6px; flex: 1; border-radius: 999px; background: rgba(255,255,255,.16); }
+  .bar i.on.fear { background: var(--down); } .bar i.on.greed { background: var(--up); } .bar i.on.mid { background: #fff; }
+  .open { display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 12px; padding: 13px; border-radius: 999px;
+          background: #fff; color: #1d2a9c; font-weight: 800; font-size: 15px; text-decoration: none; }
+  .note { font-size: 12px; color: var(--dim); margin-top: 10px; text-align: center; }
+
+  /* Hướng dẫn thêm vào màn hình chính: chỉ hiện khi mở bằng trình duyệt */
+  .guide { margin-top: 22px; background: #fff; color: #16181d; border-radius: 20px; padding: 16px; }
+  .guide h2 { margin: 0 0 4px; font-size: 19px; font-weight: 800; letter-spacing: -.02em; }
+  .guide p { margin: 6px 0; font-size: 14px; color: #474a52; }
+  .guide details { border-top: 1px solid #e4e4de; padding: 10px 0; }
+  .guide details:last-of-type { padding-bottom: 0; }
+  .guide summary { cursor: pointer; font-weight: 700; font-size: 15px; list-style: none; display: flex; justify-content: space-between; align-items: center; }
+  .guide summary::-webkit-details-marker { display: none; }
+  .guide summary::after { content: "+"; font-size: 20px; color: #7a7d85; font-weight: 500; }
+  .guide details[open] summary::after { content: "−"; }
+  .guide ol { margin: 8px 0 4px; padding-left: 20px; font-size: 14px; color: #33363d; }
+  .guide li { margin: 4px 0; }
+  .btns { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+  .btn { border: 0; cursor: pointer; font: inherit; font-size: 14px; font-weight: 800; padding: 10px 16px; border-radius: 999px; background: #1d2a9c; color: #fff; text-decoration: none; }
+  .btn.ghost { background: #ecece6; color: #16181d; }
+  #copied { font-size: 13px; color: #0a7d4b; font-weight: 700; align-self: center; }
+  @media (display-mode: standalone) { .guide { display: none; } }
+  .standalone .guide { display: none; }
+
+  /* Khung thấp (trang được nhúng làm ô nhỏ): chỉ giữ phần cốt lõi */
+  @media (max-height: 430px) { .sub, .guide, .note, .gold, .eth, .wide { display: none; } h1 { font-size: 22px; } .tile .value { font-size: 19px; } }
+  @media (max-height: 250px) { .usdt, .vcb, .open { display: none; } .grid { margin-top: 8px; } }
+  @media (max-width: 330px) { .tile .value { font-size: 19px; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <span class="kicker">Bản tin thị trường</span>
+    <span class="kicker num" id="time">…</span>
+  </div>
+  <h1 id="hook">Đang tải…</h1>
+  <p class="sub" id="headline"></p>
+  <div class="grid" id="grid"></div>
+  <a class="open" href="../">Mở bản đầy đủ <span aria-hidden="true">→</span></a>
+  <p class="note" id="note">Cập nhật khoảng 30 phút một lần trong giờ làm việc, không phải giá thời gian thực.</p>
+
+  <section class="guide" id="guide">
+    <h2>Thêm vào màn hình chính</h2>
+    <p>Thêm một lần, sau đó chạm biểu tượng là thấy ngay các con số chính trong ngày.</p>
+    <details>
+      <summary>iPhone, iPad</summary>
+      <ol>
+        <li>Mở trang này bằng <b>Safari</b>.</li>
+        <li>Chạm nút <b>Chia sẻ</b> (ô vuông có mũi tên hướng lên).</li>
+        <li>Chọn <b>Thêm vào Màn hình chính</b>, rồi chạm <b>Thêm</b>.</li>
+      </ol>
+    </details>
+    <details>
+      <summary>Điện thoại Android</summary>
+      <ol>
+        <li>Mở trang này bằng <b>Chrome</b>.</li>
+        <li>Chạm nút <b>⋮</b> ở góc trên bên phải.</li>
+        <li>Chọn <b>Thêm vào màn hình chính</b> hoặc <b>Cài đặt ứng dụng</b>.</li>
+      </ol>
+    </details>
+    <details>
+      <summary>Widget hiện số ngay trên màn hình chính (iPhone)</summary>
+      <p>Biểu tượng ở hai cách trên phải chạm vào mới thấy số. Muốn số hiện sẵn trên màn hình chính của iPhone thì dùng ứng dụng miễn phí Scriptable:</p>
+      <ol>
+        <li>Cài <b>Scriptable</b> từ App Store.</li>
+        <li>Chạm <b>Sao chép mã widget</b> bên dưới.</li>
+        <li>Mở Scriptable, chạm <b>+</b>, dán mã vào, đặt tên <b>Bản tin</b>.</li>
+        <li>Về màn hình chính, nhấn giữ chỗ trống, chạm <b>+</b>, chọn <b>Scriptable</b>, chọn cỡ rồi <b>Thêm tiện ích</b>.</li>
+        <li>Nhấn giữ tiện ích vừa thêm, chọn <b>Sửa tiện ích</b>, ở mục Script chọn <b>Bản tin</b>.</li>
+      </ol>
+      <div class="btns">
+        <button class="btn" id="copy" type="button">Sao chép mã widget</button>
+        <a class="btn ghost" href="ban-tin-scriptable.js" download>Tải tệp .js</a>
+        <span id="copied" role="status"></span>
+      </div>
+      <p>Android không cho trang web tự đặt widget lên màn hình chính; trên Android hãy dùng biểu tượng ở mục trên.</p>
+    </details>
+  </section>
+</div>
+
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id) }
+  var el = function (tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e }
+  if (window.navigator.standalone) document.documentElement.classList.add('standalone')
+
+  function when(iso) {
+    var d = new Date(iso)
+    if (isNaN(d)) return ''
+    var p = {}
+    new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Ho_Chi_Minh', hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit', hour12: false })
+      .formatToParts(d).forEach(function (x) { p[x.type] = x.value })
+    return p.hour + ':' + p.minute + ' · ' + p.day + '/' + p.month
+  }
+
+  function tile(it) {
+    var t = el('div', 'tile ' + it.key)
+    t.appendChild(el('div', 'label', it.label))
+    t.appendChild(el('div', 'value num', it.text))
+    if (it.ch_text) t.appendChild(el('span', 'chip num ' + (it.ch > 0.004 ? 'up' : it.ch < -0.004 ? 'down' : ''), it.ch_text))
+    return t
+  }
+
+  function render(d, cached) {
+    $('time').textContent = when(d.updated)
+    $('hook').textContent = d.hook || 'Bản tin thị trường'
+    $('headline').textContent = d.headline && d.headline !== d.hook ? d.headline : ''
+    var g = $('grid')
+    g.textContent = ''
+    ;(d.items || []).forEach(function (it) { g.appendChild(tile(it)) })
+    if ((d.items || []).length % 2) g.lastChild.style.gridColumn = '1 / -1'
+
+    if (d.regime || d.mood) {
+      var w = el('div', 'tile wide')
+      if (d.regime) {
+        var a = el('div')
+        a.appendChild(el('div', 'label', 'Trạng thái thị trường'))
+        a.appendChild(el('b', null, d.regime))
+        w.appendChild(a)
+      }
+      if (d.mood) {
+        var b = el('div'); b.style.minWidth = '46%'
+        b.appendChild(el('div', 'label', 'Tâm lý crypto · ' + d.mood.value + '/100'))
+        b.appendChild(el('b', null, d.mood.label))
+        var bar = el('div', 'bar')
+        var v = d.mood.value, idx = v < 25 ? 0 : v < 45 ? 1 : v <= 55 ? 2 : v <= 75 ? 3 : 4
+        for (var i = 0; i < 5; i++) bar.appendChild(el('i', i === idx ? 'on ' + (idx < 2 ? 'fear' : idx === 2 ? 'mid' : 'greed') : ''))
+        b.appendChild(bar)
+        w.appendChild(b)
+      }
+      g.appendChild(w)
+    }
+    if (cached) $('note').textContent = 'Đang hiện số đã lưu lần trước vì không tải được số mới.'
+  }
+
+  function load() {
+    // Tham số ts đổi mỗi phút để không dính bản lưu đệm cũ
+    fetch('../data/widget.json?ts=' + Math.floor(Date.now() / 60000), { cache: 'no-store' })
+      .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json() })
+      .then(function (d) { try { localStorage.setItem('mi-widget', JSON.stringify(d)) } catch (e) {} render(d, false) })
+      .catch(function () {
+        var d = null
+        try { d = JSON.parse(localStorage.getItem('mi-widget')) } catch (e) {}
+        if (d) render(d, true); else $('hook').textContent = 'Không tải được dữ liệu'
+      })
+  }
+  load()
+  setInterval(load, 5 * 60 * 1000)
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) load() })
+
+  // Mã widget Scriptable: thay địa chỉ trang bằng đúng nơi trang này đang chạy
+  $('copy').addEventListener('click', function () {
+    var base = new URL('../', location.href).href
+    fetch('ban-tin-scriptable.js', { cache: 'no-store' }).then(function (r) { return r.text() }).then(function (code) {
+      code = code.replace(/const BASE = "[^"]*"/, 'const BASE = "' + base + '"')
+      return navigator.clipboard.writeText(code)
+    }).then(function () { $('copied').textContent = 'Đã sao chép, dán vào Scriptable.' })
+      .catch(function () { $('copied').textContent = 'Không sao chép được, hãy bấm Tải tệp .js.' })
+  })
+})()
+</script>
+</body>
+</html>

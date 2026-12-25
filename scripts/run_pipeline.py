@@ -4,6 +4,7 @@ Chạy:  python -m scripts.run_pipeline [--out public/data] [--force]
 
 Kết quả:
   <out>/latest.json                    snapshot đầy đủ (gồm chuỗi & nến cho biểu đồ)
+  <out>/widget.json                    bản gọn vài con số cho trang xem nhanh và widget
   <out>/history/YYYY/MM/YYYY-MM-DD.json snapshot rút gọn từng ngày (không gồm chuỗi/nến)
   <out>/index.json                     danh mục ngày có dữ liệu
 """
@@ -18,7 +19,7 @@ import time
 from pathlib import Path
 
 from .analyzers import analytics as an
-from .analyzers import cross_market, digest, fx_forward, market_view, news_signal, tone, usdvnd_ticks
+from .analyzers import cross_market, digest, fx_forward, market_view, news_signal, tone, usdvnd_ticks, widget
 from .collectors import crypto, derivatives, global_mkts, investing_csv, macro, news, p2p, p2p_ticks, sentiment, stablecoins, vira, vn_fx, vn_rates
 from .common import VN_TZ, date_to_iso, env, iso_vn, metric, now_vn
 from .validators.quality import apply_quality, check_snapshot, clean_series
@@ -282,6 +283,8 @@ def run(out: Path, force: bool = False) -> int:
 
     # --- ghi file (không xoá lịch sử)
     _write(out / "latest.json", snap)
+    # Bản gọn cho trang xem nhanh và widget màn hình chính (public/widget/)
+    _write(out / "widget.json", widget.build(snap))
     light = {k: v for k, v in snap.items() if k not in LIGHT_DROP}
     hf = history_file(out, today)
     if hf.exists():  # giữ bản chạy trước trong ngày

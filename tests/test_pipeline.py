@@ -68,6 +68,12 @@ def test_full_pipeline_writes_valid_snapshot(tmp_path, fake_http):
     light = json.loads(hist.read_text(encoding="utf-8"))
     assert "series" not in light and "candles" not in light
     assert light["tables"]["digest"] == dg and light["tables"]["news"]
+    # Bản gọn cho widget: nhỏ, đủ các giá chính, cùng tít với bản tin
+    wj = tmp_path / "widget.json"
+    w = json.loads(wj.read_text(encoding="utf-8"))
+    assert wj.stat().st_size < 4000 and w["hook"] == (dg["hook"] or dg["headline"])
+    assert {"usdvnd", "vcb", "free", "usdt", "btc"} <= {i["key"] for i in w["items"]}
+    assert w["gap"] == 26760 - 26380
 
 
 def test_source_failure_is_isolated(tmp_path, fake_http, monkeypatch):

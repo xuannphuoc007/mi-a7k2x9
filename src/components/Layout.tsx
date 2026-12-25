@@ -1,5 +1,5 @@
 import clsx from 'clsx'
-import { BookOpen, ChevronLeft, ChevronRight, Download, Moon, Printer, Sun } from 'lucide-react'
+import { BookOpen, ChevronLeft, ChevronRight, Download, Moon, Printer, Smartphone, Sun } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { NavLink, useLocation } from 'react-router-dom'
 import { CATALOG_URL } from '../hooks/useCatalog'
@@ -90,6 +90,11 @@ export default function Layout({ children }: { children: ReactNode }) {
           </div>
         </div>
         <div className="flex flex-wrap items-center gap-2.5">
+          {/* Bản xem nhanh: trang gọn để thêm vào màn hình chính điện thoại, kèm hướng dẫn cài widget */}
+          <a href={`${import.meta.env.BASE_URL}widget/`} title="Bản xem nhanh cho điện thoại, thêm được vào màn hình chính"
+            className="no-print inline-flex items-center gap-1.5 rounded-full bg-panel px-3.5 py-2 text-[13.5px] font-semibold hover:bg-panel2">
+            <Smartphone className="h-4 w-4" />Xem nhanh
+          </a>
           <SnapshotButton />
           <DateNav />
           <div className="flex items-center no-print">
