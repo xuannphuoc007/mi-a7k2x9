@@ -15,6 +15,7 @@ import QuickCards from '../components/QuickCards'
 import RegimeBanner from '../components/RegimeBanner'
 import { SymbolBadge } from '../components/Ticker'
 import { Card, Change } from '../components/ui'
+import WidgetPromo from '../components/WidgetPromo'
 import { useData } from '../hooks/useData'
 import type { NewsItem, Snapshot } from '../types/snapshot'
 import { compact, fmtChange, fmtNum, fmtTime, toneOf } from '../utils/format'
@@ -213,6 +214,8 @@ export default function Overview() {
       </div>
 
       <LibraryBanner />
+
+      <WidgetPromo snap={snap} />
 
       <Card title={isLatest ? 'Giá đô hôm nay' : 'Giá đô ngày này'}
         right={<Link to={{ pathname: '/ty-gia', search: loc.search }} className="text-[14px] underline no-print">Từng ngân hàng, từng sàn</Link>}>
