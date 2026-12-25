@@ -1,9 +1,10 @@
 import clsx from 'clsx'
+import { Network } from 'lucide-react'
 import { useState } from 'react'
 import { LazyCorr } from '../charts/lazy'
 import CrossCharts from '../components/CrossCharts'
 import RegimeBanner from '../components/RegimeBanner'
-import { Card, Note, PageHeader, Segmented } from '../components/ui'
+import { Card, Fold, Note, PageHeader, Segmented } from '../components/ui'
 import { useData } from '../hooks/useData'
 import { fmtNum } from '../utils/format'
 
@@ -46,36 +47,34 @@ export default function Structure() {
   const rules = (reg?.rules ?? []).filter((r) => r.triggered !== null)
 
   return (
-    <div className="space-y-9">
-      <PageHeader title="Liên thị trường" desc="Các thị trường đang đi cùng chiều hay ngược chiều nhau. Tương quan chỉ mô tả mức độ cùng chiều, không chứng minh nguyên nhân."
+    <div className="space-y-5 sm:space-y-6">
+      <PageHeader icon={Network} title="Liên thị trường" desc="Các thị trường đang đi cùng chiều hay ngược chiều nhau."
         right={<Segmented value={w} onChange={setW} options={[{ value: '7', label: '7 ngày' }, { value: '30', label: '30 ngày' }, { value: '90', label: '90 ngày' }]} />} />
 
       <CrossCharts data={snap.tables.cross_market} />
 
-      <RegimeBanner regime={reg} why={snap.tables.digest?.regime_why} />
+      {reg && <div className="tile bg-accent/10 p-5 sm:p-6"><RegimeBanner regime={reg} why={snap.tables.digest?.regime_why} /></div>}
 
       {pairs.length > 0 && (
         <Card title="Các cặp đáng theo dõi" subtitle="Càng gần +1: càng đi cùng chiều. Càng gần −1: càng đi ngược chiều.">
-          <div className="overflow-x-auto">
-            <table className="table-news">
-              <thead><tr><th>Cặp</th><th className="min-w-[180px]">Tương quan</th><th>Mức</th></tr></thead>
-              <tbody>
-                {pairs.map(({ l, r }) => (
-                  <tr key={l}>
-                    <td>{l}</td>
-                    <td>
-                      <div className="flex items-center justify-end gap-2">
-                        <div className="relative w-24 h-2 bg-panel2" aria-hidden>
-                          <div className={clsx('absolute top-0 bottom-0', r! > 0 ? 'bg-accent left-1/2' : 'bg-down right-1/2')} style={{ width: `${Math.abs(r!) * 50}%` }} />
-                        </div>
-                        <span className="w-10 text-right">{r!.toFixed(2).replace('.', ',')}</span>
-                      </div>
-                    </td>
-                    <td className="text-muted">{Math.abs(r!) >= 0.7 ? 'Mạnh' : Math.abs(r!) >= 0.4 ? 'Vừa' : 'Yếu'}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {pairs.map(({ l, r }) => {
+              const strong = Math.abs(r!) >= 0.7 ? 'Mạnh' : Math.abs(r!) >= 0.4 ? 'Vừa' : 'Yếu'
+              return (
+                <div key={l} className="stat">
+                  <div className="text-[13.5px] font-bold leading-snug">{l}</div>
+                  <div className="mt-2 flex items-baseline justify-between gap-2">
+                    <span className={clsx('heading num text-[26px] font-extrabold leading-none', r! < 0 && 'text-down')}>{r! > 0 ? '+' : r! < 0 ? '−' : ''}{Math.abs(r!).toFixed(2).replace('.', ',')}</span>
+                    <span className="text-[12.5px] font-semibold text-muted">{strong} · {r! >= 0 ? 'cùng chiều' : 'ngược chiều'}</span>
+                  </div>
+                  {/* Thanh từ −1 đến +1, vạch giữa là 0 */}
+                  <div className="relative mt-3 h-2 rounded-full bg-fg/10" aria-hidden>
+                    <span className="absolute left-1/2 top-1/2 h-3.5 w-px -translate-y-1/2 bg-fg/40" />
+                    <span className={clsx('absolute top-0 bottom-0 rounded-full', r! > 0 ? 'left-1/2 bg-accent' : 'right-1/2 bg-down')} style={{ width: `${Math.abs(r!) * 50}%` }} />
+                  </div>
+                </div>
+              )
+            })}
           </div>
         </Card>
       )}
@@ -87,7 +86,21 @@ export default function Structure() {
       )}
 
       {rules.length > 0 && (
-        <Card title="Vì sao có trạng thái này" subtitle="Quy tắc cố định, không dùng AI. Ưu tiên: căng thanh khoản, rồi biến động mạnh, rồi đến điểm xu hướng.">
+        <Card title="Vì sao có trạng thái này" subtitle="Quy tắc cố định, không dùng AI. Mỗi nhãn là một quy tắc: đỏ là kéo về phía rủi ro, xanh là ủng hộ xu hướng.">
+          <div className="mb-3 flex flex-wrap gap-1.5">
+            {rules.map((r) => {
+              const hit = r.group === 'Score' ? r.effect : r.triggered ? -1 : 0
+              return (
+                <span key={r.group + r.name} title={`${fmtNum(r.value)} · ngưỡng ${r.threshold}`}
+                  className={clsx('inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[12.5px] font-semibold',
+                    hit > 0 ? 'bg-up/10 text-up' : hit < 0 ? 'bg-down/10 text-down' : 'bg-fg/[0.08] text-muted')}>
+                  <span className={clsx('h-1.5 w-1.5 rounded-full', hit > 0 ? 'bg-up' : hit < 0 ? 'bg-down' : 'bg-muted')} />
+                  {RULE[r.name] ?? r.name}
+                </span>
+              )
+            })}
+          </div>
+          <Fold title="Xem bảng giá trị và ngưỡng">
           <div className="overflow-x-auto">
             <table className="table-news">
               <thead><tr><th>Nhóm</th><th className="!text-left">Chỉ báo</th><th>Giá trị</th><th>Ngưỡng</th><th>Kết quả</th></tr></thead>
@@ -108,6 +121,7 @@ export default function Structure() {
               </tbody>
             </table>
           </div>
+          </Fold>
         </Card>
       )}
       {corr?.notes && <Note>{corr.notes}</Note>}

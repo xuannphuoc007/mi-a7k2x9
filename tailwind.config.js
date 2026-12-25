@@ -15,10 +15,12 @@ export default {
         up: 'rgb(var(--up) / <alpha-value>)',
         down: 'rgb(var(--down) / <alpha-value>)',
         warn: 'rgb(var(--warn) / <alpha-value>)',
+        ink: 'rgb(var(--ink) / <alpha-value>)',
       },
       fontFamily: {
         sans: ['"Be Vietnam Pro"', 'system-ui', 'sans-serif'],
         serif: ['"Source Serif 4"', 'Georgia', 'serif'],
+        display: ['"Bricolage Grotesque"', '"Be Vietnam Pro"', 'system-ui', 'sans-serif'],
       },
     },
   },

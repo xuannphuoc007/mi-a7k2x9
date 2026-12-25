@@ -1,14 +1,17 @@
 import clsx from 'clsx'
+import { BarChart3, CircleDollarSign, Coins, Database, ShieldAlert, ShieldCheck, ShieldQuestion, type LucideIcon } from 'lucide-react'
 import { LazySeries } from '../charts/lazy'
 import { MetricCard, MetricGrid } from '../components/MetricCard'
 import { Card, PageHeader } from '../components/ui'
 import { useData } from '../hooks/useData'
-import { fmtNum } from '../utils/format'
-import { lastDays } from '../utils/series'
+import { compact, fmtNum } from '../utils/format'
+import { lastDays, seriesVals } from '../utils/series'
 
-const RISK = {
-  low: ['Thấp', 'text-up'], medium: ['Trung bình', 'text-warn'], high: ['Cao', 'text-down'], na: ['', ''],
-} as const
+const RISK: Record<string, { label: string; text: string; tile: string; bar: string; icon: LucideIcon; step: number }> = {
+  low: { label: 'Thấp', text: 'text-up', tile: 'bg-up/10', bar: 'bg-up', icon: ShieldCheck, step: 1 },
+  medium: { label: 'Trung bình', text: 'text-warn', tile: 'bg-warn/10', bar: 'bg-warn', icon: ShieldQuestion, step: 2 },
+  high: { label: 'Cao', text: 'text-down', tile: 'bg-down/10', bar: 'bg-down', icon: ShieldAlert, step: 3 },
+}
 
 const RISK_LABEL: Record<string, [string, string]> = {
   usdt_vnd_spread: ['Chênh mua–bán USDT/VND', 'Chênh lệch càng lớn, chi phí giao dịch càng cao.'],
@@ -23,19 +26,47 @@ export default function Stablecoin() {
   if (!snap) return null
   const m = snap.metrics
   const supply = latest?.series?.stablecoin_supply
-  const risks = (snap.tables.risk ?? []).filter((r) => r.value !== null)
+  const risks = (snap.tables.risk ?? []).filter((r) => r.value !== null && RISK[r.risk])
+  const total = m.stablecoin_supply_total?.value
+  const usdt = m.usdt_supply?.value
+  const usdc = m.usdc_supply?.value
+  const parts = total && usdt != null && usdc != null ? [
+    { label: 'USDT', v: usdt, color: '#26a17b' },
+    { label: 'USDC', v: usdc, color: '#2775ca' },
+    { label: 'Khác', v: Math.max(0, total - usdt - usdc), color: 'rgb(var(--fg) / 0.22)' },
+  ] : []
 
   return (
-    <div className="space-y-9">
-      <PageHeader title="Stablecoin" desc="Lượng stablecoin đang lưu hành tăng thường nghĩa là có thêm tiền sẵn sàng vào thị trường crypto, và ngược lại." />
+    <div className="space-y-5 sm:space-y-6">
+      <PageHeader icon={Coins} title="Stablecoin" desc="Lượng stablecoin tăng nghĩa là có thêm tiền sẵn sàng vào crypto, và ngược lại." />
 
-      <MetricGrid>
-        <MetricCard m={m.stablecoin_supply_total} label="Tổng lượng lưu hành" />
-        <MetricCard m={m.usdt_supply} label="USDT đang lưu hành" />
-        <MetricCard m={m.usdc_supply} label="USDC đang lưu hành" />
-        <MetricCard m={m.usdt_price} label="Giá USDT" digits={4} />
-        <MetricCard m={m.usdt_volume_24h} label="Khối lượng USDT 24h" />
-        <MetricCard m={m.usdc_volume_24h} label="Khối lượng USDC 24h" />
+      {parts.length > 0 && total && (
+        <Card title="Cơ cấu nguồn cung stablecoin" subtitle={<>Tổng <b className="num text-fg">{compact(total)} USD</b> đang lưu hành.</>}>
+          <div className="flex h-9 overflow-hidden rounded-2xl" role="img" aria-label={parts.map((p) => `${p.label} ${fmtNum((p.v / total) * 100, 1)}%`).join(', ')}>
+            {parts.map((p) => (
+              <div key={p.label} className="flex items-center justify-center text-[12.5px] font-bold text-white" style={{ width: `${(p.v / total) * 100}%`, background: p.color }}>
+                {(p.v / total) > 0.12 && <span className="num">{fmtNum((p.v / total) * 100, 0)}%</span>}
+              </div>
+            ))}
+          </div>
+          <div className="mt-3 flex flex-wrap gap-x-6 gap-y-1.5 text-[13.5px]">
+            {parts.map((p) => (
+              <span key={p.label} className="inline-flex items-center gap-2">
+                <span className="h-3 w-3 rounded-full" style={{ background: p.color }} />
+                <b>{p.label}</b> <span className="num text-muted">{compact(p.v)} USD</span>
+              </span>
+            ))}
+          </div>
+        </Card>
+      )}
+
+      <MetricGrid className="lg:!grid-cols-3">
+        <MetricCard m={m.stablecoin_supply_total} label="Tổng lượng lưu hành" icon={Database} spark={seriesVals(latest, 'stablecoin_supply', 60)} />
+        <MetricCard m={m.usdt_supply} label="USDT đang lưu hành" icon={Coins} />
+        <MetricCard m={m.usdc_supply} label="USDC đang lưu hành" icon={Coins} />
+        <MetricCard m={m.usdt_price} label="Giá USDT" digits={4} icon={CircleDollarSign} />
+        <MetricCard m={m.usdt_volume_24h} label="Khối lượng USDT 24h" icon={BarChart3} />
+        <MetricCard m={m.usdc_volume_24h} label="Khối lượng USDC 24h" icon={BarChart3} />
       </MetricGrid>
 
       {supply && supply.points.length > 1 && (
@@ -45,27 +76,29 @@ export default function Stablecoin() {
       )}
 
       {risks.length > 0 && (
-        <Card title="Mức rủi ro hôm nay" subtitle="Tính theo ngưỡng cấu hình trong config/settings.json.">
-          <div className="overflow-x-auto">
-            <table className="table-news">
-              <thead><tr><th>Chỉ báo</th><th>Hiện tại</th><th>Mức</th></tr></thead>
-              <tbody>
-                {risks.map((r) => {
-                  const [label, why] = RISK_LABEL[r.key] ?? [r.label, r.note]
-                  const [lv, tone] = RISK[r.risk]
-                  return (
-                    <tr key={r.key}>
-                      <td className="!whitespace-normal min-w-[220px]">
-                        <div className="font-semibold">{label}</div>
-                        <div className="text-[13px] text-muted">{why}</div>
-                      </td>
-                      <td>{fmtNum(r.value, 2)}{r.unit === '%' ? '%' : ''}</td>
-                      <td className={clsx('font-semibold', tone)}>{lv}</td>
-                    </tr>
-                  )
-                })}
-              </tbody>
-            </table>
+        <Card title="Mức rủi ro hôm nay" subtitle="Ba nấc: thấp, trung bình, cao.">
+          <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+            {risks.map((r) => {
+              const [label, why] = RISK_LABEL[r.key] ?? [r.label, r.note]
+              const lv = RISK[r.risk]
+              return (
+                <div key={r.key} className={clsx('rounded-2xl p-4', lv.tile)} title={r.thresholds ? `Ngưỡng: ${r.thresholds.join(' / ')}` : undefined}>
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="text-[14px] font-bold leading-snug">{label}</div>
+                    <lv.icon className={clsx('h-6 w-6 shrink-0', lv.text)} aria-hidden />
+                  </div>
+                  <div className="mt-2 flex items-baseline gap-2">
+                    <span className="heading num text-[28px] font-extrabold leading-none">{fmtNum(r.value, 2)}{r.unit === '%' ? '%' : ''}</span>
+                    <span className={clsx('kicker', lv.text)}>{lv.label}</span>
+                  </div>
+                  {/* Ba nấc: nấc sáng là mức hiện tại */}
+                  <div className="mt-3 flex gap-1" aria-hidden>
+                    {[1, 2, 3].map((i) => <span key={i} className={clsx('h-2 flex-1 rounded-full', i <= lv.step ? lv.bar : 'bg-fg/10')} />)}
+                  </div>
+                  <p className="mt-2.5 text-[12.5px] leading-snug text-muted">{why}</p>
+                </div>
+              )
+            })}
           </div>
         </Card>
       )}

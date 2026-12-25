@@ -16,8 +16,8 @@ export default function AlertBar() {
   const hard = alerts.filter((a) => a.level === 'alert').length
   return (
     <Link to={{ pathname: '/canh-bao', search: loc.search }}
-      className={clsx('no-print mb-5 flex items-start gap-2.5 border-l-4 pl-3 py-1.5 text-[14px] hover:bg-panel2/60',
-        hard ? 'border-down' : 'border-warn')}>
+      className={clsx('no-print mb-5 flex items-start gap-2.5 rounded-2xl px-4 py-2.5 text-[14px]',
+        hard ? 'bg-down/10 hover:bg-down/15' : 'bg-warn/10 hover:bg-warn/15')}>
       <AlertTriangle className={clsx('h-4 w-4 mt-0.5 shrink-0', hard ? 'text-down' : 'text-warn')} />
       <span>
         <b>{alerts.length} cảnh báo</b>

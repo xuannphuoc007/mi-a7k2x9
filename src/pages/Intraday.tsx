@@ -1,9 +1,9 @@
-import clsx from 'clsx'
+import { CandlestickChart, Clock, Flag, Repeat2, TrendingUp } from 'lucide-react'
 import { useState } from 'react'
 import { LazyCandle, LazySeries } from '../charts/lazy'
 import BandGauge from '../components/BandGauge'
 import P2PIntraday from '../components/P2PIntraday'
-import { Card, EmptyState, PageHeader } from '../components/ui'
+import { Card, EmptyState, PageHeader, Segmented, Stat } from '../components/ui'
 import { useData } from '../hooks/useData'
 import type { Candle } from '../types/snapshot'
 import { fmtNum } from '../utils/format'
@@ -16,15 +16,7 @@ const dayTs = (date: string, hour = 0) => Date.parse(`${date}T${String(hour).pad
 const RANGES: [number, string][] = [[30, '1 tháng'], [90, '3 tháng'], [180, '6 tháng'], [365, '1 năm']]
 const tone = (v: number) => (v > 0 ? 'text-up' : v < 0 ? 'text-down' : undefined)
 
-function Stat({ label, value, sub, className }: { label: string; value: string; sub?: string; className?: string }) {
-  return (
-    <div className="border-t border-line pt-2.5">
-      <div className="label">{label}</div>
-      <div className={clsx('num text-[21px] font-semibold leading-tight mt-1', className)}>{value}</div>
-      {sub && <div className="text-[13px] text-muted">{sub}</div>}
-    </div>
-  )
-}
+const SELECT = 'num cursor-pointer rounded-full bg-panel2 px-3 py-1.5 text-[14px] font-medium outline-none'
 
 export default function IntradayPage() {
   const { snap, latest: latestData } = useData()
@@ -37,8 +29,8 @@ export default function IntradayPage() {
   const daily = latestData?.candles?.usdvnd_market?.['1d'] ?? []
   if (daily.length === 0) {
     return (
-      <div className="space-y-9">
-        <PageHeader title="USD/VND" desc="Biến động theo ngày." />
+      <div className="space-y-5 sm:space-y-6">
+        <PageHeader icon={CandlestickChart} title="USD/VND" desc="Biến động theo ngày." />
         <EmptyState title="Chưa có dữ liệu">Chưa có nến USD/VND. Cần file CSV Investing (config/investing_usdvnd_daily.csv).</EmptyState>
         <P2PIntraday data={snap.tables.p2p_intraday} />
       </div>
@@ -89,39 +81,40 @@ export default function IntradayPage() {
   const tFlat = (v: number) => (ticks ?? []).map(([t]) => [t, v] as [number, number])
 
   return (
-    <div className="space-y-9">
-      <PageHeader title="USD/VND" desc="Biến động theo ngày, so với giá mở cửa." />
+    <div className="space-y-5 sm:space-y-6">
+      <PageHeader icon={CandlestickChart} title="USD/VND" desc="Biến động theo ngày, so với giá mở cửa." />
 
-      <div className="grid gap-x-8 gap-y-5 grid-cols-2 lg:grid-cols-4">
-        <Stat label="Giá mới nhất" value={fmtNum(lastBar.close, 0)} sub={`${dmy(lastBar.date)}${forming ? ', tạm thời' : ''}`} />
-        <Stat label="So với đóng cửa hôm trước" value={vsPrevBar === null ? '–' : pct(vsPrevBar)} className={vsPrevBar === null ? undefined : tone(vsPrevBar)}
+      <div className="grid gap-3 grid-cols-2 lg:grid-cols-4">
+        <Stat icon={Clock} big label="Giá mới nhất" value={fmtNum(lastBar.close, 0)} sub={`${dmy(lastBar.date)}${forming ? ', tạm thời' : ''}`}
+          spark={allBars.slice(-30).map((b) => b.close)} />
+        <Stat icon={Repeat2} big label="So với đóng cửa hôm trước" value={vsPrevBar === null ? '–' : pct(vsPrevBar)} tone={vsPrevBar === null ? undefined : tone(vsPrevBar)}
           sub={prevBar ? `${fmtNum(prevBar.close, 0)} → ${fmtNum(lastBar.close, 0)}` : undefined} />
-        <Stat label={forming ? 'Mở → hiện tại (chưa đóng)' : 'Mở → đóng'} value={pct(o2c)} className={tone(o2c)} sub={`${fmtNum(lastBar.open, 0)} → ${fmtNum(lastBar.close, 0)}`} />
-        <Stat label={`Ngày vượt ±${fmtNum(band, 1)}% (${rangeLabel})`} value={`${outDays.length} / ${bars.length}`} className={outDays.length ? 'text-warn' : undefined}
-          sub={outDays.length ? outDays.map((d) => dmy(d.date).slice(0, 5)).join(', ') : undefined} />
+        <Stat icon={TrendingUp} big label={forming ? 'Mở → hiện tại (chưa đóng)' : 'Mở → đóng'} value={pct(o2c)} tone={tone(o2c)} sub={`${fmtNum(lastBar.open, 0)} → ${fmtNum(lastBar.close, 0)}`} />
+        <Stat icon={Flag} big label={`Ngày vượt ±${fmtNum(band, 1)}% (${rangeLabel})`} value={`${outDays.length} / ${bars.length}`} tone={outDays.length ? 'text-warn' : undefined}
+          sub={outDays.length ? outDays.map((d) => dmy(d.date).slice(0, 5)).join(', ') : 'Không ngày nào vượt biên'}>
+          {/* Mỗi ô là một ngày: ô đậm là ngày vượt biên */}
+          <div className="mt-2 flex flex-wrap gap-[3px]" aria-hidden>
+            {bars.slice(-40).map((b) => (
+              <span key={b.date} className={Math.abs(o2cOf(b)) > band ? 'h-2.5 w-2.5 rounded-[3px] bg-warn' : 'h-2.5 w-2.5 rounded-[3px] bg-fg/15'} />
+            ))}
+          </div>
+        </Stat>
       </div>
 
       <Card title="Nến theo ngày"
-        right={
-          <div className="flex gap-3 text-[14px]" role="group" aria-label="Khoảng thời gian">
-            {RANGES.map(([d, label]) => (
-              <button key={d} type="button" onClick={() => setRange(d)} aria-pressed={range === d}
-                className={clsx('py-1 border-b-2 whitespace-nowrap', range === d ? 'border-fg font-semibold' : 'border-transparent text-muted hover:text-fg')}>{label}</button>
-            ))}
-          </div>
-        }
-        subtitle={`Mở, cao nhất, thấp nhất, đóng của từng ngày giao dịch.${forming ? ' Nến cuối cùng là hôm nay, chưa đóng: cao, thấp và giá đóng là số tại lần lấy gần nhất.' : ''}`}>
+        right={<Segmented value={String(range)} onChange={(v) => setRange(Number(v))} options={RANGES.map(([d, label]) => ({ value: String(d), label }))} />}
+        subtitle={forming ? 'Nến cuối cùng là hôm nay, chưa đóng.' : undefined}>
         <LazyCandle candles={candles} height={300} daily />
       </Card>
 
-      <Card title="Mở → đóng mỗi ngày" subtitle={`Đường nét đứt là ±${fmtNum(band, 1)}%. Rê chuột vào từng cột để xem giá mở, đóng, cao nhất, thấp nhất.`}>
+      <Card title="Mở → đóng mỗi ngày" subtitle={`Đường nét đứt là ±${fmtNum(band, 1)}%. Rê chuột vào cột để xem giá.`}>
         <LazySeries type="bar" height={220} unit="%" lines={[{ key: 'o2c', label: 'Mở → đóng', points: o2cBars }]} refLines={[band, -band]} details={barDetails} />
       </Card>
 
       <Card title="Trong ngày"
         right={dateList.length > 1 ? (
           <select value={day} onChange={(e) => setPick(e.target.value)} aria-label="Chọn ngày"
-            className="num bg-transparent border-b border-fg/40 hover:border-fg py-1 px-1 text-[14px] outline-none cursor-pointer">
+            className={SELECT}>
             {[...dateList].reverse().map((d) => <option key={d} value={d} className="bg-panel text-fg">{dmy(d)}</option>)}
           </select>
         ) : undefined}
@@ -151,7 +144,6 @@ export default function IntradayPage() {
         Nguồn: {candleSource} (giá tham chiếu quốc tế).{lastAt ? ` Điểm giá trong ngày mới nhất ${stamp(lastAt)}.` : ''}
       </p>
 
-      <div className="border-t-2 border-fg" />
       <P2PIntraday data={snap.tables.p2p_intraday} />
     </div>
   )

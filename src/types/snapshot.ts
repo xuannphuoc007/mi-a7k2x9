@@ -219,6 +219,10 @@ export interface NewsItem {
 
 export interface Digest {
   headline: string
+  /** Mảng dẫn tiêu đề (crypto, fx, gap…); bản lưu cũ chưa có. */
+  lead?: string | null
+  /** Câu giật ngắn làm tít lớn; bản lưu cũ chưa có. */
+  hook?: string | null
   bullets: { tag: string; text: string }[]
   regime_vi: string
   regime_why: string

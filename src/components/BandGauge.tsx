@@ -15,16 +15,16 @@ export default function BandGauge({ dev, low, high, band, refLabel }: {
     <div>
       <div className="relative h-10 select-none" role="img"
         aria-label={`Hiện tại ${pct(dev)} so với ${refLabel}, cao nhất ${pct(high)}, thấp nhất ${pct(low)}, biên ±${band}%`}>
-        <div className="absolute inset-x-0 top-1/2 h-2 -translate-y-1/2 rounded-full bg-down/10" />
-        <div className="absolute top-1/2 h-2 -translate-y-1/2 bg-panel2"
+        <div className="absolute inset-x-0 top-1/2 h-3 -translate-y-1/2 rounded-full bg-down/15" />
+        <div className="absolute top-1/2 h-3 -translate-y-1/2 bg-up/15"
           style={{ left: x(-band), width: `calc(${x(band)} - ${x(-band)})` }} />
-        <div className="absolute top-1/2 h-2 -translate-y-1/2 rounded-full bg-accent/45"
+        <div className="absolute top-1/2 h-3 -translate-y-1/2 rounded-full bg-accent/50"
           style={{ left: x(low), width: `max(3px, calc(${x(high)} - ${x(low)}))` }} />
         {[-band, band].map((b) => (
           <div key={b} className="absolute top-1 bottom-1 border-l border-dashed border-warn" style={{ left: x(b) }} />
         ))}
         <div className="absolute top-1.5 bottom-1.5 w-px bg-muted" style={{ left: x(0) }} />
-        <div className={clsx('absolute top-1/2 h-4 w-4 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-panel shadow',
+        <div className={clsx('absolute top-1/2 h-5 w-5 -translate-x-1/2 -translate-y-1/2 rounded-full border-[3px] border-bg shadow',
           out ? 'bg-down' : 'bg-fg')} style={{ left: x(dev) }} />
       </div>
       <div className="relative h-4 text-[12px] text-muted num">

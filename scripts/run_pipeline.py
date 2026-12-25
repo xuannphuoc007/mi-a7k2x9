@@ -247,8 +247,9 @@ def run(out: Path, force: bool = False) -> int:
     snap["tables"]["mm_signals"] = an.mm_signals(snap, settings)
     snap["tables"]["fomc"] = macro.fomc_schedule(ROOT / "config", today)
     snap["tables"]["thresholds"] = settings["risk_thresholds"]
-    snap["tables"]["digest"] = digest.build(snap, today)
     snap["tables"]["cross_market"] = cross_market.build(snap, hist, today)
+    # Sau cross_market: tiêu đề dùng lại đúng mức thay đổi USD/VND đã tính ở bảng đó
+    snap["tables"]["digest"] = digest.build(snap, today, hist)
     snap["tables"]["market_view"] = market_view.build(
         snap, hist, today, now_vn(), (settings.get("intraday") or {}).get("band_pct", 0.3))
 

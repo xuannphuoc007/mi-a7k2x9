@@ -57,7 +57,7 @@ def test_full_pipeline_writes_valid_snapshot(tmp_path, fake_http):
     assert snap["tables"]["news"][0]["sources"]
     # Bản tin ngày nằm cả trong bản lưu lịch sử để chọn lại ngày cũ
     dg = snap["tables"]["digest"]
-    assert "chợ đen" in dg["headline"] and dg["bullets"]
+    assert dg["headline"] and dg["lead"] and any("chợ đen" in b["text"] for b in dg["bullets"])
     # CPI YoY tính từ chỉ số
     assert m["cpiaucsl"]["unit"] == "% YoY"
     assert snap["regime"]["label"] in {"Risk-on", "Risk-off", "Neutral", "High Volatility", "Liquidity Stress", "Không đủ dữ liệu"}
