@@ -3,7 +3,11 @@ import { ColorType, createChart, type IChartApi, type UTCTimestamp } from 'light
 import type { Candle } from '../types/snapshot'
 import { cssColor, useTheme } from '../hooks/useTheme'
 
-export default function CandleChart({ candles, height = 360, daily = false }: { candles: Candle[]; height?: number; daily?: boolean }) {
+export default function CandleChart({ candles, height = 360, daily = false, fx = false }: {
+  candles: Candle[]; height?: number; daily?: boolean
+  /** Tỷ giá trong ngày: không có khối lượng, trục ghi giờ Việt Nam, mở ở đoạn mới nhất (kéo sang trái để xem cũ hơn). */
+  fx?: boolean
+}) {
   const ref = useRef<HTMLDivElement>(null)
   const { theme } = useTheme()
   const [hover, setHover] = useState<Candle | null>(null)
@@ -18,7 +22,10 @@ export default function CandleChart({ candles, height = 360, daily = false }: { 
         fontFamily: 'JetBrains Mono, monospace', fontSize: 11 },
       grid: { vertLines: { color: cssColor('line', 0.5) }, horzLines: { color: cssColor('line', 0.5) } },
       rightPriceScale: { borderColor: cssColor('line') },
-      timeScale: { borderColor: cssColor('line'), timeVisible: !daily, secondsVisible: false },
+      timeScale: { borderColor: cssColor('line'), timeVisible: !daily, secondsVisible: false,
+        ...(fx && { tickMarkFormatter: (t: number, type: number) => new Intl.DateTimeFormat('vi-VN', type >= 3
+          ? { timeZone: 'Asia/Ho_Chi_Minh', hour: '2-digit', minute: '2-digit' }
+          : { timeZone: 'Asia/Ho_Chi_Minh', day: '2-digit', month: '2-digit' }).format(new Date(t * 1000)) }) },
       crosshair: { mode: 1 },
       localization: {
         timeFormatter: (t: number) => new Intl.DateTimeFormat('vi-VN', daily
@@ -30,7 +37,7 @@ export default function CandleChart({ candles, height = 360, daily = false }: { 
     const down = cssColor('down')
     const s = chart.addCandlestickSeries({ upColor: up, downColor: down, wickUpColor: up, wickDownColor: down, borderVisible: false })
     s.setData(candles.map((c) => ({ time: c.time as UTCTimestamp, open: c.open, high: c.high, low: c.low, close: c.close })))
-    if (!daily) {
+    if (!daily && !fx) {
       const v = chart.addHistogramSeries({ priceFormat: { type: 'volume' }, priceScaleId: 'vol' })
       chart.priceScale('vol').applyOptions({ scaleMargins: { top: 0.8, bottom: 0 } })
       v.setData(candles.map((c) => ({ time: c.time as UTCTimestamp, value: c.volume,
@@ -41,16 +48,17 @@ export default function CandleChart({ candles, height = 360, daily = false }: { 
       if (!d || param.time === undefined) { setHover(null); return }
       setHover({ time: param.time as number, open: d.open, high: d.high, low: d.low, close: d.close, volume: 0 })
     })
-    chart.timeScale().fitContent()
+    if (fx && candles.length > 120) chart.timeScale().setVisibleLogicalRange({ from: candles.length - 120, to: candles.length + 2 })
+    else chart.timeScale().fitContent()
     const ro = new ResizeObserver(() => chart.applyOptions({ width: el.clientWidth }))
     ro.observe(el)
     return () => {
       ro.disconnect()
       chart.remove()
     }
-  }, [candles, height, theme, daily])
+  }, [candles, height, theme, daily, fx])
 
-  const shown = hover ?? (daily ? candles[candles.length - 1] : null)
+  const shown = hover ?? (daily || fx ? candles[candles.length - 1] : null)
   const fmt = (v: number) => new Intl.NumberFormat('vi-VN', { maximumFractionDigits: v >= 1000 ? 0 : 2 }).format(v)
   const when = (t: number) => new Intl.DateTimeFormat('vi-VN', daily
     ? { timeZone: 'UTC', day: '2-digit', month: '2-digit', year: 'numeric' }
