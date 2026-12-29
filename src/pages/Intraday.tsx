@@ -2,7 +2,7 @@ import { CandlestickChart, Clock, Flag, Repeat2, TrendingUp } from 'lucide-react
 import { useState } from 'react'
 import { LazyCandle, LazySeries } from '../charts/lazy'
 import BandGauge from '../components/BandGauge'
-import LockedPrice from '../components/LockedPrice'
+import LsegPrice from '../components/LsegPrice'
 import P2PIntraday from '../components/P2PIntraday'
 import { Card, EmptyState, PageHeader, Segmented, Stat } from '../components/ui'
 import { useData } from '../hooks/useData'
@@ -33,7 +33,7 @@ export default function IntradayPage() {
       <div className="space-y-5 sm:space-y-6">
         <PageHeader icon={CandlestickChart} title="USD/VND" desc="Biến động theo ngày." />
         <EmptyState title="Chưa có dữ liệu">Chưa có nến USD/VND. Cần file CSV Investing (config/investing_usdvnd_daily.csv).</EmptyState>
-        <LockedPrice />
+        <LsegPrice />
         <P2PIntraday data={snap.tables.p2p_intraday} />
       </div>
     )
@@ -146,7 +146,7 @@ export default function IntradayPage() {
         Nguồn: {candleSource} (giá tham chiếu quốc tế).{lastAt ? ` Điểm giá trong ngày mới nhất ${stamp(lastAt)}.` : ''}
       </p>
 
-      <LockedPrice />
+      <LsegPrice />
 
       <P2PIntraday data={snap.tables.p2p_intraday} />
     </div>
