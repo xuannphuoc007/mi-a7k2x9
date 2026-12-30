@@ -112,6 +112,10 @@
       tag: { vi: 'Hai làn chạy', en: 'Two Lanes Running' },
       intro: { vi: 'Máy lượng tử phá chữ ký chứ không phá việc đào, 96 ô nhớ đang có so với 1.200 ô cần có, AI kéo đích lại gần, 6,9 triệu BTC đang hở khoá — và những vụ mất tiền do AI đang xảy ra ngay bây giờ.', en: 'Quantum breaks signatures, not mining; 96 usable cells against the 1,200 needed; AI drags the finish line closer; 6.9m BTC exposed — and the AI-driven thefts happening right now.' },
       versions: [{ path: 'quantum/', label: { vi: 'Hai làn chạy', en: 'Two Lanes Running' } }] },
+    { id: 'strategy', kind: 'event', cover: here('covers/strategy.jpg'), name: 'Strategy (MicroStrategy)', sym: '2020–2028', logo: img('strategy.png'), wide: true, color: '#fa660f',
+      tag: { vi: 'Canh bạc 855.000 bitcoin', en: 'The 855,000-Bitcoin Bet' },
+      intro: { vi: 'Công ty ôm 4% số bitcoin của thế giới. Vì sao nó từng mạnh đến vậy, và nó có thể phá sản bằng cách nào?', en: 'The company that holds 4% of all bitcoin. Why it became so strong, and how it could go bankrupt.' },
+      versions: [{ path: 'strategy/', label: { vi: 'Canh bạc 855.000 bitcoin', en: 'The 855,000-Bitcoin Bet' } }] },
   ]
   COINS.forEach(function (c) { if (c.kind !== 'event') c.kind = 'coin' })
 
