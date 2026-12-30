@@ -93,3 +93,5 @@ footer aside button{margin-top:22px;padding:11px 18px;background:#ffc24a;color:#
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 @media (max-width:900px) and (max-height:740px){.film{--w:min(100vw - 52px,36svh)}.tx{top:calc(min(100vw - 52px,36svh)*.737 + 20px)}}
 @media (max-width:400px){header{gap:7px;padding:0 9px}.brand{font-size:15px;gap:6px}.where b{font-size:14px}.mbtn{padding:6px 7px;font-size:12px}}
+.vw{display:inline-block;background:#17132b;color:#ffb52e;font:700 17px/1 Oswald,sans-serif;padding:7px 12px 8px;margin:0 12px 6px 0;border-radius:4px;vertical-align:top}
+@media (max-width:900px){.vw{font-size:14.500px;padding:5px 9px 6px;margin-bottom:2px}}

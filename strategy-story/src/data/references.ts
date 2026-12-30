@@ -1,5 +1,6 @@
 export const ACCESSED = "2026-12-30";
 export const references = [
+ {title:"History doesn't repeat, but it often rhymes on Wall Street",publisher:"Barchart / Motley Fool",url:"https://www.barchart.com/story/news/29817468/history-doesnt-repeat-but-it-often-rhymes-on-wall-street-and-thats-terrible-news-for-microstrategy",date:"2024-11-29",supports:"Bitcoin up 118% in 2024 through 26 Nov"},
  {
   "title": "Form 8-K, 28 Dec 2026: 855,000 BTC, cost, cash, STRC buybacks",
   "publisher": "Strategy / SEC",

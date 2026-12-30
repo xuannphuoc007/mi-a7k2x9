@@ -42,7 +42,7 @@ function Words({ it }: { it: Extract<Item, { kind: "shot" }> }) {
   const { lang } = useI18n(), { shot } = it;
   return (
     <div className="words"><div className="fit">
-      <div className="slate"><b>{shot.slate[lang]}</b>{shot.btc && <span>{shot.btc[lang]}</span>}</div>
+      {shot.insight && <span className="vw">{ui[lang].view}</span>}<div className="slate"><b>{shot.slate[lang]}</b>{shot.btc && <span>{shot.btc[lang]}</span>}</div>
       <div className="big">{shot.big[lang]}</div><h2>{shot.title[lang]}</h2><p>{shot.text[lang]}</p>
       <ul>{shot.details.map((d, i) => <li key={i} className={d.tone ?? ""}><b>{d.h[lang]}</b><span>{d.t[lang]}</span></li>)}</ul>
     </div></div>
@@ -95,7 +95,7 @@ function Film() {
     window.addEventListener("keydown", k); return () => window.removeEventListener("keydown", k);
   }, [go]);
   const it = items[cur], ch = it.kind === "cover" ? -1 : it.c;
-  const at = it.kind === "cover" ? 0 : it.kind === "card" ? it.c * 3 + 1 : it.c * 3 + it.s + 1;
+  const at = it.kind === "cover" ? 0 : it.kind === "card" ? it.c * 4 + 1 : it.c * 4 + it.s + 1;
   const chStart = useMemo(() => chapters.map((_, c) => items.findIndex((x) => x.kind === "card" && x.c === c)), []);
 
   return (

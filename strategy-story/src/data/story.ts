@@ -1,8 +1,8 @@
 import type { L } from "@/lib/i18n";
 
 export type Detail = { h: L; t: L; tone?: "debt" | "pref" | "common" | "ok" | "bad" | "warn" };
-export type Shot = { id: string; slate: L; btc?: L; big: L; title: L; text: L; details: [Detail, Detail, Detail] };
-export type Chapter = { name: L; bridge: L; color: string; shots: [Shot, Shot, Shot] };
+export type Shot = { id: string; insight?: boolean; slate: L; btc?: L; big: L; title: L; text: L; details: [Detail, Detail, Detail] };
+export type Chapter = { name: L; bridge: L; color: string; shots: Shot[] };
 
 const l = (vi: string, en: string): L => ({ vi, en });
 const d = (hv: string, he: string, tv: string, te: string, tone?: Detail["tone"]): Detail => ({ h: l(hv, he), t: l(tv, te), tone });
@@ -51,6 +51,18 @@ export const chapters: Chapter[] = [
           d("Cổ đông thường", "Ordinary shareholders", "Người mua cổ phiếu MSTR. Lời thì được nhiều nhất, lỗ thì mất trước tiên.", "They buy MSTR stock. They gain the most, and lose first.", "common"),
         ],
       },
+      {
+        id: "i1", insight: true,
+        slate: l("Tính giữa tháng 12/2026", "As of mid-December 2026"),
+        big: l("100 đô, cổ đông có 57", "Of $100, holders own $57"),
+        title: l("Kho bitcoin không phải của riêng cổ đông", "The bitcoin does not all belong to shareholders"),
+        text: l("Công ty có 855.000 bitcoin, nhưng phải trả chủ nợ và người góp lấy cổ tức trước. Phần còn lại mới là của người mua MSTR.", "The company has 855,000 bitcoin, but lenders and income investors come first. Only what remains belongs to MSTR buyers."),
+        details: [
+          d("Chủ nợ", "Lenders", "16 đô trong mỗi 100 đô tài sản.", "$16 of every $100 it has.", "debt"),
+          d("Người góp lấy cổ tức", "Income investors", "27 đô.", "$27.", "pref"),
+          d("Dễ nhầm ở đâu?", "The common mistake", "Lấy giá kho bitcoin chia cho số cổ phiếu là tính thừa, vì chưa trừ hai phần trên.", "Dividing the bitcoin by the number of shares overstates it, because those two parts are not removed.", "common"),
+        ],
+      },
     ],
   },
   {
@@ -97,6 +109,18 @@ export const chapters: Chapter[] = [
           d("Bài học", "The lesson", "Số nợ lớn hiện nay không cầm cố bitcoin nữa.", "Today's large debts are no longer backed by pawned bitcoin.", "ok"),
         ],
       },
+      {
+        id: "i2", insight: true,
+        slate: l("So sánh 2022 và nay", "2022 versus now"),
+        big: l("Từ sợ giá sang sợ lịch", "From price fear to date fear"),
+        title: l("Mối nguy của công ty đã đổi kiểu", "The danger has changed shape"),
+        text: l("Năm 2022, giá chạm một mức là bị đòi ngay trong đêm. Nay giá rơi chưa ai được đòi, nhưng đến ngày hẹn thì họ có quyền đòi.", "In 2022, touching one price meant an instant demand. Today a falling price triggers nothing, but on set dates lenders may ask for cash."),
+        details: [
+          d("Điểm tốt hơn", "What is better", "Có nhiều tháng để chuẩn bị, không chết vì một đêm giá sập.", "There are months to prepare. One bad night cannot kill it.", "ok"),
+          d("Điểm khó hơn", "What is harder", "Số tiền lớn gấp khoảng 30 lần khoản vay năm 2022.", "The sum is about 30 times the 2022 loan.", "bad"),
+          d("Nên nhìn gì?", "What to watch", "Đừng chỉ xem giá hôm nay. Hãy xem giá quanh tháng 9/2027.", "Not only today's price, but the price around September 2027.", "warn"),
+        ],
+      },
     ],
   },
   {
@@ -138,6 +162,18 @@ export const chapters: Chapter[] = [
           d("Nhiên liệu", "The fuel", "Niềm tin. Người mua chịu trả 2 đô cho thứ chỉ có 1 đô bitcoin bên trong.", "Belief. Buyers pay $2 for something with only $1 of bitcoin inside."),
           d("Điều kiện", "The condition", "Cổ phiếu phải bán được đắt hơn số bitcoin bên trong. Không thì máy dừng.", "The stock must cost more than its bitcoin. If not, the machine stops.", "warn"),
           d("Mặt trái", "The flip side", "Giá rơi thì vòng này quay ngược, và cũng nhanh như vậy.", "When prices fall the loop runs backwards, just as fast.", "bad"),
+        ],
+      },
+      {
+        id: "i3", insight: true,
+        slate: l("Vẫn ví dụ 100 cổ phiếu", "Same 100-share example"),
+        big: l("Từ +33% còn +0,5%", "From +33% to +0.5%"),
+        title: l("Cùng một cỗ máy, nay gần như chạy không", "The same machine now runs almost for nothing"),
+        text: l("Mỗi lần in thêm 100 đô cổ phiếu, phần bitcoin của người cũ tăng bao nhiêu là tuỳ cổ phiếu đang đắt cỡ nào.", "Each time it prints $100 of stock, how much existing holders gain depends on how expensive the stock is."),
+        details: [
+          d("Cổ phiếu đắt gấp 2", "Stock at twice its bitcoin", "Người cũ được thêm 33% bitcoin.", "Existing holders gain 33% more bitcoin.", "ok"),
+          d("Đắt hơn 1%", "Only 1% above", "Chỉ được thêm 0,5%. Đây là mức giữa tháng 12/2026.", "They gain just 0.5%. This was the level in mid-December 2026.", "warn"),
+          d("Rẻ hơn 12%", "12% below", "Người cũ mất khoảng 6%. Đây là mức ngày 25/11/2026.", "They lose about 6%. This was the level on November 25, 2026.", "bad"),
         ],
       },
     ],
@@ -186,6 +222,18 @@ export const chapters: Chapter[] = [
           d("Cái giá ẩn", "The hidden price", "Cổ phiếu không tăng thì chủ nợ sẽ đòi tiền mặt.", "If the stock does not climb, lenders will ask for cash instead.", "bad"),
         ],
       },
+      {
+        id: "i4", insight: true,
+        slate: l("Từ 10/2025 đến 12/2026", "Oct 2025 to Dec 2026"),
+        big: l("4 đồng thì 1 mua sau đỉnh", "1 in 4 bought after the peak"),
+        title: l("Qua đỉnh rồi, công ty vẫn mua mạnh", "After the peak, it kept buying hard"),
+        text: l("Từ giữa tháng 10/2025, kho tăng thêm khoảng 215.000 bitcoin, giá trung bình khoảng 79.000 USD mỗi đồng.", "Since mid-October 2025 the pile has grown by about 215,000 bitcoin, at roughly $79,000 each on average."),
+        details: [
+          d("Hệ quả", "The effect", "Giá mua trung bình cả kho bị kéo lên, từ 74.000 lên 75.340 USD.", "The average cost of the whole pile rose, from $74,000 to $75,340."),
+          d("Vì sao mua lúc đó?", "Why buy then?", "Vì lúc giá cao là lúc dễ gọi tiền nhất. Có tiền thì họ mua.", "Because high prices are when money is easiest to raise. When it comes in, they buy.", "warn"),
+          d("Điều rút ra", "The takeaway", "Cách làm này tự nhiên mua nhiều lúc đắt, mua ít lúc rẻ.", "This method naturally buys more when expensive and less when cheap.", "bad"),
+        ],
+      },
     ],
   },
   {
@@ -227,6 +275,18 @@ export const chapters: Chapter[] = [
           d("Thiếu thì lấy đâu?", "Who covers the gap?", "Bán thêm cổ phiếu, dùng tiền dự trữ, hoặc bán bớt bitcoin.", "Sell more stock, use the cash reserve, or sell some bitcoin."),
           d("Đã từng bán bitcoin", "It has sold bitcoin", "Năm 2026, công ty bán khoảng 432 triệu USD bitcoin để trả cổ tức và mua lại STRC.", "In 2026 it sold about $432 million of bitcoin for dividends and STRC buybacks.", "warn"),
           d("Nay nhẹ hơn", "Lighter now", "Nhờ mua lại STRC, hoá đơn cuối năm đã giảm.", "Thanks to the buybacks, the bill was smaller by year-end.", "ok"),
+        ],
+      },
+      {
+        id: "i5", insight: true,
+        slate: l("Phép tính cho 100 đô STRC", "The maths of $100 of STRC"),
+        big: l("Phải tăng 12% mỗi năm", "It must rise 12% a year"),
+        title: l("Bitcoin đứng yên là công ty đã lỗ phần này", "If bitcoin stands still, this part already loses"),
+        text: l("Lấy 100 đô mua bitcoin, mỗi năm trả 12 đô. Sau 3 năm đã trả 36 đô, nên bitcoin phải lên 136 đô mới hoà.", "It buys $100 of bitcoin and pays $12 a year. After 3 years it has paid $36, so the bitcoin must be worth $136 to break even."),
+        details: [
+          d("So với nợ thường", "Compared with its debt", "Nợ chỉ tốn khoảng 0,5% một năm. STRC tốn 12%, đắt gấp 24 lần.", "Its debt costs about 0.5% a year. STRC costs 12%, or 24 times more.", "pref"),
+          d("Bù lại", "In exchange", "STRC không có ngày phải trả gốc. Nợ thì có.", "STRC has no date to repay the original $100. The debt does.", "ok"),
+          d("Cái bẫy", "The trap", "Giá đứng yên vài năm cũng đủ làm công ty yếu dần, không cần sập.", "A few flat years are enough to weaken it. No crash is needed.", "bad"),
         ],
       },
     ],
@@ -275,6 +335,18 @@ export const chapters: Chapter[] = [
           d("Kết quả", "The result", "Phần bitcoin của mỗi cổ phiếu giảm khoảng 6,6% sau 9 tuần.", "Each share's slice of bitcoin shrank about 6.6% in 9 weeks.", "bad"),
         ],
       },
+      {
+        id: "i6", insight: true,
+        slate: l("Cùng một quãng thời gian", "Over the same periods"),
+        big: l("Lên nhanh hơn, xuống đau hơn", "Up faster, down harder"),
+        title: l("Mua MSTR không giống mua bitcoin", "Buying MSTR is not like buying bitcoin"),
+        text: l("Từ 20/11/2024 đến giữa tháng 12/2026, bitcoin giảm khoảng 52%. Cổ phiếu MSTR giảm 88%.", "From November 20, 2024 to mid-December 2026 bitcoin fell about 52%. MSTR stock fell 88%."),
+        details: [
+          d("Khi lên", "On the way up", "Năm 2024, tới cuối tháng 11: bitcoin tăng 118%, MSTR tăng khoảng 500%.", "In 2024 through late November: bitcoin up 118%, MSTR up about 500%.", "ok"),
+          d("Vì sao xuống đau hơn?", "Why does it fall harder?", "Mất hai thứ cùng lúc: giá bitcoin, và phần giá đắt hơn mà người ta từng chịu trả.", "Two things vanish together: bitcoin's price, and the extra people used to pay.", "bad"),
+          d("Muốn về đỉnh", "To get back to the peak", "Giá phải gấp hơn 8 lần hiện tại mới về lại chỗ cũ.", "The price must reach more than 8 times today's level.", "warn"),
+        ],
+      },
     ],
   },
   {
@@ -320,6 +392,18 @@ export const chapters: Chapter[] = [
           d("Mốc cổ phiếu", "The stock level", "Cổ phiếu phải vượt 149,77 USD thì chủ nợ mới bắt đầu muốn lấy cổ phiếu. Giữa tháng 12 nó chỉ 56,76 USD.", "Lenders only start to prefer stock above $149.77. In mid-December it was $56.76.", "warn"),
         ],
       },
+      {
+        id: "i7", insight: true,
+        slate: l("Nếu trả nợ bằng cách bán bitcoin", "If it sold bitcoin to repay"),
+        big: l("Cùng 5,9 tỷ, giá quyết định", "The same $5.9bn, very different pain"),
+        title: l("Bitcoin càng rẻ, càng phải bán nhiều", "The cheaper bitcoin is, the more it must sell"),
+        text: l("Ở giá 48.900 USD, bán khoảng 14% kho là đủ trả hết đợt nợ 2027–2028. Ở giá 20.000 USD, phải bán 35%.", "At $48,900, selling about 14% of the pile covers the 2027–2028 debts. At $20,000 it takes 35%."),
+        details: [
+          d("Vậy có đáng sợ?", "Is that scary?", "Ở giá hiện tại, kho bitcoin dư sức trả khoản này.", "At today's price the pile easily covers this debt.", "ok"),
+          d("Chỗ nguy", "The real risk", "Bán nhiều như vậy dễ làm giá rơi thêm, rồi lại phải bán nhiều hơn.", "Selling that much can push the price down further, which means selling even more.", "bad"),
+          d("Chuyện niềm tin", "The matter of trust", "Công ty nổi tiếng vì không bán. Bán lớn là mất luôn câu chuyện đó.", "It is famous for not selling. A big sale would end that story.", "warn"),
+        ],
+      },
     ],
   },
   {
@@ -352,6 +436,18 @@ export const chapters: Chapter[] = [
         ],
       },
       {
+        id: "i8", insight: true,
+        slate: l("4 đèn báo · đến 30/12/2026", "4 warning lights · Dec 30, 2026"),
+        big: l("2 trong 4 đèn từng sáng", "2 of 4 lights have lit"),
+        title: l("Trước khi phá sản sẽ có dấu hiệu", "Bankruptcy gives warnings first"),
+        text: l("Công ty lớn hiếm khi sập trong một đêm. Bốn dấu hiệu này thường đến trước, và ai cũng tự kiểm tra được.", "Big companies rarely collapse overnight. These four signs tend to come first, and anyone can check them."),
+        details: [
+          d("Đã từng sáng", "Already lit once", "Cổ phiếu rẻ hơn bitcoin bên trong (11/2026), và bán bitcoin để trả cổ tức (2026).", "The stock fell below its bitcoin (Nov 2026), and it sold bitcoin to pay dividends (2026).", "bad"),
+          d("Chưa sáng", "Not lit", "Tiền mặt còn dưới 2 năm, và hoãn trả cổ tức.", "Cash for less than 2 years, and delayed dividends.", "ok"),
+          d("Xem ở đâu?", "Where to look", "Công ty nộp báo cáo gần như mỗi tuần, ai cũng đọc được trên trang SEC.", "It files reports almost every week, free to read on the SEC website."),
+        ],
+      },
+      {
         id: "final",
         slate: l("30/12/2026", "Dec 30, 2026"),
         btc: l("Bitcoin: khoảng 48.900 USD", "Bitcoin: about $48,900"),
@@ -373,28 +469,28 @@ export const ui = {
     brand: "Strategy", film: "Canh bạc 855.000 bitcoin", tag: "Một bộ phim ngắn để đọc bằng cách cuộn",
     pos: "Vì sao một công ty từng mạnh đến vậy, và nó có thể phá sản bằng cách nào?",
     why: "Nếu bạn từng nghe “mua cổ phiếu MSTR là mua bitcoin”, hãy xem hết phim này trước.",
-    start: "Cuộn để bắt đầu", scene: "Phân đoạn", menu: "Các phân đoạn", close: "Đóng",
+    start: "Cuộn để bắt đầu", scene: "Phân đoạn", menu: "Các phân đoạn", close: "Đóng", view: "Góc nhìn",
     credit: "Tám phân đoạn · số liệu thật, có nguồn và ngày tháng",
     sources: "Số liệu lấy từ đâu", accessed: "truy cập", top: "Xem lại từ đầu", end: "Hết phim",
     note: "Số liệu tính đến 29/12/2026 trừ khi có ghi mốc khác. Giá bitcoin và cổ phiếu đổi từng ngày.",
     disT: "Nội dung giáo dục, không phải lời khuyên đầu tư",
     dis: "Trang này không khuyên mua hay bán bitcoin, MSTR, STRC hay bất cứ thứ gì. Hai cái kết là tình huống giả định, không phải dự đoán. Tính đến ngày viết, Strategy chưa phá sản. Trang không thuộc về và không được Strategy tài trợ.",
     calcT: "Những con số tự tính",
-    calc: ["42 tỷ USD = 855.000 bitcoin × 48.927 USD.", "Lãi khoảng 0,5% = 34,6 triệu USD mỗi năm ÷ 6,71 tỷ USD nợ.", "Giảm 61% = từ 126.198 xuống 48.927 USD.", "Giảm 88% = từ 473,83 xuống 56,76 USD (giữa tháng 12/2026).", "Còn thiếu 1,26 tỷ USD = 1,76 tỷ phải trả − 0,5 tỷ phần mềm thu về (chưa trừ chi phí).", "Đường giá trong hình chỉ nối các mốc có nguồn, không vẽ từng ngày.", "Ví dụ 100 cổ phiếu ở phân đoạn 3 là ví dụ giả, chỉ để giải thích."],
+    calc: ["42 tỷ USD = 855.000 bitcoin × 48.927 USD.", "Lãi khoảng 0,5% = 34,6 triệu USD mỗi năm ÷ 6,71 tỷ USD nợ.", "Giảm 61% = từ 126.198 xuống 48.927 USD.", "Giảm 88% = từ 473,83 xuống 56,76 USD (giữa tháng 12/2026).", "Còn thiếu 1,26 tỷ USD = 1,76 tỷ phải trả − 0,5 tỷ phần mềm thu về (chưa trừ chi phí).", "57 / 27 / 16 đô: tài sản giữa tháng 12/2026 gồm 38,23 tỷ bitcoin + 4,53 tỷ tiền mặt, trừ 11,6 tỷ và 6,71 tỷ.", "215.000 bitcoin và giá 79.000 USD: chênh lệch giữa báo cáo 12/10/2025 và 27/12/2026, đã trừ số bán ra.", "Bán 14% hay 35% kho: 5,91 tỷ USD chia cho giá bitcoin, giả sử bán được đúng giá đó.", "Bitcoin giảm 52%: từ khoảng 94.000 xuống 45.350 USD.", "Đường giá trong hình chỉ nối các mốc có nguồn, không vẽ từng ngày.", "Ví dụ 100 cổ phiếu ở phân đoạn 3 là ví dụ giả, chỉ để giải thích."],
     credits: "Hình vẽ: minh hoạ của trang này. Logo Strategy và ảnh Michael Saylor thuộc chủ sở hữu tương ứng, chỉ dùng để nhận diện. Chữ: Be Vietnam Pro và Oswald (giấy phép OFL).",
   },
   en: {
     brand: "Strategy", film: "The 855,000-Bitcoin Bet", tag: "A short film you read by scrolling",
     pos: "Why did one company become so strong, and how could it go bankrupt?",
     why: "If you have ever heard that “buying MSTR is buying bitcoin”, watch this film first.",
-    start: "Scroll to begin", scene: "Scene", menu: "All scenes", close: "Close",
+    start: "Scroll to begin", scene: "Scene", menu: "All scenes", close: "Close", view: "Insight",
     credit: "Eight scenes · real numbers, sourced and dated",
     sources: "Where the numbers come from", accessed: "accessed", top: "Watch again", end: "The end",
     note: "Figures are as of December 29, 2026 unless another date is shown. Bitcoin and stock prices change every day.",
     disT: "For education, not investment advice",
     dis: "This page does not recommend buying or selling bitcoin, MSTR, STRC or anything else. The two endings are what-ifs, not predictions. At the time of writing Strategy is not bankrupt. This page is not affiliated with or sponsored by Strategy.",
     calcT: "Numbers we worked out ourselves",
-    calc: ["$42 billion = 855,000 bitcoin × $48,927.", "About 0.5% interest = $34.6 million a year ÷ $6.71 billion of debt.", "Down 61% = from $126,198 to $48,927.", "Down 88% = from $473.83 to $56.76 (mid-December 2026).", "Still short $1.26 billion = $1.76 billion owed − $0.5 billion of software sales (before costs).", "Price lines only join the sourced points; they do not show every day.", "The 100-share example in scene 3 is made up, to explain the idea."],
+    calc: ["$42 billion = 855,000 bitcoin × $48,927.", "About 0.5% interest = $34.6 million a year ÷ $6.71 billion of debt.", "Down 61% = from $126,198 to $48,927.", "Down 88% = from $473.83 to $56.76 (mid-December 2026).", "Still short $1.26 billion = $1.76 billion owed − $0.5 billion of software sales (before costs).", "$57 / $27 / $16: mid-December 2026 assets of $38.23bn bitcoin + $4.53bn cash, less $11.6bn and $6.71bn.", "215,000 bitcoin at $79,000: the difference between the Oct 12, 2025 and Dec 27, 2026 reports, net of sales.", "Selling 14% or 35%: $5.91bn divided by the bitcoin price, assuming that price holds.", "Bitcoin down 52%: from about $94,000 to $45,350.", "Price lines only join the sourced points; they do not show every day.", "The 100-share example in scene 3 is made up, to explain the idea."],
     credits: "Art: drawn for this page. The Strategy logo and the photo of Michael Saylor belong to their owners and are used for identification only. Type: Be Vietnam Pro and Oswald (OFL licence).",
   },
 };
