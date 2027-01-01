@@ -1,13 +1,33 @@
 // Giá LSEG: máy trong công ty mã hoá rồi đẩy lên nhánh `gia-usdvnd`; trang này tải về và giải mã bằng mật khẩu người xem nhập.
-//   gia.json  các ngày trước, chỉ đổi mỗi ngày một lần
-//   nay.json  riêng hôm nay, nhỏ, đổi mỗi phút
+//   nay.json     riêng ngày mới nhất; gia.json: mọi ngày trước đó
+//   m/<phút>     bản sao nay.json của từng phút. GitHub lưu tạm mỗi địa chỉ khoảng 5 phút, tên mới thì không bị trễ
+//   d/<ngày>     bản sao gia.json dùng cho ngày đó
 const BASE = 'https://raw.githubusercontent.com/xuannphuoc007/mi-a7k2x9/gia-usdvnd/'
 
-/** Tham số t đổi mỗi phút để không nhận bản lưu tạm cũ của GitHub. */
-export async function fetchSealed(name: 'gia.json' | 'nay.json'): Promise<Sealed | null> {
-  const r = await fetch(`${BASE}${name}?t=${Math.floor(Date.now() / 60_000)}`, { cache: 'no-store' })
+async function get(name: string): Promise<Sealed | null> {
+  const r = await fetch(BASE + name, { cache: 'no-cache' })
   return r.ok ? r.json() : null
 }
+
+/** Giờ làm việc, thứ 2 đến thứ 6, 8:00 đến 17:10 giờ Việt Nam. */
+function working() {
+  const d = new Date(Date.now() + 7 * 3600_000)
+  const m = d.getUTCHours() * 60 + d.getUTCMinutes()
+  return d.getUTCDay() % 6 !== 0 && m >= 480 && m <= 1030
+}
+
+export async function fetchToday(): Promise<Sealed | null> {
+  if (working()) {
+    // Phút hiện tại có thể chưa đẩy xong, nên bắt đầu từ phút trước
+    const now = Math.floor(Date.now() / 60_000)
+    for (const k of [1, 2, 3]) {
+      const f = await get(`m/${now - k}.json`)
+      if (f) return f
+    }
+  }
+  return get('nay.json')
+}
+export const fetchPast = async (day: string) => (await get(`d/${day}.json`)) ?? get('gia.json')
 
 export interface Sealed { v: number; iter: number; salt: string; iv: string; ct: string; mac: string }
 export interface Keys { salt: string; enc: CryptoKey; mac: CryptoKey }

@@ -1,10 +1,11 @@
-import { Lock } from 'lucide-react'
+import { Clock, Flag, Lock, Repeat2, TrendingUp } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
-import { LazyCandle } from '../charts/lazy'
+import { LazyCandle, LazySeries } from '../charts/lazy'
 import type { Candle } from '../types/snapshot'
 import { fmtNum } from '../utils/format'
-import { deriveKeys, fetchSealed, forgetKeys, loadKeys, mergeLogs, open, saveKeys, type Keys, type PriceLog, type Sealed } from '../utils/lockedPrice'
-import { Card, Fold, Segmented } from './ui'
+import { deriveKeys, fetchPast, fetchToday, forgetKeys, loadKeys, mergeLogs, open, saveKeys, type Keys, type PriceLog, type Sealed } from '../utils/lockedPrice'
+import BandGauge from './BandGauge'
+import { Card, EmptyState, Fold, Segmented, Stat } from './ui'
 
 const vnDate = (t: number) => new Date(t * 1000).toLocaleDateString('en-CA', { timeZone: 'Asia/Ho_Chi_Minh' })
 const hm = (t: number) => new Intl.DateTimeFormat('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh', hour: '2-digit', minute: '2-digit' }).format(new Date(t * 1000))
@@ -51,67 +52,110 @@ function Rows({ rows }: { rows: Row[] }) {
   )
 }
 
-function View({ log, onLock }: { log: PriceLog; onLock: () => void }) {
+const pct = (v: number) => `${sign(v, 2)}%`
+const RANGES = [{ value: '30', label: '1 tháng' }, { value: '90', label: '3 tháng' }, { value: '180', label: '6 tháng' }, { value: '365', label: '1 năm' }]
+
+function View({ log, band, onLock }: { log: PriceLog; band: number; onLock: () => void }) {
   const [pick, setPick] = useState<string | null>(null)
   const [frame, setFrame] = useState<Frame>('30')
+  const [range, setRange] = useState('30')
   const candles = useMemo(() => toCandles(log, frame), [log, frame])
+  const daily = useMemo(() => toCandles(log, 'day'), [log])
+
+  // Theo ngày
+  const dateOf = (c: Candle) => new Date(c.time * 1000).toISOString().slice(0, 10)
+  const o2c = (c: Candle) => (c.close / c.open - 1) * 100
+  const bar = daily[daily.length - 1]
+  const prev = daily.length > 1 ? daily[daily.length - 2] : null
+  const forming = dateOf(bar) === vnDate(Date.now() / 1000)
+  const vsPrev = prev ? (bar.close / prev.close - 1) * 100 : null
+  const bars = daily.filter((c) => c.time > bar.time - Number(range) * 86400)
+  const out = bars.filter((c) => Math.abs(o2c(c)) > band)
+  const noon = (c: Candle) => c.time + 12 * 3600
+  const details = Object.fromEntries(bars.map((c) => [noon(c), [
+    { label: 'Giá mở', value: f0(c.open) }, { label: 'Giá đóng', value: f0(c.close) },
+    { label: 'Cao nhất', value: f0(c.high) }, { label: 'Thấp nhất', value: f0(c.low) },
+  ]]))
+
+  // Trong một ngày
   const days = [...new Set(log.p.map(([t]) => vnDate(t)))]
   const lastDay = days[days.length - 1]
   const day = pick && days.includes(pick) ? pick : lastDay
   const pts = log.p.filter(([t]) => vnDate(t) === day)
   const rows: Row[] = pts.map(([t, v], i) => ({ t, v, ch: i ? v - pts[i - 1][1] : null }))
-  const first = pts[0]?.[1] ?? 0
+  const open0 = pts[0]?.[1] ?? 0
   const last = pts[pts.length - 1]?.[1] ?? 0
   const vals = pts.map(([, v]) => v)
+  const dev = (v: number) => (v / open0 - 1) * 100
   const live = day === lastDay
   const gaps = log.g.filter(([a]) => vnDate(a) === day)
+  const line: [number, number][] = pts.length && live && log.at > pts[pts.length - 1][0] ? [...pts, [log.at, last]] : pts
+  const flat = (v: number) => line.map(([t]) => [t, v] as [number, number])
   const recent = rows.filter((r) => r.ch !== null && r.t > log.at - 1800)
-  const dev = (last / first - 1) * 100
 
   return (
-    <Card title="USD/VND từ LSEG"
-      subtitle={`Kiểm tra lần cuối ${hm(log.at)} ngày ${dmy(vnDate(log.at))}. Trong giờ làm việc, giá cập nhật mỗi phút.`}
-      right={(
-        <div className="flex flex-wrap items-center gap-2">
-          <Segmented value={frame} options={FRAMES} onChange={setFrame} />
-          <button onClick={onLock} className="rounded-full px-2.5 py-1 text-[13.5px] text-muted hover:bg-panel2 hover:text-fg">Khoá lại</button>
-        </div>
-      )}>
-      <div className="space-y-5">
-        <div>
-          <LazyCandle candles={candles} height={320} daily={frame === 'day'} fx={frame !== 'day'} keepView />
-          <p className="mt-2 text-[13px] text-muted">Dữ liệu từ {vnDate(candles[0].time).split('-').reverse().join('/')}. Kéo sang trái để xem cũ hơn, lăn chuột để phóng to, thu nhỏ.</p>
-        </div>
-        {pts.length > 0 && <>
-        {days.length > 1 && (
-          <select value={day} onChange={(e) => setPick(e.target.value)} aria-label="Chọn ngày giá LSEG"
-            className="num cursor-pointer rounded-full bg-panel2 px-3 py-1.5 text-[14px] font-medium outline-none">
-            {[...days].reverse().map((d) => <option key={d} value={d} className="bg-panel text-fg">{dmy(d)}</option>)}
-          </select>
-        )}
-        <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
-          <span className="heading num text-[32px] font-extrabold leading-none">{f0(last)}</span>
-          <span className={`num text-[14px] font-semibold ${tone(dev)}`}>{sign(last - first, 0)} đ ({sign(dev, 2)}%) so với đầu ngày</span>
-          <span className="num text-[13.5px] text-muted">cao–thấp {f0(Math.max(...vals))}–{f0(Math.min(...vals))}, đổi giá {rows.length - 1} lần</span>
-        </div>
-        {gaps.length > 0 && (
-          <p className="text-[13.5px] text-warn">Không lấy được giá lúc {gaps.map(([a, b]) => `${hm(a)}–${hm(b)}`).join(', ')}. Giá trong các đoạn này có thể đã đổi mà không ghi lại được.</p>
-        )}
-        {live && (
-          <div>
-            <h3 className="mb-2 text-[14.5px] font-semibold">Thay đổi trong 30 phút trước lần cập nhật cuối</h3>
-            {recent.length ? <Rows rows={recent} /> : <p className="text-[13.5px] text-muted">Giá không đổi.</p>}
-          </div>
-        )}
-        <Fold title={`Tất cả mốc giá trong ngày (${rows.length})`}><Rows rows={rows} /></Fold>
-        </>}
-        <p className="text-[13px] text-muted">Nguồn: LSEG, giá Mid tham khảo (bản thử nghiệm).</p>
+    <div className="space-y-5 sm:space-y-6">
+      <div className="grid gap-3 grid-cols-2 lg:grid-cols-4">
+        <Stat icon={Clock} big label="Giá mới nhất" value={f0(bar.close)} sub={`${hm(log.at)} ngày ${dmy(vnDate(log.at))}`} spark={daily.slice(-30).map((c) => c.close)} />
+        <Stat icon={Repeat2} big label="So với đóng cửa hôm trước" value={vsPrev === null ? '–' : pct(vsPrev)} tone={vsPrev ? tone(vsPrev) : undefined}
+          sub={prev ? `${f0(prev.close)} → ${f0(bar.close)}` : undefined} />
+        <Stat icon={TrendingUp} big label={forming ? 'Mở → hiện tại' : 'Mở → đóng'} value={pct(o2c(bar))} tone={o2c(bar) ? tone(o2c(bar)) : undefined} sub={`${f0(bar.open)} → ${f0(bar.close)}`} />
+        <Stat icon={Flag} big label={`Ngày vượt ±${fmtNum(band, 1)}% (${RANGES.find((r) => r.value === range)?.label})`} value={`${out.length} / ${bars.length}`} tone={out.length ? 'text-warn' : undefined}
+          sub={out.length ? out.map((c) => dmy(dateOf(c)).slice(0, 5)).join(', ') : 'Không ngày nào vượt biên'} />
       </div>
-    </Card>
+
+      <Card title="Nến USD/VND" subtitle={`Dữ liệu từ ${dmy(vnDate(candles[0].time))}. Kéo sang trái để xem cũ hơn, lăn chuột để phóng to, thu nhỏ.`}
+        right={<Segmented value={frame} options={FRAMES} onChange={setFrame} />}>
+        <LazyCandle candles={candles} height={340} daily={frame === 'day'} fx={frame !== 'day'} keepView />
+      </Card>
+
+      <Card title="Mở → đóng mỗi ngày" subtitle={`Đường nét đứt là ±${fmtNum(band, 1)}%. Rê chuột vào cột để xem giá.`}
+        right={<Segmented value={range} options={RANGES} onChange={setRange} />}>
+        <LazySeries type="bar" height={220} unit="%" lines={[{ key: 'o2c', label: 'Mở → đóng', points: bars.map((c) => [noon(c), o2c(c)]) }]} refLines={[band, -band]} details={details} />
+      </Card>
+
+      {pts.length > 0 && (
+        <Card title="Trong ngày"
+          subtitle={`${dmy(day)}. Mở ${f0(open0)} · ${live ? 'hiện tại' : 'đóng'} ${f0(last)} (${pct(dev(last))}) · cao–thấp ${f0(Math.max(...vals))}–${f0(Math.min(...vals))} · đổi giá ${rows.length - 1} lần`}
+          right={days.length > 1 ? (
+            <select value={day} onChange={(e) => setPick(e.target.value)} aria-label="Chọn ngày"
+              className="num cursor-pointer rounded-full bg-panel2 px-3 py-1.5 text-[14px] font-medium outline-none">
+              {[...days].reverse().map((d) => <option key={d} value={d} className="bg-panel text-fg">{dmy(d)}</option>)}
+            </select>
+          ) : undefined}>
+          <div className="space-y-5">
+            <BandGauge dev={dev(last)} low={dev(Math.min(...vals))} high={dev(Math.max(...vals))} band={band} refLabel={`giá mở ${f0(open0)}`} />
+            {gaps.length > 0 && (
+              <p className="text-[13.5px] text-warn">Không lấy được giá lúc {gaps.map(([a, b]) => `${hm(a)}–${hm(b)}`).join(', ')}. Giá trong các đoạn này có thể đã đổi mà không ghi lại được.</p>
+            )}
+            {line.length > 1 && (
+              <LazySeries timeAxis height={260} unit="VND" lines={[
+                { key: 'price', label: 'USD/VND (LSEG)', points: line, step: true },
+                { key: 'hi', label: `+${fmtNum(band, 1)}%`, points: flat(open0 * (1 + band / 100)), dashed: true, color: 'rgb(var(--warn))' },
+                { key: 'open', label: 'Mở cửa', points: flat(open0), dashed: true, color: 'rgb(var(--muted))' },
+                { key: 'lo', label: `−${fmtNum(band, 1)}%`, points: flat(open0 * (1 - band / 100)), dashed: true, color: 'rgb(var(--warn))' },
+              ]} />
+            )}
+            {live && (
+              <div>
+                <h3 className="mb-2 text-[14.5px] font-semibold">Thay đổi trong 30 phút gần nhất</h3>
+                {recent.length ? <Rows rows={recent} /> : <p className="text-[13.5px] text-muted">Giá không đổi.</p>}
+              </div>
+            )}
+            <Fold title={`Tất cả mốc giá trong ngày (${rows.length})`}><Rows rows={rows} /></Fold>
+          </div>
+        </Card>
+      )}
+
+      <div className="flex flex-wrap items-center justify-between gap-2 text-[13px] text-muted">
+        <p>Nguồn: LSEG, giá Mid tham khảo (bản thử nghiệm). Trong giờ làm việc, giá cập nhật mỗi phút.</p>
+        <button onClick={onLock} className="rounded-full px-2.5 py-1 hover:bg-panel2 hover:text-fg">Khoá lại</button>
+      </div>
+    </div>
   )
 }
 
-export default function LsegPrice() {
+export default function LsegPrice({ band }: { band: number }) {
   const [sealed, setSealed] = useState<Sealed | null>(null)
   const [log, setLog] = useState<PriceLog | null>(null)
   const [pw, setPw] = useState('')
@@ -119,27 +163,28 @@ export default function LsegPrice() {
   const [msg, setMsg] = useState('')
   const [busy, setBusy] = useState(false)
   const keys = useRef<Keys | null>(null)
-  const past = useRef<{ day: string; log: PriceLog | null } | null>(null)
+  const past = useRef<{ day: string; at: number; log: PriceLog | null } | null>(null)
 
   /** Giải mã bản mới nhất; false nếu khoá không khớp. */
   const show = useCallback(async (k: Keys, f: Sealed) => {
     const today = k.salt === f.salt ? await open(k, f) : null
     if (!today) return false
     const day = vnDate(today.at)
-    // Lịch sử chỉ đổi khi sang ngày mới
-    if (past.current?.day !== day) {
-      const old = await fetchSealed('gia.json')
-      past.current = { day, log: old && old.salt === k.salt ? await open(k, old) : null }
+    // Lịch sử đổi khi sang ngày mới, hoặc khi nạp thêm giá cũ: 10 phút xem lại một lần
+    if (past.current?.day !== day || Date.now() - past.current.at > 600_000) {
+      const old = await fetchPast(day)
+      past.current = { day, at: Date.now(), log: old && old.salt === k.salt ? await open(k, old) : null }
     }
     const next = mergeLogs(past.current.log, today)
     keys.current = k
-    setLog((cur) => (cur?.at === next.at && cur.b.length === next.b.length ? cur : next))
+    // Bản lưu tạm có thể cũ hơn giá đang hiện: bỏ qua
+    setLog((cur) => (cur && (cur.at > next.at || (cur.at === next.at && cur.b.length === next.b.length)) ? cur : next))
     return true
   }, [])
 
   const refresh = useCallback(async () => {
     try {
-      const f = await fetchSealed('nay.json')
+      const f = await fetchToday()
       if (!f) return
       setSealed(f)
       const k = keys.current ?? (await loadKeys())
@@ -160,10 +205,9 @@ export default function LsegPrice() {
     return () => { clearInterval(id); document.removeEventListener('visibilitychange', back) }
   }, [refresh])
 
-  // Chưa có dữ liệu nào được đẩy lên thì ẩn hẳn
-  if (!sealed) return null
+  if (!sealed) return <Card title="Giá LSEG"><EmptyState title="Chưa tải được giá">Trang tự thử lại mỗi phút.</EmptyState></Card>
   if (log?.b.length) {
-    return <View log={log} onLock={() => { keys.current = null; past.current = null; setLog(null); void forgetKeys() }} />
+    return <View log={log} band={band} onLock={() => { keys.current = null; past.current = null; setLog(null); void forgetKeys() }} />
   }
 
   const submit = async (e: FormEvent) => {
@@ -183,7 +227,7 @@ export default function LsegPrice() {
   }
 
   return (
-    <Card title="USD/VND từ LSEG" subtitle="Nhập mật khẩu để xem giá.">
+    <Card title="Giá USD/VND từ LSEG" subtitle="Nhập mật khẩu để xem giá và biểu đồ.">
       <form onSubmit={submit} className="flex flex-wrap items-center gap-3">
         <input type="password" value={pw} onChange={(e) => setPw(e.target.value)} aria-label="Mật khẩu xem giá LSEG" placeholder="Mật khẩu" autoComplete="current-password"
           className="min-w-0 flex-1 rounded-full border border-line bg-panel2 px-4 py-2 text-[14px] sm:max-w-xs" />
