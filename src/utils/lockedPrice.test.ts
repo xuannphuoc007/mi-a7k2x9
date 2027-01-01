@@ -12,3 +12,8 @@ it('ghép bid/ask với lịch sử cũ chưa có bid/ask', () => {
 it('dữ liệu cũ hoàn toàn không có bid/ask vẫn ghép được', () => {
   expect(mergeLogs(old, { ...old, at: 200 }).q).toEqual([])
 })
+
+it('bid/ask Convert ghép riêng, không lẫn với bid/ask LSEG', () => {
+  const m = mergeLogs({ ...old, q: [[90, 26260, 26280]] }, { ...old, at: 200, c: [[190, 26240, 26300]] })
+  expect([m.q, m.c]).toEqual([[[90, 26260, 26280]], [[190, 26240, 26300]]])
+})

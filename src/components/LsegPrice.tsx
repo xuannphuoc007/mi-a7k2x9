@@ -3,7 +3,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } fro
 import { LazyCandle, LazySeries } from '../charts/lazy'
 import type { Candle } from '../types/snapshot'
 import { fmtNum } from '../utils/format'
-import { deriveKeys, fetchPast, fetchToday, forgetKeys, loadKeys, mergeLogs, open, saveKeys, type Keys, type PriceLog, type Sealed } from '../utils/lockedPrice'
+import { deriveKeys, fetchPast, fetchToday, forgetKeys, loadKeys, mergeLogs, open, saveKeys, type Keys, type PriceLog, type Quote, type Sealed } from '../utils/lockedPrice'
 import BandGauge from './BandGauge'
 import { Card, EmptyState, Fold, Segmented, Stat } from './ui'
 
@@ -29,6 +29,13 @@ function toCandles(log: PriceLog, frame: Frame): Candle[] {
     } else out.push({ time, open, high, low, close, volume: 0 })
   }
   return out
+}
+
+/** Bid, Ask của một ngày: ưu tiên giá LSEG, không có thì lấy giá Convert. */
+function quotesOf(log: PriceLog, day: string) {
+  const of = (l: Quote[] = []) => l.filter(([t]) => vnDate(t) === day)
+  const q = of(log.q)
+  return q.length ? { quotes: q, convert: false } : { quotes: of(log.c), convert: true }
 }
 
 type Row = { t: number; v: number; ch: number | null; bid?: number; ask?: number }
@@ -84,12 +91,15 @@ function View({ log, band, onLock }: { log: PriceLog; band: number; onLock: () =
   const lastDay = days[days.length - 1]
   const day = pick && days.includes(pick) ? pick : lastDay
   const pts = log.p.filter(([t]) => vnDate(t) === day)
-  const quotes = (log.q ?? []).filter(([t]) => vnDate(t) === day)
+  const { quotes, convert } = quotesOf(log, day)
+  const src = convert ? 'Convert' : 'LSEG'
   const quoteAt = (t: number) => quotes.filter(([x]) => x <= t).pop()
   const rows: Row[] = pts.map(([t, v], i) => ({ t, v, ch: i ? v - pts[i - 1][1] : null, bid: quoteAt(t)?.[1], ask: quoteAt(t)?.[2] }))
   const open0 = pts[0]?.[1] ?? 0
   const last = pts[pts.length - 1]?.[1] ?? 0
-  const vals = pts.map(([, v]) => v)
+  // Cao, thấp lấy từ nến của ngày đó, vì giá có thể chạm đỉnh, đáy giữa hai mốc
+  const dayBar = daily.find((c) => dateOf(c) === day)
+  const vals = [...pts.map(([, v]) => v), ...(dayBar ? [dayBar.high, dayBar.low] : [])]
   const dev = (v: number) => (v / open0 - 1) * 100
   const live = day === lastDay
   const gaps = log.g.filter(([a]) => vnDate(a) === day)
@@ -100,7 +110,9 @@ function View({ log, band, onLock }: { log: PriceLog; band: number; onLock: () =
     return live && lastQuote && log.at > lastQuote[0] ? [...q, [log.at, lastQuote[i]]] : q
   }
   // Giá mua, bán ở ô trên cùng luôn là của lần cập nhật mới nhất, không theo ngày đang chọn
-  const nowQuote = (log.q ?? []).filter(([t]) => vnDate(t) === vnDate(log.at)).pop()
+  const now = quotesOf(log, vnDate(log.at))
+  const nowQuote = now.quotes[now.quotes.length - 1]
+  const nowTag = now.convert ? ' Convert' : ''
   const flat = (v: number) => line.map(([t]) => [t, v] as [number, number])
   const recent = rows.filter((r) => r.ch !== null && r.t > log.at - 1800)
 
@@ -110,7 +122,7 @@ function View({ log, band, onLock }: { log: PriceLog; band: number; onLock: () =
         <Stat icon={Clock} big label={nowQuote ? 'Giá Mid mới nhất' : 'Giá mới nhất'} value={f0(bar.close)} sub={`${hm(log.at)} ngày ${dmy(vnDate(log.at))}`} spark={daily.slice(-30).map((c) => c.close)}>
           {nowQuote && (
             <dl className="num mt-2 flex flex-wrap gap-x-3 gap-y-0.5 text-[13.5px]">
-              {([['Bid Convert', nowQuote[1]], ['Ask Convert', nowQuote[2]], ['Chênh', nowQuote[2] - nowQuote[1]]] as const).map(([k, v]) => (
+              {([[`Bid${nowTag}`, nowQuote[1]], [`Ask${nowTag}`, nowQuote[2]], ['Chênh', nowQuote[2] - nowQuote[1]]] as const).map(([k, v]) => (
                 <div key={k} className="flex gap-1"><dt className="text-muted">{k}</dt><dd className="font-semibold">{f0(v)}</dd></div>
               ))}
             </dl>
@@ -151,8 +163,8 @@ function View({ log, band, onLock }: { log: PriceLog; band: number; onLock: () =
               <LazySeries timeAxis height={260} unit="VND" lines={[
                 { key: 'price', label: quotes.length ? 'Mid (LSEG)' : 'USD/VND (LSEG)', points: line, step: true },
                 ...(quotes.length ? [
-                  { key: 'bid', label: 'Bid (Convert)', points: quoteLine(1), step: true, color: 'rgb(var(--up))' },
-                  { key: 'ask', label: 'Ask (Convert)', points: quoteLine(2), step: true, color: 'rgb(var(--down))' },
+                  { key: 'bid', label: `Bid (${src})`, points: quoteLine(1), step: true, color: 'rgb(var(--up))' },
+                  { key: 'ask', label: `Ask (${src})`, points: quoteLine(2), step: true, color: 'rgb(var(--down))' },
                 ] : []),
                 { key: 'hi', label: `+${fmtNum(band, 1)}%`, points: flat(open0 * (1 + band / 100)), dashed: true, color: 'rgb(var(--warn))' },
                 { key: 'open', label: 'Mở cửa', points: flat(open0), dashed: true, color: 'rgb(var(--muted))' },
@@ -171,7 +183,7 @@ function View({ log, band, onLock }: { log: PriceLog; band: number; onLock: () =
       )}
 
       <div className="flex flex-wrap items-center justify-between gap-2 text-[13px] text-muted">
-        <p>Nguồn: LSEG, giá Mid tham khảo (bản thử nghiệm).{nowQuote && ' Bid, Ask là giá Convert USDT/VND đang báo, đã gồm biên độ.'} Trong giờ làm việc, giá cập nhật mỗi phút.</p>
+        <p>Nguồn: LSEG, giá Mid tham khảo (bản thử nghiệm).{(log.c?.length ?? 0) > 0 && ' Bid, Ask ghi Convert là giá USDT/VND đang báo, đã gồm biên độ.'} Trong giờ làm việc, giá cập nhật mỗi phút.</p>
         <button onClick={onLock} className="rounded-full px-2.5 py-1 hover:bg-panel2 hover:text-fg">Khoá lại</button>
       </div>
     </div>

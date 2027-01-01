@@ -32,13 +32,14 @@ export const fetchPast = async (day: string) => (await get(`d/${day}.json`)) ?? 
 export interface Sealed { v: number; iter: number; salt: string; iv: string; ct: string; mac: string }
 export interface Keys { salt: string; enc: CryptoKey; mac: CryptoKey }
 /** at: lần kiểm tra giá cuối; p: các mốc giá đổi; g: khoảng không lấy được giá; b: nến 30 phút [giờ, mở, cao, thấp, đóng] (giây epoch).
- *  q: các mốc bid hoặc ask đổi [giờ, bid, ask], là giá Convert USDT/VND đã gồm biên độ; dữ liệu cũ không có. */
-export interface PriceLog { at: number; p: [number, number][]; g: [number, number][]; b: [number, number, number, number, number][]; q?: [number, number, number][] }
+ *  q: các mốc Bid, Ask của LSEG đổi [giờ, bid, ask]; c: như q nhưng là giá Convert USDT/VND đã gồm biên độ. Cả hai có thể không có. */
+export interface PriceLog { at: number; p: [number, number][]; g: [number, number][]; b: [number, number, number, number, number][]; q?: Quote[]; c?: Quote[] }
+export type Quote = [number, number, number]
 
 const byTime = <T extends number[]>(...lists: T[][]) => [...new Map(lists.flat().map((x) => [x[0], x])).values()].sort((a, b) => a[0] - b[0])
 /** Ghép lịch sử với hôm nay; trùng giờ thì lấy bản hôm nay. */
 export const mergeLogs = (old: PriceLog | null, today: PriceLog): PriceLog => (old
-  ? { at: Math.max(old.at, today.at), p: byTime(old.p, today.p), g: byTime(old.g, today.g), b: byTime(old.b, today.b), q: byTime(old.q ?? [], today.q ?? []) }
+  ? { at: Math.max(old.at, today.at), p: byTime(old.p, today.p), g: byTime(old.g, today.g), b: byTime(old.b, today.b), q: byTime(old.q ?? [], today.q ?? []), c: byTime(old.c ?? [], today.c ?? []) }
   : today)
 
 const unb64 = (s: string) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0))
