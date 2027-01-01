@@ -32,7 +32,7 @@ export const fetchPast = async (day: string) => (await get(`d/${day}.json`)) ?? 
 export interface Sealed { v: number; iter: number; salt: string; iv: string; ct: string; mac: string }
 export interface Keys { salt: string; enc: CryptoKey; mac: CryptoKey }
 /** at: lần kiểm tra giá cuối; p: các mốc giá đổi; g: khoảng không lấy được giá; b: nến 30 phút [giờ, mở, cao, thấp, đóng] (giây epoch).
- *  q: các mốc bid hoặc ask đổi [giờ, bid, ask]; dữ liệu cũ không có. */
+ *  q: các mốc bid hoặc ask đổi [giờ, bid, ask], là giá Convert USDT/VND đã gồm biên độ; dữ liệu cũ không có. */
 export interface PriceLog { at: number; p: [number, number][]; g: [number, number][]; b: [number, number, number, number, number][]; q?: [number, number, number][] }
 
 const byTime = <T extends number[]>(...lists: T[][]) => [...new Map(lists.flat().map((x) => [x[0], x])).values()].sort((a, b) => a[0] - b[0])

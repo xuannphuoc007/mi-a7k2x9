@@ -110,7 +110,7 @@ function View({ log, band, onLock }: { log: PriceLog; band: number; onLock: () =
         <Stat icon={Clock} big label={nowQuote ? 'Giá Mid mới nhất' : 'Giá mới nhất'} value={f0(bar.close)} sub={`${hm(log.at)} ngày ${dmy(vnDate(log.at))}`} spark={daily.slice(-30).map((c) => c.close)}>
           {nowQuote && (
             <dl className="num mt-2 flex flex-wrap gap-x-3 gap-y-0.5 text-[13.5px]">
-              {([['Bid', nowQuote[1]], ['Ask', nowQuote[2]], ['Chênh', nowQuote[2] - nowQuote[1]]] as const).map(([k, v]) => (
+              {([['Bid Convert', nowQuote[1]], ['Ask Convert', nowQuote[2]], ['Chênh', nowQuote[2] - nowQuote[1]]] as const).map(([k, v]) => (
                 <div key={k} className="flex gap-1"><dt className="text-muted">{k}</dt><dd className="font-semibold">{f0(v)}</dd></div>
               ))}
             </dl>
@@ -151,8 +151,8 @@ function View({ log, band, onLock }: { log: PriceLog; band: number; onLock: () =
               <LazySeries timeAxis height={260} unit="VND" lines={[
                 { key: 'price', label: quotes.length ? 'Mid (LSEG)' : 'USD/VND (LSEG)', points: line, step: true },
                 ...(quotes.length ? [
-                  { key: 'bid', label: 'Bid', points: quoteLine(1), step: true, color: 'rgb(var(--up))' },
-                  { key: 'ask', label: 'Ask', points: quoteLine(2), step: true, color: 'rgb(var(--down))' },
+                  { key: 'bid', label: 'Bid (Convert)', points: quoteLine(1), step: true, color: 'rgb(var(--up))' },
+                  { key: 'ask', label: 'Ask (Convert)', points: quoteLine(2), step: true, color: 'rgb(var(--down))' },
                 ] : []),
                 { key: 'hi', label: `+${fmtNum(band, 1)}%`, points: flat(open0 * (1 + band / 100)), dashed: true, color: 'rgb(var(--warn))' },
                 { key: 'open', label: 'Mở cửa', points: flat(open0), dashed: true, color: 'rgb(var(--muted))' },
@@ -171,7 +171,7 @@ function View({ log, band, onLock }: { log: PriceLog; band: number; onLock: () =
       )}
 
       <div className="flex flex-wrap items-center justify-between gap-2 text-[13px] text-muted">
-        <p>Nguồn: LSEG, {nowQuote ? 'giá Bid, Ask, Mid' : 'giá Mid'} tham khảo (bản thử nghiệm). Trong giờ làm việc, giá cập nhật mỗi phút.</p>
+        <p>Nguồn: LSEG, giá Mid tham khảo (bản thử nghiệm).{nowQuote && ' Bid, Ask là giá Convert USDT/VND đang báo, đã gồm biên độ.'} Trong giờ làm việc, giá cập nhật mỗi phút.</p>
         <button onClick={onLock} className="rounded-full px-2.5 py-1 hover:bg-panel2 hover:text-fg">Khoá lại</button>
       </div>
     </div>
