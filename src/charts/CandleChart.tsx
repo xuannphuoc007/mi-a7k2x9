@@ -3,14 +3,18 @@ import { ColorType, createChart, type IChartApi, type UTCTimestamp } from 'light
 import type { Candle } from '../types/snapshot'
 import { cssColor, useTheme } from '../hooks/useTheme'
 
-export default function CandleChart({ candles, height = 360, daily = false, fx = false }: {
+export default function CandleChart({ candles, height = 360, daily = false, fx = false, keepView = false }: {
   candles: Candle[]; height?: number; daily?: boolean
   /** Tỷ giá trong ngày: không có khối lượng, trục ghi giờ Việt Nam, mở ở đoạn mới nhất (kéo sang trái để xem cũ hơn). */
   fx?: boolean
+  /** Dữ liệu tự cập nhật: giữ nguyên đoạn đang xem. */
+  keepView?: boolean
 }) {
   const ref = useRef<HTMLDivElement>(null)
   const { theme } = useTheme()
   const [hover, setHover] = useState<Candle | null>(null)
+  // Vị trí đang xem, để giá mới mỗi phút không làm biểu đồ nhảy về chỗ cũ
+  const view = useRef<{ key: string; n: number; from: number; to: number } | null>(null)
 
   useEffect(() => {
     const el = ref.current
@@ -48,15 +52,23 @@ export default function CandleChart({ candles, height = 360, daily = false, fx =
       if (!d || param.time === undefined) { setHover(null); return }
       setHover({ time: param.time as number, open: d.open, high: d.high, low: d.low, close: d.close, volume: 0 })
     })
-    if (fx && candles.length > 120) chart.timeScale().setVisibleLogicalRange({ from: candles.length - 120, to: candles.length + 2 })
+    const key = `${daily}:${candles[0]?.time}:${(candles[1]?.time ?? 0) - (candles[0]?.time ?? 0)}`
+    const old = keepView && view.current?.key === key ? view.current : null
+    if (old) {
+      // Đang ở mép phải thì trượt theo nến mới, đang xem đoạn cũ thì đứng yên
+      const shift = old.to >= old.n - 1 ? candles.length - old.n : 0
+      chart.timeScale().setVisibleLogicalRange({ from: old.from + shift, to: old.to + shift })
+    } else if (fx && candles.length > 120) chart.timeScale().setVisibleLogicalRange({ from: candles.length - 120, to: candles.length + 2 })
     else chart.timeScale().fitContent()
     const ro = new ResizeObserver(() => chart.applyOptions({ width: el.clientWidth }))
     ro.observe(el)
     return () => {
+      const r = chart.timeScale().getVisibleLogicalRange()
+      view.current = r && { key, n: candles.length, from: r.from, to: r.to }
       ro.disconnect()
       chart.remove()
     }
-  }, [candles, height, theme, daily, fx])
+  }, [candles, height, theme, daily, fx, keepView])
 
   const shown = hover ?? (daily || fx ? candles[candles.length - 1] : null)
   const fmt = (v: number) => new Intl.NumberFormat('vi-VN', { maximumFractionDigits: v >= 1000 ? 0 : 2 }).format(v)

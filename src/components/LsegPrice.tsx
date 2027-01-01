@@ -1,7 +1,9 @@
-import { useEffect, useMemo, useState } from 'react'
+import { Lock } from 'lucide-react'
+import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
 import { LazyCandle } from '../charts/lazy'
 import type { Candle } from '../types/snapshot'
 import { fmtNum } from '../utils/format'
+import { deriveKeys, fetchSealed, forgetKeys, loadKeys, mergeLogs, open, saveKeys, type Keys, type PriceLog, type Sealed } from '../utils/lockedPrice'
 import { Card, Fold, Segmented } from './ui'
 
 const vnDate = (t: number) => new Date(t * 1000).toLocaleDateString('en-CA', { timeZone: 'Asia/Ho_Chi_Minh' })
@@ -11,15 +13,12 @@ const f0 = (v: number) => fmtNum(v, 0)
 const sign = (v: number, digits: number) => `${v > 0 ? '+' : ''}${fmtNum(v, digits)}`
 const tone = (v: number) => (v > 0 ? 'text-up' : v < 0 ? 'text-down' : 'text-muted')
 
-/** at: lần kiểm tra giá cuối; p: các mốc giá đổi; g: khoảng không lấy được giá; b: nến 30 phút [giờ, mở, cao, thấp, đóng] (giây epoch). */
-interface PriceLog { at: number; p: [number, number][]; g: [number, number][]; b?: [number, number, number, number, number][] }
 type Frame = '30' | '60' | 'day'
 const FRAMES: { value: Frame; label: string }[] = [{ value: '30', label: '30 phút' }, { value: '60', label: '1 giờ' }, { value: 'day', label: '1 ngày' }]
 
 function toCandles(log: PriceLog, frame: Frame): Candle[] {
   const out: Candle[] = []
-  // Dữ liệu đẩy bằng bản cũ chưa có nến: dựng tạm từ các mốc giá
-  for (const [t, open, high, low, close] of log.b ?? log.p.map(([t, v]) => [t - (t % 1800), v, v, v, v])) {
+  for (const [t, open, high, low, close] of log.b) {
     const time = frame === 'day' ? Math.floor((t + 7 * 3600) / 86400) * 86400 : t - (t % (Number(frame) * 60))
     const c = out[out.length - 1]
     if (c?.time === time) {
@@ -52,7 +51,7 @@ function Rows({ rows }: { rows: Row[] }) {
   )
 }
 
-function View({ log }: { log: PriceLog }) {
+function View({ log, onLock }: { log: PriceLog; onLock: () => void }) {
   const [pick, setPick] = useState<string | null>(null)
   const [frame, setFrame] = useState<Frame>('30')
   const candles = useMemo(() => toCandles(log, frame), [log, frame])
@@ -71,11 +70,16 @@ function View({ log }: { log: PriceLog }) {
 
   return (
     <Card title="USD/VND từ LSEG"
-      subtitle={`Kiểm tra lần cuối ${hm(log.at)} ngày ${dmy(vnDate(log.at))}. Lấy giá mỗi phút, cập nhật lên trang mỗi 30 phút.`}
-      right={<Segmented value={frame} options={FRAMES} onChange={setFrame} />}>
+      subtitle={`Kiểm tra lần cuối ${hm(log.at)} ngày ${dmy(vnDate(log.at))}. Trong giờ làm việc, giá cập nhật mỗi phút.`}
+      right={(
+        <div className="flex flex-wrap items-center gap-2">
+          <Segmented value={frame} options={FRAMES} onChange={setFrame} />
+          <button onClick={onLock} className="rounded-full px-2.5 py-1 text-[13.5px] text-muted hover:bg-panel2 hover:text-fg">Khoá lại</button>
+        </div>
+      )}>
       <div className="space-y-5">
         <div>
-          <LazyCandle candles={candles} height={320} daily={frame === 'day'} fx={frame !== 'day'} />
+          <LazyCandle candles={candles} height={320} daily={frame === 'day'} fx={frame !== 'day'} keepView />
           <p className="mt-2 text-[13px] text-muted">Dữ liệu từ {vnDate(candles[0].time).split('-').reverse().join('/')}. Kéo sang trái để xem cũ hơn, lăn chuột để phóng to, thu nhỏ.</p>
         </div>
         {pts.length > 0 && <>
@@ -107,25 +111,90 @@ function View({ log }: { log: PriceLog }) {
   )
 }
 
-/** Nhánh riêng do máy trong công ty đẩy lên mỗi 30 phút, không cần build lại web. */
-const URL = 'https://raw.githubusercontent.com/xuannphuoc007/mi-a7k2x9/gia-usdvnd/gia.json'
-
 export default function LsegPrice() {
+  const [sealed, setSealed] = useState<Sealed | null>(null)
   const [log, setLog] = useState<PriceLog | null>(null)
-  useEffect(() => {
-    const load = async () => {
-      try {
-        const r = await fetch(URL, { cache: 'no-cache' })
-        if (!r.ok) return
-        const next: PriceLog = await r.json()
-        // Không có giá mới thì giữ nguyên, để biểu đồ không nhảy về vị trí đầu
-        setLog((old) => (old?.at === next.at && old.b?.length === next.b?.length ? old : next))
-      } catch { /* mất mạng: giữ giá đang hiện, lần sau thử lại */ }
+  const [pw, setPw] = useState('')
+  const [keep, setKeep] = useState(true)
+  const [msg, setMsg] = useState('')
+  const [busy, setBusy] = useState(false)
+  const keys = useRef<Keys | null>(null)
+  const past = useRef<{ day: string; log: PriceLog | null } | null>(null)
+
+  /** Giải mã bản mới nhất; false nếu khoá không khớp. */
+  const show = useCallback(async (k: Keys, f: Sealed) => {
+    const today = k.salt === f.salt ? await open(k, f) : null
+    if (!today) return false
+    const day = vnDate(today.at)
+    // Lịch sử chỉ đổi khi sang ngày mới
+    if (past.current?.day !== day) {
+      const old = await fetchSealed('gia.json')
+      past.current = { day, log: old && old.salt === k.salt ? await open(k, old) : null }
     }
-    void load()
-    const id = setInterval(load, 5 * 60_000)
-    return () => clearInterval(id)
+    const next = mergeLogs(past.current.log, today)
+    keys.current = k
+    setLog((cur) => (cur?.at === next.at && cur.b.length === next.b.length ? cur : next))
+    return true
   }, [])
+
+  const refresh = useCallback(async () => {
+    try {
+      const f = await fetchSealed('nay.json')
+      if (!f) return
+      setSealed(f)
+      const k = keys.current ?? (await loadKeys())
+      if (k && !(await show(k, f))) {
+        // Đã đổi mật khẩu: hỏi lại
+        keys.current = null
+        past.current = null
+        setLog(null)
+      }
+    } catch { /* mất mạng: giữ giá đang hiện, phút sau thử lại */ }
+  }, [show])
+
+  useEffect(() => {
+    void refresh()
+    const id = setInterval(() => { if (!document.hidden) void refresh() }, 60_000)
+    const back = () => { if (!document.hidden) void refresh() }
+    document.addEventListener('visibilitychange', back)
+    return () => { clearInterval(id); document.removeEventListener('visibilitychange', back) }
+  }, [refresh])
+
   // Chưa có dữ liệu nào được đẩy lên thì ẩn hẳn
-  return log && (log.b?.length || log.p?.length) ? <View log={log} /> : null
+  if (!sealed) return null
+  if (log?.b.length) {
+    return <View log={log} onLock={() => { keys.current = null; past.current = null; setLog(null); void forgetKeys() }} />
+  }
+
+  const submit = async (e: FormEvent) => {
+    e.preventDefault()
+    setBusy(true)
+    setMsg('')
+    try {
+      const k = await deriveKeys(pw, sealed)
+      if (await show(k, sealed)) {
+        setPw('')
+        if (keep) await saveKeys(k)
+      } else setMsg('Sai mật khẩu.')
+    } catch {
+      setMsg('Không mở được, kiểm tra mạng rồi thử lại.')
+    }
+    setBusy(false)
+  }
+
+  return (
+    <Card title="USD/VND từ LSEG" subtitle="Nhập mật khẩu để xem giá.">
+      <form onSubmit={submit} className="flex flex-wrap items-center gap-3">
+        <input type="password" value={pw} onChange={(e) => setPw(e.target.value)} aria-label="Mật khẩu xem giá LSEG" placeholder="Mật khẩu" autoComplete="current-password"
+          className="min-w-0 flex-1 rounded-full border border-line bg-panel2 px-4 py-2 text-[14px] sm:max-w-xs" />
+        <button type="submit" disabled={busy || !pw} className="inline-flex items-center gap-1.5 rounded-full bg-fg px-4 py-2 text-[14px] font-semibold text-bg disabled:opacity-50">
+          <Lock className="h-3.5 w-3.5" aria-hidden />{busy ? 'Đang mở…' : 'Mở'}
+        </button>
+        <label className="inline-flex cursor-pointer items-center gap-2 text-[13.5px] text-muted">
+          <input type="checkbox" checked={keep} onChange={(e) => setKeep(e.target.checked)} />Nhớ trên máy này
+        </label>
+        <p role="status" className="w-full text-[13.5px] text-down empty:hidden">{msg}</p>
+      </form>
+    </Card>
+  )
 }
